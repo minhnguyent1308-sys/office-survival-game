@@ -73,11 +73,12 @@ const STYLE = `
 .op-paper h2{font-size:28px;line-height:1.1;margin-bottom:8px}
 .op-paper.has-photo .eyebrow,.op-paper.has-photo h2{padding-right:100px}
 .op-paper .photo{position:absolute;top:14px;right:16px;width:86px;height:104px;object-fit:cover;border:2px solid var(--ink);border-radius:4px;transform:rotate(3deg);background:#fff2c4}
-.op-paper label{font:600 14px var(--font-display)}
+.op-paper label,.op-paper .label{font:600 14px var(--font-display)}
 .op-paper input{height:50px;box-sizing:border-box;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;font:600 17px var(--font-body);color:var(--ink);box-shadow:inset 0 3px 0 #eadfcd;min-width:0}
 .op-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
 .op-chips span{font-size:12.5px;color:#6d6267;font-weight:600}
 .op-chips button{height:36px;padding:0 13px;border:2px solid var(--ink);border-radius:18px;background:#fff2c4;font:600 13px var(--font-body);color:var(--ink);cursor:pointer}
+.op-chips button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .op-chips button.more{width:36px;padding:0;background:var(--paper);display:grid;place-items:center}
 .op-paper dl{margin-top:10px;padding-top:12px;border-top:2px dashed #eadfcd;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:13px;line-height:1.35}
 .op-paper dt{color:#6d6267}
@@ -299,8 +300,9 @@ export function lookPicker(data, look, mirror){
 const NAME_OK = /^[\p{L} ]*$/u;
 export const tidyName = (raw, max = 12) => raw.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, max)
   .split(' ').map(w => w.charAt(0).toLocaleUpperCase('vi') + w.slice(1)).join(' ');
-export function nameForm(data, {name = '', photo = null} = {}){
-  style(); const d = data.name;
+// resolves {name, gender}; back: an old save without a gender, so chị Mai says why the Phiếu is back
+export function nameForm(data, {name = '', gender = null, photo = null, back = false} = {}){
+  style(); const d = data.name, g = d.gender;
   return new Promise(done => {
     const form = el('form', 'op-screen op-lobby'); form.setAttribute('aria-label', d.title); form.noValidate = true;
     const scene = el('div', 'op-scene'), say = el('div', 'op-bubble'); say.setAttribute('aria-live', 'polite');
@@ -314,9 +316,14 @@ export function nameForm(data, {name = '', photo = null} = {}){
     const deal = () => { chips.replaceChildren(el('span', null, d.suggest + ':'), ...pickSome(d.suggestions.filter(n => n !== input.value), 3).map(n => {
       const b = el('button', null, n); b.type = 'button'; b.onclick = () => { input.value = n; react(); input.focus(); }; return b; }), more); };
     more.onclick = deal;
+    let picked = g.options.some(o => o.id === gender) ? gender : null;
+    const glabel = el('div', 'label', g.label), gpick = el('div', 'op-chips'); gpick.setAttribute('role', 'group'); gpick.setAttribute('aria-label', g.label);
+    const gbtns = g.options.map(o => { const b = el('button', null, o.label); b.type = 'button';
+      b.onclick = () => { picked = o.id; gbtns.forEach(x => x.setAttribute('aria-pressed', String(x === b))); react(); }; return b; });
+    gbtns.forEach((b, i) => b.setAttribute('aria-pressed', String(g.options[i].id === picked))); gpick.append(...gbtns);
     const dl = el('dl'); for (const [k, v] of d.rows) dl.append(el('dt', null, k), el('dd', null, v));
     const sig = el('div', 'op-sig');
-    paper.append(el('div', 'eyebrow', d.eyebrow), el('h2', null, d.title), label, input, chips, dl, sig, el('div', 'op-stamp', d.stamp));
+    paper.append(el('div', 'eyebrow', d.eyebrow), el('h2', null, d.title), label, input, chips, glabel, gpick, dl, sig, el('div', 'op-stamp', d.stamp));
     board.appendChild(paper);
     const act = el('div', 'act'), sign = withIcon(el('button', 'op-big', d.sign), ICON_PEN); sign.type = 'submit'; act.appendChild(sign);
     const speak = (who, text, bad) => { say.className = 'op-bubble' + (bad ? ' bad' : ''); say.replaceChildren(text, el('b', null, who)); };
@@ -325,15 +332,16 @@ export function nameForm(data, {name = '', photo = null} = {}){
       if (!NAME_OK.test(v)) { speak(d.who, d.invalid, true); return false; }
       const n = tidyName(v, d.max), key = n.toLocaleLowerCase('vi');
       const line = d.special[key] || (d.taken[key] && d.takenLine.replace('{npc}', d.taken[key]));
-      if (line) speak(d.who, fill(line, n)); else speak(d.whoFull, d.ask);
+      if (line) speak(d.who, fill(line, n)); else speak(d.whoFull, picked ? d.ask : back ? g.back : g.ask);
       return true;
     }
     input.oninput = react;
     form.onsubmit = e => {
       e.preventDefault(); if (!react()) { input.focus(); return; }
+      if (!picked) { speak(d.who, g.missing, true); gbtns[0].focus(); return; }
       const n = tidyName(input.value, d.max) || pickOne(d.suggestions); input.value = n; sign.disabled = true;
       sig.textContent = n; sig.classList.add('on');
-      setTimeout(() => { form.remove(); done(n); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 800);
+      setTimeout(() => { form.remove(); done({name: n, gender: picked}); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 800);
     };
     form.append(scene, board, act); document.body.appendChild(form); deal(); react(); input.focus();
   });

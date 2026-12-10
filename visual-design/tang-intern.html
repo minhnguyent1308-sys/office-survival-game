@@ -1486,10 +1486,10 @@ function showEnd(){
 }
 // "Chơi lại" (end screen, Sổ tay): Ảnh thẻ and Phiếu keep the last choices, then the story (Bỏ qua on every card)
 const restart = () => { closeModal(); closeSheet(); return runOpening(); };
-async function newRun({look, name, gift = null}){
+async function newRun({look, name, gender, gift = null}){
   cutscene = false; camFocus = null; fainted = false; sceneSit = null; pendingHot = null; focusHalf = [6, 5.6]; document.getElementById('sheet-close').hidden = false;
   arriveByElevator();                          // the old run may have ended in a room the new run starts with closed (the meeting room)
-  standIn = false; PROFILE.track('run_start'); await store.clear(); S = G.newGame({look, name, startRooms: CARD_DATA.rooms?.start}); if (gift) G.applyGift(S, gift.id, gift.npc); G.startMorning(S, CARDS); applyRooms(); wearLook(look);
+  standIn = false; PROFILE.track('run_start'); await store.clear(); S = G.newGame({look, name, gender, startRooms: CARD_DATA.rooms?.start}); if (gift) G.applyGift(S, gift.id, gift.npc); G.startMorning(S, CARDS); applyRooms(); wearLook(look);
   eventDayCheck();                             // a live event's day waits for day 2 (day 1 is chị Mai's tutorial)
   for (const id of Object.keys(NPCS)) if (NPCS[id].quest) release(id);
   if (questId === 'client') release('client');
@@ -1546,10 +1546,10 @@ function makeMirror(host){
 async function runOpening(){
   openingMode('look');
   const {look, photo} = await Op.lookPicker(OPENING, G.lookOf(S), makeMirror);
-  const name = await Op.nameForm(OPENING, {name: S.name || '', photo});
+  const {name, gender} = await Op.nameForm(OPENING, {name: S?.name || '', gender: S?.gender, photo});
   const have = Ho.unlockedGifts(PROFILE.p, PERKS.gifts.list), gift = have.length ? await Ho.giftScreen(PERKS.gifts.screen, have, G.NPC_NAME) : null;   // from the second run on: one gift to carry
   const close = await Op.prologue(OPENING, name);
-  await newRun({look, name, gift}); openingMode(null);
+  await newRun({look, name, gender, gift}); openingMode(null);
   await close();
 }
 // a fresh page (not back from the rented room or the shop): the welcome screen first
@@ -1557,8 +1557,15 @@ async function welcomeScreen(){
   openingMode('welcome');
   const resume = hadSave ? `${G.dayName(S)} · ${G.weekdayName(S.day)}${S.name ? ' · ' + S.name : ''}` : null;
   if (await Op.welcome(OPENING, resume) === 'new') { if (hadSave) PROFILE.forgetEvents(); return runOpening(); }   // "Ván mới" twice = delete the run: its events come back
-  if (!S.name) { S.name = await Op.nameForm(OPENING); save(); }  // saves from before the opening have no name yet
+  await fillPhieu();
   openingMode(null); resumeRun();
+}
+// saves from before the opening have no name, saves from before 10/12 no gender: back to the Phiếu (name kept) before playing
+async function fillPhieu(){
+  if (S.name && S.gender) return;
+  openingMode('name');
+  const r = await Op.nameForm(OPENING, {name: S.name || '', gender: S.gender, back: !!S.name}); S.name = r.name; S.gender = r.gender; save();
+  openingMode(null);
 }
 
 /* -- Day-1 tutorial (chị Mai) and first-time tips: one coach bubble, shown only while nothing else is open -- */
@@ -1668,7 +1675,7 @@ function resumeRun(){
   else if (S.part === 'over') showFinale();
   else setupMorning();
 }
-if (fromHome || fromShop || DRAFT) resumeRun(); else welcomeScreen();
+if (DRAFT) resumeRun(); else if (fromHome || fromShop) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
 afterChange();
 if (S.today.wake?.pin && !S.today.wakeShown) { S.today.wakeShown = true; notify(`Ngủ dậy: Pin +${S.today.wake.pin}`); save(); } // the room sent us here the morning after
 // arriving from the rented room: the room's "Sáng hôm sau" card (already on screen) fades out on the office

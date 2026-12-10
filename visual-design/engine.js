@@ -229,11 +229,11 @@ export const EARLY_ENDINGS = {
 /* ---------- State: one plain JSON object (what a save store keeps) ---------- */
 // startRooms: cards.json rooms.start (the map opens room by room through 'unlock' cards); left out = every room open.
 // name + look come from the opening (mo-dau.js): looks only, never stats (Lily 15/11).
-export function newGame({name = '', look = null, rng = Math.random, startRooms = ROOM_IDS} = {}) {
+export function newGame({name = '', gender = null, look = null, rng = Math.random, startRooms = ROOM_IDS} = {}) {
   return {
     v: SAVE_VERSION,
     runId: 'r' + Math.floor(rng() * 36 ** 8).toString(36) + Date.now().toString(36),
-    day: 1, part: 'morning', name, look: look || {...DEFAULT_LOOK},
+    day: 1, part: 'morning', name, gender, look: look || {...DEFAULT_LOOK},
     rooms: [...startRooms],
     stats: {...START},
     close: Object.fromEntries(NPC_IDS.map(n => [n, CLOSE_START])),
@@ -250,7 +250,10 @@ export const DEFAULT_LOOK = {hair: 'short', color: 'den', extra: 'none'};
 export const lookOf = s => s?.look || {...DEFAULT_LOOK, hair: s?.female ? 'long' : 'short'};
 // {ten} / {TEN} in any text = the player's name (cards, intros, notes); saves without a name read "Intern"
 export const playerName = s => s?.name || 'Intern';
-export const fillName = (text, s) => (typeof text === 'string' && text.includes('{') ? text.replace(/\{ten\}/g, playerName(s)).replace(/\{TEN\}/g, playerName(s).toUpperCase()) : text);
+// {anh_chi} / {Anh_chi} = how juniors address the player, from the Phiếu's Giới tính (nam -> anh, nu -> chị); saves without it read "anh/chị"
+export const addressOf = s => (s?.gender === 'nam' ? 'anh' : s?.gender === 'nu' ? 'chị' : 'anh/chị');
+export const fillName = (text, s) => (typeof text === 'string' && text.includes('{') ? text.replace(/\{ten\}/g, playerName(s)).replace(/\{TEN\}/g, playerName(s).toUpperCase())
+  .replace(/\{anh_chi\}/g, addressOf(s)).replace(/\{Anh_chi\}/g, addressOf(s).replace(/^./, c => c.toUpperCase())) : text);
 function freshToday() { return {cardId: null, cardDone: false, action: null, minigame: null, delta: {xp: 0, pin: 0, ut: 0, qh: 0}, notes: []}; }
 
 export const hasFlag = (s, f) => s.flags.includes(f);

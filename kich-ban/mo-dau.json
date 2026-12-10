@@ -33,6 +33,7 @@
     "title": "Phiếu thông tin nhân viên mới",
     "stamp": "THỬ VIỆC",
     "label": "Tên gọi",
+    "gender": {"label": "Giới tính", "options": [{"id": "nam", "label": "Nam"}, {"id": "nu", "label": "Nữ"}], "ask": "\"Em tích giúp chị ô giới tính nhé, để các bạn intern sau này biết gọi em là anh hay chị.\"", "missing": "Em chưa tích ô giới tính kìa.", "back": "\"Phiếu của em thiếu ô giới tính, chị bổ sung mẫu mới rồi. Em tích giúp chị là xong.\""},
     "placeholder": "Tên đồng nghiệp sẽ gọi bạn",
     "rows": [
       ["Vị trí", "Thực tập sinh · Tầng 1"],
