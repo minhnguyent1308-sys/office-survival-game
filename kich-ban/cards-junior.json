@@ -2447,7 +2447,7 @@
             "pin": 0,
             "ut": 0,
             "qh": 0,
-            "na": 4
+            "na": 2
           },
           "comment": "Na ghi vào sổ, kẻ một bảng hai cột: \"Người nói\" và \"Nghĩa thật\"."
         },
@@ -2458,7 +2458,7 @@
             "pin": -2,
             "ut": 0,
             "qh": 0,
-            "na": 6
+            "na": 2
           },
           "comment": "Anh Tùng hơi giật mình, rồi nói \"3 giờ nhé\". Na học được rằng hỏi lại không chết ai."
         },
@@ -2525,7 +2525,7 @@
             "pin": 0,
             "ut": 0,
             "qh": 0,
-            "na": 4
+            "na": 2
           },
           "comment": "Chị Thảo gửi Na một file PDF 14 trang. Trang 14 có câu: \"Mức cụ thể tùy năng lực.\""
         }
@@ -2888,7 +2888,7 @@
             "pin": -2,
             "ut": 0,
             "qh": 0,
-            "na": 3
+            "na": 2
           },
           "requires": {
             "notFlags": [
@@ -3438,7 +3438,7 @@
             "pin": 0,
             "ut": 2,
             "qh": 5,
-            "na": 6
+            "na": 2
           },
           "addFlags": [
             "than_voi_na"
@@ -4368,7 +4368,7 @@
             "pin": -3,
             "ut": 0,
             "qh": 0,
-            "na": 5
+            "na": 2
           },
           "comment": "Na ghi chép kín bốn trang. Túi xoài bị quên dưới gầm bàn đến khi chín hết."
         },
@@ -4703,7 +4703,7 @@
             "pin": 0,
             "ut": 0,
             "qh": 1,
-            "na": 3
+            "na": 2
           },
           "comment": "Na nghĩ 30 giây, trả lời đúng. Na tròn mắt nhìn chính mình."
         },
