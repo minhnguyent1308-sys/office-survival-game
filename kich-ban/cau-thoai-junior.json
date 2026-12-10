@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "note": "Câu thoại tầng Junior khi bấm nói chuyện. Nguồn: doc Kịch bản tầng Junior, đợt 3. Luật như câu thoại tầng Intern: xáo ngẫu nhiên, đủ cả bộ mới lặp lại, không trùng câu ngay trước đó. Không cộng điểm. `tang1`: người tầng 1 nói với bạn khi đã lên Junior (thay bộ câu tầng Intern). `tang2`: người tầng 2. Anh Tùng, chị Linh, cô Ba dùng lại bộ câu tầng Intern (doc chưa có bản sửa). `{anh_chi}`/`{Anh_chi}`, `{ten}` như cards.json.",
+  "tang1": {
+    "tuan": [
+      "Ô, Junior đây rồi. Lên tầng 2 rồi có nhớ cái bàn cạnh máy in không em?",
+      "Anh nghe chị Vy khen em đấy. Chị ấy khen ít lắm, nên anh nhớ.",
+      "Em lên rồi, phòng anh thiếu người. Em có quen intern nào chăm như em không?",
+      "Ngày trước anh làm Junior còn vất vả hơn em nhiều. Câu này anh nói với em từ hồi Intern rồi nhỉ?",
+      "Tầng 2 họp bằng OKR à? Tầng 1 vẫn họp bằng cảm tính thôi em.",
+      "Em xem giúp anh file này nhé, không gấp đâu. À quên, em không còn ở phòng anh nữa.",
+      "Anh vẫn giữ bài thuyết trình ngày 40 của em. Anh dùng làm mẫu cho intern mới.",
+      "Lương Junior thế nào em? Thôi đừng nói, anh biết mà. Anh chỉ hỏi cho có chuyện.",
+      "Chị Vy giao việc kiểu mã số à? Anh cũng thử rồi, nhưng anh quên mất mã của chính mình.",
+      "Em lên tầng 2 mà vẫn xuống ăn cơm cô Ba. Tốt. Người không quên chỗ cũ thì đi xa được.",
+      "Có lúc anh nghĩ, nếu hồi đó anh không ký cho em qua thử việc thì sao. Rồi anh thấy may.",
+      "Phòng anh giờ họp đứng thật đấy. Được ba hôm thì có người mang ghế vào.",
+      "Em có lời khuyên gì cho intern mới không? Anh sẽ ghi lại, rồi nói như của anh.",
+      "Thăng chức là một hành trình. Anh đang ở giữa hành trình đó được bảy năm rồi.",
+      "Anh vẫn nhắn việc cuối tuần đấy. Nhưng giờ không phải nhắn em, em thấy nhẹ người không?",
+      "Hôm nào rảnh lên phòng anh uống trà. Không bàn việc. Ít nhất là 10 phút đầu.",
+      "Em nhớ câu \"thử việc là để em thử xem mình chịu được bao lâu\" không? Em chịu được thật.",
+      "Ở tầng 2 mà thấy khó thì cứ xuống đây. Anh không giúp được gì đâu, nhưng anh nghe được.",
+      "Anh có xem bảng xếp hạng Junior. Anh không nói em đứng thứ mấy, nhưng anh tự hào.",
+      "Đi đi em, kẻo chị Vy tìm. Anh biết cảm giác bị trưởng nhóm tìm mà."
+    ],
+    "hang": [
+      "Junior rồi à? Chị dặn thêm một câu: đừng bao giờ nói là em rảnh, kể cả ở tầng 2.",
+      "Chị ở đây tám năm, giờ thấy đứa intern mình kèm đi thang máy lên tầng trên. Lạ thật.",
+      "Lên tầng 2 thì nhớ nhân thời gian lên bốn, không phải ba nữa. Việc to hơn, người nhờ cũng to hơn.",
+      "Cuốn sổ luật ngầm của chị có thêm một trang mới. Trang đó em viết đấy, em không biết thôi.",
+      "Ở trên ấy ai cũng nói \"mình là một team\". Em cứ nhớ: team thì có người ghi biên bản.",
+      "Lương Junior à? Chị đã bảo rồi, hỏi gì cũng được trừ chuyện đó. Lên tầng 2 cũng thế.",
+      "Em kèm intern rồi à? Giờ em mới hiểu hồi đó chị khổ thế nào chưa?",
+      "Hồi chị lên Junior, chị cũng tin là làm tốt thì sẽ lên Senior nhanh. Chị vẫn tin. Chỉ là chậm hơn.",
+      "Phòng mình vẫn có ba loại deadline. Chị nghe nói tầng 2 có thêm loại thứ tư: \"theo OKR\".",
+      "Cái cây góc phòng vẫn sống. Nó đã thấy em lên chức. Nó chưa thấy chị lên chức.",
+      "Đứa intern ngồi bàn em bây giờ cũng hay hỏi \"không gấp là gấp không\". Chị cười mãi.",
+      "Chị không khó tính đâu, chị chỉ nhớ dai. Chị nhớ em làm vỡ cái cốc của chị hồi tuần thứ hai.",
+      "Ai trên tầng 2 bắt nạt em thì em xuống đây. Chị không làm gì được, nhưng chị kể được chuyện của người đó.",
+      "Em đừng làm việc tới khuya để chứng minh. Ở tầng nào thì người ta cũng chỉ nhớ ai về sớm.",
+      "Junior là cái tầng mà ai cũng nghĩ là tạm thời. Chị ở tầng đó bốn năm.",
+      "Em gửi email nhớ cc người cần cc. Lên tầng 2 thì cc ít đi một người: chính em.",
+      "Thấy em đứng thẳng hơn hồi trước. Chắc tại thẻ Junior nặng hơn thẻ Intern.",
+      "Nhắn chị Vy là chị Hằng gửi lời hỏi thăm. Chị Vy sẽ hiểu. Hai chị quen nhau từ hồi khóc chung cầu thang.",
+      "Thôi em lên đi. Chị còn đúng 17 email, chị trả lời xong là được về sớm 5 phút.",
+      "Chị không nói câu này nhiều đâu: chị tự hào về em. Giờ thì lên đi, đừng để ai thấy chị nói thế."
+    ],
+    "minh": [
+      "Máy tính tầng 2 có lỗi gì thì gọi anh. Anh lên. Lên chậm thôi, nhưng anh lên.",
+      "Tài khoản của em đã được nâng quyền Junior. Giờ em xem được nhiều thư mục hơn, và bị nhắc nhở nhiều hơn.",
+      "Máy in tầng 2 báo E-04 phải không? Anh biết, nó báo từ năm 2021.",
+      "Junior hay quên mật khẩu hơn intern. Anh có số liệu đấy, đừng hỏi anh lấy đâu ra.",
+      "Cái kẹp tóc tìm thấy trong máy in tầng 2 ấy, anh biết là của ai. Anh không nói.",
+      "Em dùng AI viết báo cáo à? Không sao. Nhưng nhớ xóa câu \"Là một mô hình ngôn ngữ\" ở cuối.",
+      "Laptop Junior được cấp loại mới hơn. Chậm như cũ, nhưng vỏ đẹp hơn.",
+      "Anh vẫn nhớ em là intern duy nhất khóa máy khi đi vệ sinh. Anh có ghi vào sổ khen.",
+      "Wifi tầng 2 tên \"Tang2_Junior_KhongDungChungKhoan\". Em đoán xem vì sao.",
+      "Anh không đọc tin nhắn của ai cả. Nhưng nhóm chat tầng 2 có 3 nhóm con, em ở hai trong số đó.",
+      "Có lúc anh nghĩ lên Senior chỉ khác ở chỗ được gọi khi máy hỏng lúc nửa đêm.",
+      "Camera tầng 2 thấy em ở lại đến 22 giờ ba hôm liền. Không ai xem đâu, trừ anh.",
+      "Muốn file không bao giờ mất thì lưu ba nơi. Muốn không ai tìm thấy thì lưu vào thư mục \"Tai lieu cu\".",
+      "Anh sửa máy cho cả tòa nhà mười năm. Chưa ai hỏi anh có muốn lên tầng 2 không.",
+      "Em có biết nút Gửi đổi màu là do ai không? Anh. Anh bấm nhầm. Đừng nói với ai.",
+      "Lên tầng 2 em sẽ thấy: ai cũng cần IT, nhưng không ai nhớ tên IT. Em nhớ tên anh là được.",
+      "Khoa ở tầng 2 xin anh quyền chạy macro ba lần rồi. Anh chưa cho. Anh muốn xem cậu ấy xin lần thứ tư thế nào.",
+      "Máy pha cà phê chị Linh xin ấy, anh là người phải lắp nếu được duyệt. Nên anh không ký.",
+      "Junior cũng được dùng máy in màu, miễn là không in thiệp cưới. Có tiền lệ rồi.",
+      "Đi đi em. Nhớ khóa máy. Anh vẫn đang ghi sổ."
+    ]
+  },
+  "tang2": {
+    "vy": [
+      "Em ơi, nhớ là quý này mình chỉ có ba mục tiêu. Mỗi mục tiêu có năm mục tiêu con.",
+      "Việc này là KR 2.3.1. Không có gì gấp, chỉ là nó nằm trong KR quý này.",
+      "Chị không ép ai ở lại muộn. Chị chỉ để lịch họp lúc 17:30.",
+      "Em nhắn chị lúc nào cũng được. Chị trả lời trong vòng 5 phút, kể cả lúc đang tắm.",
+      "Hôm nay chị vui. Chỉ số gắn kết team tăng 0,2 điểm.",
+      "Chị thích người chủ động. Chủ động báo chị trước khi chị hỏi.",
+      "Đừng nói \"em sẽ cố\". Nói \"em sẽ xong lúc mấy giờ\".",
+      "Chị khóc ở cầu thang bộ đúng một lần. Sau đó chị đặt lịch cho nó: thứ Sáu, 17:00, nếu cần.",
+      "Em làm tốt lắm. Giờ làm thêm một bản tốt hơn nữa nhé.",
+      "Team mình không có người giỏi nhất. Team mình có người xong trước, là Khoa.",
+      "Mỗi sáng thứ Hai chị viết lại OKR. Mỗi tối thứ Sáu chị viết lại lý do không đạt.",
+      "Chị không cần em hoàn hảo. Chị cần em báo sớm là không hoàn hảo.",
+      "Cái cây góc phòng có KR riêng đấy: sống qua quý này.",
+      "Lên Senior không khó. Khó là sau đó phải làm trưởng nhóm như chị.",
+      "Hôm nay chị không giao gì thêm. Chị chỉ \"chia sẻ thông tin\" thôi.",
+      "Chị biết em mệt. Em mệt xong thì gửi chị file nhé.",
+      "Họp 1:1 với chị không có gì đáng sợ. Chị chỉ hỏi ba câu, câu nào cũng có chấm điểm.",
+      "Chị nhớ hết sinh nhật cả team. Chị để lịch nhắc trước ba ngày, và trước ba tiếng.",
+      "Chị không thích chữ \"deadline\". Chị gọi nó là \"mốc cam kết\". Nghe nhẹ hơn mà chặt hơn.",
+      "Em có thắc mắc gì thì hỏi. Câu hỏi hay chị cho vào KR quý sau."
+    ],
+    "na": [
+      "{Anh_chi} ơi, em xin lỗi, \"không gấp\" là gấp hay không ạ?",
+      "Em ghi chép hết những gì {anh_chi} nói. Sổ em sắp hết trang rồi ạ.",
+      "Hôm nay em đi làm sớm 15 phút. Mà cũng không biết làm gì, nên em ngồi lau bàn ạ.",
+      "{Anh_chi} ơi, \"cc\" với \"bcc\" khác nhau thế nào ạ? Em vừa bcc cả phòng.",
+      "Mẹ em hỏi em có được sếp quý không. Em bảo em được {anh_chi} quý ạ.",
+      "Em xin lỗi, em hỏi câu này hơi ngốc... À thôi, để em hỏi Google trước ạ.",
+      "Em đặt tên file theo đúng mẫu {anh_chi} dạy rồi ạ. Giờ em không tìm được file nữa.",
+      "Chị Vy nói chuyện toàn mã số, em ghi lại hết. Em có một cuốn từ điển OKR rồi ạ.",
+      "Em mong qua thử việc lắm. Để được mua trà sữa mà không thấy có lỗi.",
+      "Hôm nay em không làm hỏng gì cả ạ! À, còn hai tiếng nữa mới hết ngày.",
+      "Anh Khoa bảo em đừng gọi anh ấy là anh, gọi là \"bạn đồng nghiệp\". Em vẫn gọi anh ạ.",
+      "{Anh_chi} hồi làm intern có sợ không ạ? Em sợ suốt, nhưng em sợ có kế hoạch.",
+      "Em vừa học VLOOKUP xong ạ. Giờ em thấy chỗ nào cũng muốn VLOOKUP.",
+      "Em xin lỗi vì đã xin lỗi nhiều quá ạ.",
+      "Cô Ba bảo em giống {anh_chi} hồi mới vào. Em không biết là khen hay chê ạ.",
+      "Hôm nay em được chị Thảo ghi tên vào danh sách \"Hợp tác tốt\" ạ. Em là người thứ ba.",
+      "Em có làm một file Excel tên \"Những điều {anh_chi} dạy em\". Đang có 47 dòng ạ.",
+      "Em đọc nội quy hết rồi ạ. Có 3 điều em chưa hiểu, 1 điều em nghĩ là không ai làm theo.",
+      "Sau này em lên Junior, em sẽ kèm intern giống {anh_chi}. Nhưng em sẽ ít xin lỗi hơn ạ.",
+      "{Anh_chi} về trước đi ạ. Em ở lại thêm 10 phút, để em đọc lại hết những gì em ghi hôm nay."
+    ],
+    "khoa": [
+      "Tôi không cạnh tranh với bạn đâu. Tôi chỉ vô tình xong trước thôi.",
+      "Bạn có cần file mẫu không? Tôi có mẫu cho mọi thứ, kể cả mẫu xin nghỉ phép.",
+      "Hôm nay tôi về đúng giờ. Tôi đã lên kế hoạch cho việc này từ thứ Hai.",
+      "Tôi có một file theo dõi mọi người nợ tôi trà sữa. Bạn đang ở dòng 3.",
+      "Chị Vy giao việc lúc 9:00, tôi nộp lúc 9:47. Không phải để khoe, chỉ để ghi lại.",
+      "Tôi không thích đi tiệc. Nhưng tôi có bảng tính ai ngồi cạnh ai ở tiệc tất niên.",
+      "Bạn có biết Excel có tới 1.048.576 dòng không? Tôi đã dùng tới dòng 4.000.",
+      "Đừng hỏi tôi có mệt không. Tôi có một cột \"Mệt\", nhưng tôi ẩn nó đi rồi.",
+      "Hôm qua tôi ngủ 6 tiếng 12 phút. Đồng hồ đo giấc ngủ chấm tôi 71 điểm. Tôi sẽ cải thiện.",
+      "Bạn với tôi lên Junior cùng ngày. Tôi đã tính rồi, bạn lên trước tôi 4 phút.",
+      "Tôi không cần khen. Nhưng nếu khen thì nói cụ thể, để tôi ghi vào file.",
+      "Anh Minh chưa cho tôi quyền chạy macro. Tôi đang viết đơn lần thứ tư. Có cả mục lục.",
+      "Mẹ tôi gọi hỏi lương. Tôi gửi mẹ một biểu đồ.",
+      "Ngày đầu đi làm tôi đến sớm 40 phút. Bảo vệ tưởng tôi là người giao hàng.",
+      "Tôi không thích ăn trưa một mình. Nhưng tôi thích ăn trưa đúng 12:00, nên hay phải ăn một mình.",
+      "Bạn hay cười nhỉ. Tôi có thử cười nhiều hơn, nhưng chị Thảo nhìn tôi rất lâu.",
+      "Tôi có kế hoạch 5 năm. Năm thứ ba ghi \"lên Senior\". Năm thứ tư để trống, tôi chưa nghĩ ra.",
+      "Hôm nay tôi không xong trước ai cả. Tôi muốn thử xem cảm giác thế nào. Không thích lắm.",
+      "Bạn đừng nói với ai, nhưng tôi có một file tên \"Bạn bè\". Có hai dòng.",
+      "Mai gặp. Tôi đến lúc 8:12. Không phải 8:10, không phải 8:15. 8:12."
+    ],
+    "thao": [
+      "Chị không cấm em cười. Chị chỉ đề nghị em cười có kế hoạch.",
+      "Căn cứ quy định số 7, chị nhắc em: bàn làm việc không phải tủ đồ ăn vặt.",
+      "Chị đọc hết mọi đơn từ của em. Chữ \"kính gửi\" của em viết hơi vội.",
+      "Phòng Nhân sự không phải để phạt. Phòng Nhân sự là để ghi lại trước khi phạt.",
+      "Khảo sát gắn kết năm nay hoàn toàn ẩn danh. Em cứ góp ý thật lòng. Chị đọc hết.",
+      "Chị có hai cái tủ hồ sơ. Một cái để hồ sơ, một cái để lý do vì sao hồ sơ đó chưa xong.",
+      "Em nghỉ phép thì nộp đơn trước 3 ngày. Ốm thì nộp đơn trước... à, cái đó thì không ai biết trước.",
+      "Mỗi năm chị đọc to nội quy một lần ở họp toàn công ty. Năm ngoái có người vỗ tay ở điều 14.",
+      "Chị không ghét ai cả. Chị chỉ có danh sách.",
+      "Em đừng gọi chị là \"phòng Nhân sự\". Gọi là chị Thảo. Phòng Nhân sự nghe như sắp có chuyện.",
+      "Ảnh thẻ của em chị duyệt rồi. Cười vừa phải, đúng quy định. Chị thấy hơi tiếc.",
+      "Chị đã viết lại quy định đi muộn bốn lần. Lần nào cũng ngắn hơn. Lần sau chị định viết một dòng.",
+      "Biên bản là để nhớ, không phải để sợ. Nhưng nếu em sợ thì em sẽ nhớ lâu hơn.",
+      "Chị đi làm 8 năm, chưa đi muộn ngày nào. Không phải chị chăm, là chị sợ phải tự lập biên bản cho mình.",
+      "Tháng này có 3 sinh nhật, 1 đám cưới, 1 em bé mới sinh. Chị đã soạn sẵn 5 mẫu lời chúc.",
+      "Quy định nào cũng có lý do. Có quy định thì lý do đã nghỉ việc lâu rồi.",
+      "Chị biết cả tầng gọi chị là \"căn cứ\". Chị không giận. Chị còn ghi nó vào chữ ký email.",
+      "Em có góp ý gì cho chính sách công ty, em cứ gửi chị. Chị sẽ chuyển lên. Lên tới đâu thì chị không hứa.",
+      "Hồi chị mới vào, chị cũng cười nhiều lắm. Rồi chị được giao đọc quy định.",
+      "Về sớm đi em. Căn cứ quy định số 3: giờ làm việc kết thúc lúc 17:30. Chị vẫn ở lại, vì chị là người ký quy định đó."
+    ]
+  },
+  "extra": [
+    {
+      "id": "na_tu_nuoc_ngoai",
+      "npc": "na",
+      "when": {
+        "flags": [
+          "na_di_du_hoc"
+        ],
+        "minDay": 90
+      },
+      "at": "home_22h",
+      "ui": "lockscreen",
+      "note": "Thỉnh thoảng, không cộng điểm.",
+      "lines": [
+        "{Anh_chi} ơi, bên này em vẫn đặt tên file theo mẫu {anh_chi} dạy. Cô giáo khen gọn.",
+        "Bên này không có trà sữa trân châu đường đen. Em uống trà thường, và nhớ cái pantry.",
+        "Hôm nay em thuyết trình bằng tiếng Anh. Em không xin lỗi lần nào. Em tự hào lắm ạ.",
+        "{Anh_chi} còn giữ cái cốc của em không ạ? Em mua một cái mới y hệt. Giờ mình có một đôi.",
+        "Có bạn cùng lớp hỏi 'not urgent' có phải là urgent không. Em trả lời được rồi ạ."
+      ]
+    },
+    {
+      "id": "coba_ne_loi_ru",
+      "npc": "coba",
+      "when": {
+        "flags": [
+          "ne_loi_ru"
+        ]
+      },
+      "lines": [
+        "Dạo này con ăn một mình hoài. Cô không hỏi đâu, cô chỉ múc nhiều hơn."
+      ]
+    },
+    {
+      "id": "hien_am",
+      "npc": "hien",
+      "room": "pantry",
+      "when": {
+        "anyFlags": [
+          "ban_giao_dang_hoang",
+          "hoi_vi_sao_khong_tuyen"
+        ],
+        "afterCard": "HI2"
+      },
+      "lines": [
+        "Chị mở hộp thư, thấy em ghi chú từng khách một. Chị đọc mà muốn khóc. Lần này không phải vì mất ngủ.",
+        "Bé nhà chị biết nói câu đầu tiên rồi. Câu đó là 'ba'. Câu thứ hai chị dạy nó là tên em, để cảm ơn."
+      ]
+    }
+  ]
+}

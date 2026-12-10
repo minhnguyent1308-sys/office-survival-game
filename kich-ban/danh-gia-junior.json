@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "note": "Kết cục tầng Junior. Nguồn: doc Kịch bản tầng Junior (mục 7 kết cục tự nhận, 2 kết cục bắt buộc) và Plan story tầng Junior. Mốc là mốc tạm, chốt khi chạy bot (kich-ban/mo-phong/mo-phong-junior.mjs). `when` dùng cú pháp requires của lá (flags, notFlags, stats, closeness, actions, minDay) cộng missionsAll. Lời mời: sáng sau ngày đủ mốc, người mời đứng chờ thay lá buổi sáng; hai lời mời cùng đêm thì người thứ hai đến sáng hôm sau. Sắp treo: một chỉ số trong mốc chỉ còn hơn mốc từ `warnMargin` điểm trở xuống.",
+  "warnMargin": 5,
+  "text": {
+    "buttons": [
+      "Nhận",
+      "Để em cân nhắc"
+    ],
+    "confirm": "Hộp xác nhận: \"Nhận kết cục này là kết thúc ván. Bạn sẽ không chơi tiếp được ván này.\" Nút \"Nhận và kết thúc\" (bấm lần hai đổi thành \"Bấm lần nữa để ký\") và \"Chơi tiếp\".",
+    "warn": "Cảnh báo sắp treo (HUD và Sổ tay, dòng vàng): \"Lời mời {tên kết cục} sắp bị treo: {chỉ số} chỉ còn hơn mốc {n} điểm.\"",
+    "after": "Sau thẻ kết cục: \"Đã phá giải {x}/7 kết cục tầng Junior. Còn {7 − x}.\" Nút \"Ván mới ở tầng 2\". Đủ 7/7 thì dòng đổi thành: \"Đã phá giải cả 7. Tầng 2 không còn gì giấu bạn, trừ bảng lương.\""
+  },
+  "endings": [
+    {
+      "id": "senior",
+      "n": 1,
+      "title": "SENIOR. TỪ QUÝ SAU.",
+      "when": {
+        "stats": {
+          "xp": 100,
+          "ut": 60,
+          "qh": 50
+        },
+        "missionsAll": true,
+        "flags": [
+          "na_qua_thu_viec"
+        ]
+      },
+      "offer": {
+        "npc": "vy",
+        "who": "chị Vy, buồng 1:1",
+        "room": "mot1",
+        "line": "Chị để ý em lâu rồi. Em giao việc được, kèm người được, khóc xong còn lên họp được. Chị muốn đề xuất em lên Senior."
+      },
+      "pauseLine": {
+        "who": "chị Vy nhắn tối",
+        "text": "Chị cất tờ đề xuất vào ngăn kéo trước nhé. Ngăn thứ hai, cạnh đề xuất lương của em."
+      },
+      "verdict": "Quyết định có hiệu lực từ quý sau, lương từ quý sau nữa.",
+      "scene": "Bạn chuyển bàn vào góc cạnh cửa sổ. Na ngồi vào bàn cũ của bạn, đặt cái cốc \"Fresher nhưng không fresh\" đúng chỗ cũ. Màn hình thang máy vừa sáng thêm số 3.",
+      "hint": "Đủ sổ tay và đưa intern của mình qua thử việc."
+    },
+    {
+      "id": "guong_mat",
+      "n": 2,
+      "title": "GƯƠNG MẶT TUYỂN DỤNG",
+      "when": {
+        "flags": [
+          "bb_xong",
+          "giu_nu_cuoi"
+        ],
+        "stats": {
+          "qh": 40
+        }
+      },
+      "offer": {
+        "npc": "sep_tong",
+        "who": "sếp tổng, sảnh tầng 1",
+        "room": "lobby",
+        "line": "Phòng Truyền thông cần một gương mặt cho chiến dịch 'Môi trường làm việc vui vẻ'. Tôi đề xuất em. Chị Thảo đã đồng ý, sau khi đổi tên biên bản thành 'Hồ sơ ứng viên'."
+      },
+      "pauseLine": {
+        "who": "chị Thảo nhắn",
+        "text": "Chiến dịch tạm hoãn để chị rà soát lại nụ cười của em."
+      },
+      "verdict": "Em không cần cười ít đi. Em chỉ cần cười trên khổ A0.",
+      "scene": "Poster khổ lớn ở sảnh: bạn cười, dưới ghi \"Chúng tôi cười có kế hoạch\". Chị Thảo ký duyệt ở góc phải. Chị Mai đứng dưới poster, so mặt bạn với ảnh, bảo: \"Ngoài đời em cười to hơn.\"",
+      "hint": "Bị báo cáo vì cười, nhưng đừng thôi cười."
+    },
+    {
+      "id": "intern_nho",
+      "n": 3,
+      "title": "NGƯỜI ĐƯỢC INTERN NHỚ",
+      "when": {
+        "closeness": {
+          "na": 80
+        },
+        "flags": [
+          "na_qua_thu_viec"
+        ]
+      },
+      "offer": {
+        "npc": "na",
+        "who": "bé Na, cầu thang bộ",
+        "room": "cauthang",
+        "line": "{Anh_chi} ơi, chị Vy hỏi em muốn ai kèm em tiếp lên Junior. Em ghi tên {anh_chi}. Nhưng mà {anh_chi} phải ở lại phòng này thêm một đợt nữa ạ."
+      },
+      "pauseLine": {
+        "who": "Na nhắn",
+        "text": "Dạo này {anh_chi} bận, em không dám hỏi nữa ạ."
+      },
+      "verdict": "Người bạn kèm sẽ nhớ bạn lâu hơn sếp.",
+      "scene": "Na lên Junior, đứng đúng chỗ anh Tùng từng đứng ở tầng 1: \"Giờ {anh_chi} có em để nhờ rồi đấy.\" Có một intern mới đứng sau Na, tay cầm cái cốc in chữ.",
+      "hint": "Người bạn kèm sẽ nhớ bạn lâu hơn sếp."
+    },
+    {
+      "id": "nhay_viec",
+      "n": 4,
+      "title": "NHẢY VIỆC",
+      "when": {
+        "flags": [
+          "loi_moi_headhunt"
+        ],
+        "stats": {
+          "ut": 50
+        }
+      },
+      "offer": {
+        "npc": null,
+        "who": "\"Chị Bể Cá\", tin nhắn tối, hẹn ở quán trà sữa",
+        "room": "trasua",
+        "line": "Offer đã gửi vào email em rồi nhé. Lương có hiệu lực từ ngày đầu. Mình gặp ở quán dưới tòa nhà em ký luôn cho tiện."
+      },
+      "pauseLine": {
+        "who": "\"Chị Bể Cá\" nhắn",
+        "text": "Bên chị cần người có uy tín hơn chút. Em cố thêm nhé, chị chờ."
+      },
+      "verdict": "Công ty mới có bể cá ở tầng 1.",
+      "scene": "Bạn trả thẻ tầng 2 cho chị Mai. Cô Ba giúi cho một hộp cơm: \"Bên đó có bể cá, chứ có canh chua không?\" Na đứng ở cửa thang máy vẫy tay, không dám khóc.",
+      "hint": "Khi lương và giải thưởng đều đang chờ duyệt, hãy đọc tin nhắn lạ."
+    },
+    {
+      "id": "chuyen_gia_ai",
+      "n": 5,
+      "title": "CHUYÊN GIA AI BẤT ĐẮC DĨ",
+      "when": {
+        "flags": [
+          "ai_dung_dung_cach"
+        ],
+        "notFlags": [
+          "ai_sai_so_lieu"
+        ],
+        "actions": {
+          "hoc_ai": 4
+        }
+      },
+      "offer": {
+        "npc": "sep_tong",
+        "who": "sếp tổng, phòng họp tầng 1",
+        "room": "meeting",
+        "line": "Tầng 2 là tầng duy nhất nộp báo cáo AI mà số liệu đúng. Tôi muốn em phụ trách đào tạo cho cả công ty."
+      },
+      "pauseLine": {
+        "who": "sếp tổng nhắn",
+        "text": "Chương trình đào tạo tạm dừng. Em luyện thêm nhé. Kèm một sticker con robot."
+      },
+      "verdict": "Từ mai em đào tạo AI cho cả công ty. Không dùng AI để làm việc này nhé.",
+      "scene": "Phòng họp tầng 1 kín chỗ. Hàng đầu là anh Minh, mang theo cái macro bốn năm tuổi. Hàng cuối là cô Ba, ghi chép rất chăm, vẫn muốn biết AI có nấu canh chua được không.",
+      "hint": "Dùng công cụ mới, nhưng tự kiểm tra con số."
+    },
+    {
+      "id": "truong_ban",
+      "n": 6,
+      "title": "TRƯỞNG BAN PHONG TRÀO (CÓ LƯƠNG)",
+      "when": {
+        "flags": [
+          "da_dan_tat_nien"
+        ],
+        "closeness": {
+          "linh": 60
+        }
+      },
+      "offer": {
+        "npc": "linh",
+        "who": "chị Linh, pantry",
+        "room": "pantry",
+        "line": "Ban phong trào vừa được duyệt một suất có lương. Chị đợi em từ hồi em còn là intern."
+      },
+      "pauseLine": {
+        "who": "chị Linh nhắn",
+        "text": "Suất có lương bị treo do ngân sách. Chị vẫn giữ cái micro cho em."
+      },
+      "verdict": "Chị Linh giành được bạn, lần này có hợp đồng.",
+      "scene": "Chị Linh trao micro và sổ quỹ: \"Lần này có lương. Quỹ còn 37 nghìn, nhưng có lương.\" (nối kết cục Trưởng ban văn nghệ không lương của tầng Intern).",
+      "hint": "Chị Linh vẫn chưa bỏ cuộc với bạn."
+    },
+    {
+      "id": "ky_cuu",
+      "n": 7,
+      "title": "JUNIOR KỲ CỰU",
+      "when": {
+        "minDay": 50
+      },
+      "offer": {
+        "npc": "tung",
+        "who": "anh Tùng, cạnh cái cây góc phòng",
+        "room": "junior",
+        "line": "Em biết cái cây này vào công ty cùng ngày với ai không? Với em. Tuần sau công ty làm lễ vinh danh nhân viên gắn bó. Danh sách có em và cái cây."
+      },
+      "neverPauses": true,
+      "verdict": "Em không lên, không xuống, không đi. Em ở lại.",
+      "scene": "Bạn và cái cây đứng cạnh nhau chụp ảnh. Giờ hai bên bằng tuổi nghề. Một intern mới đi ngang hỏi: \"{Anh_chi} ở đây lâu chưa ạ?\" Cái cây không trả lời. Bạn cũng không.",
+      "hint": "Ở lại đủ lâu."
+    }
+  ],
+  "forced": [
+    {
+      "id": "burnout",
+      "title": "VỀ QUÊ NUÔI GÀ",
+      "when": {
+        "stats_zero": "pin"
+      },
+      "time": "17:55",
+      "faint": {
+        "eyebrow": "Pin về 0 · 17:55",
+        "title": "Bạn xỉu giữa tầng 2",
+        "text": "Bạn đứng dậy nói \"{anh_chi} đi lấy nước\", đi được ba bước thì nằm xuống sàn. Khoa ghi giờ vào Excel. Chị Vy gọi cấp cứu bằng một tay, tay kia vẫn cầm slide. Na gõ vào nhóm chat: \"Có ai biết sơ cứu không ạ? Em xin lỗi làm phiền.\""
+      },
+      "verdict": "Bạn đã xin nghỉ để về quê nuôi gà. Lần này có kinh nghiệm.",
+      "scene": "Sáng yên bình, gà gáy. Điện thoại rung: Na gửi ảnh cái cốc trên bàn cũ của bạn, kèm \"Em vẫn tưới cây hộ {anh_chi} ạ.\" Lần này bạn mở."
+    },
+    {
+      "id": "fired",
+      "title": "NỘI QUY ĐÃ GHIM TRÊN NHÓM",
+      "watch": {
+        "note": "Con số tạm, chốt khi chạy bot. Thân thiết chị Thảo ≥ 40 làm thẻ vàng đến chậm 2 ngày.",
+        "tip": {
+          "drop": 8,
+          "line": "Quan hệ thấp quá thì đến cái áo mưa cũng không ai cho mượn."
+        },
+        "yellow": {
+          "fromDay": 10,
+          "drop": 15,
+          "orBelow": {
+            "fromDay": 30,
+            "qh": 10
+          },
+          "card": "SA_THE_VANG",
+          "recover": 10,
+          "days": 3
+        },
+        "record": {
+          "card": "SA_BIEN_BAN",
+          "hud": "Đang trong diện theo dõi",
+          "recover": 10,
+          "days": 5,
+          "actions": {
+            "tam_chuyen": {
+              "mult": {
+                "qh": 2
+              }
+            },
+            "an_trua_co_ba": {
+              "mult": {
+                "qh": 2
+              }
+            }
+          }
+        },
+        "meeting": {
+          "card": "SA_PHONG_HOP",
+          "orDropWhileWatched": 5
+        },
+        "thaoDelay": {
+          "closeness": 40,
+          "days": 2
+        }
+      },
+      "violations": [
+        {
+          "flag": "hh_a_sai",
+          "line": "Nộp task sai hướng khiến cả nhóm OT."
+        },
+        {
+          "flag": "seen_tin_nhan_vy",
+          "line": "Seen tin nhắn của trưởng nhóm trong giờ họp."
+        },
+        {
+          "flag": "giu_khach",
+          "line": "Không bàn giao khách hàng cho đồng nghiệp."
+        },
+        {
+          "flag": "de_na_tu_do",
+          "line": "Để thực tập sinh tự chịu trách nhiệm."
+        },
+        {
+          "flag": "ne_loi_ru",
+          "line": "Không tham gia hoạt động gắn kết của phòng."
+        },
+        {
+          "flag": "chong_che",
+          "line": "Giải trình số liệu không có căn cứ."
+        },
+        {
+          "kpiIgnored": 2,
+          "line": "Không tiếp nhận mục tiêu được giao, nhiều lần."
+        }
+      ],
+      "lastLine": {
+        "ifFlag": "bb_xong",
+        "line": "Cười quá nhiều.",
+        "else": "Đăng nhập Zalo trên máy tính công ty."
+      },
+      "maxLines": 4,
+      "verdict": "Em không sai gì lớn. Em chỉ sai nhiều lần nhỏ.",
+      "scene": "Chị Mai nhận lại thẻ tầng 2, đưa cho bạn thẻ intern cũ vẫn còn trong ngăn kéo: \"Chị giữ phòng khi.\" Bạn là người duy nhất cầm cả hai.",
+      "stats": "Quan hệ cuối cùng: {qh}. Cao nhất từng đạt: {qhPeak}. Thẻ vàng ngày {d1}, biên bản ngày {d2}.",
+      "hint": "Quan hệ tụt quá nhanh, sau hai lần nhắc nhở."
+    }
+  ],
+  "na": {
+    "note": "Tay nghề Na (naSkill, chỉ số ẩn, 0 đến 10). Con số tạm, chốt khi chạy bot.",
+    "start": 0,
+    "max": 10,
+    "giaoViecFail": {
+      "base": 0.5,
+      "perSkill": -0.05
+    },
+    "trial": [
+      {
+        "day": 45,
+        "minSkill": 6,
+        "maxHong": 2
+      },
+      {
+        "day": 75,
+        "minSkill": 8
+      }
+    ],
+    "hud": [
+      {
+        "from": 0,
+        "line": "Na còn bỡ ngỡ"
+      },
+      {
+        "from": 4,
+        "line": "Na làm được việc"
+      },
+      {
+        "from": 8,
+        "line": "Na tự tin rồi"
+      }
+    ]
+  },
+  "badges": {
+    "giu_nu_cuoi": {
+      "name": "Nụ cười có biên bản",
+      "from": "BB1, BB3"
+    },
+    "khong_ai_ot": {
+      "name": "Không ai phải OT vì bạn",
+      "from": "Tuần 3 có báo tiến độ"
+    },
+    "go_vong_bao": {
+      "name": "Người gỡ vòng bao",
+      "from": "B1, B2"
+    },
+    "ban_giao_dang_hoang": {
+      "name": "Bàn giao đàng hoàng",
+      "from": "HI2"
+    },
+    "binh_giu_nhiet": {
+      "name": "Bình giữ nhiệt danh dự",
+      "from": "EO_GIAI"
+    },
+    "na_qua_thu_viec": {
+      "name": "Intern của tôi đã qua",
+      "from": "NA_THU_VIEC"
+    },
+    "than_voi_khoa": {
+      "name": "Bạn thật ở tầng 2",
+      "from": "E_KHOA"
+    },
+    "gop_quy_an_danh": {
+      "name": "Góp quỹ không ghi tên",
+      "from": "E_LINH"
+    },
+    "than_voi_vy": {
+      "name": null,
+      "from": "E_VY",
+      "note": "Doc chưa đặt tên huy hiệu."
+    },
+    "than_voi_na": {
+      "name": null,
+      "from": "E_NA",
+      "note": "Doc chưa đặt tên huy hiệu."
+    },
+    "than_voi_thao": {
+      "name": null,
+      "from": "E_THAO",
+      "note": "Doc chưa đặt tên huy hiệu."
+    },
+    "than_voi_tung": {
+      "name": null,
+      "from": "E_TUNG",
+      "note": "Doc chưa đặt tên huy hiệu."
+    },
+    "than_voi_linh": {
+      "name": null,
+      "from": "E_LINH",
+      "note": "Doc chưa đặt tên huy hiệu."
+    }
+  }
+}

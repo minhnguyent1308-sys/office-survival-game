@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "note": "Nhịp chơi tầng Junior (doc Plan story tầng Junior, mục Việc chiều, sổ tay, KPI tuần, mini-game; doc Kịch bản tầng Junior, mục Nhịp chơi theo ngày). Plan story chỉ ghi chiều tăng giảm của việc chiều; con số dưới đây lấy theo việc tương ứng của tầng Intern (engine.js ACTIONS), riêng Dạy intern và Giao việc lấy đúng bảng luật Na trong doc. Mọi con số là tạm, chốt khi chạy bot (mo-phong/mo-phong-junior.mjs). Tầng Junior không có ngày 40 phán quyết: ván chạy đến khi nhận một kết cục.",
+  "start": {
+    "xp": 0,
+    "pin": 80,
+    "ut": 0,
+    "qh": 0
+  },
+  "closeStart": 20,
+  "npcs": [
+    "vy",
+    "na",
+    "khoa",
+    "thao",
+    "hien",
+    "tung",
+    "linh",
+    "coba",
+    "mai"
+  ],
+  "tang2": [
+    "vy",
+    "na",
+    "khoa",
+    "thao",
+    "tung",
+    "linh"
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "to": 12
+    },
+    {
+      "phase": 2,
+      "to": 26
+    },
+    {
+      "phase": 3,
+      "to": 40
+    },
+    {
+      "phase": 4,
+      "to": null
+    }
+  ],
+  "actions": {
+    "lam_task": {
+      "place": "junior",
+      "label": "Làm task",
+      "effects": {
+        "xp": 2,
+        "ut": 1,
+        "pin": -10
+      }
+    },
+    "mot_mot": {
+      "place": "vy",
+      "label": "1:1 với trưởng nhóm",
+      "effects": {
+        "ut": 5,
+        "pin": -5
+      },
+      "closeness": "vy",
+      "closenessGain": 3,
+      "countsAs": "bao_tien_do",
+      "note": "Từ ngày 10 diễn ra ở buồng 1:1."
+    },
+    "day_intern": {
+      "place": "na",
+      "label": "Dạy intern",
+      "effects": {
+        "pin": -6,
+        "na": 2
+      },
+      "closeness": "na",
+      "closenessGain": 3,
+      "fromDay": 5
+    },
+    "giao_viec": {
+      "place": "na",
+      "label": "Giao việc cho intern",
+      "effects": {
+        "xp": 2
+      },
+      "fromDay": 5,
+      "failChance": {
+        "base": 0.5,
+        "perSkill": -0.05
+      },
+      "onFail": {
+        "card": "NA_NHAM",
+        "counter": "na_hong"
+      }
+    },
+    "tam_chuyen": {
+      "place": "pantry",
+      "label": "Tám chuyện",
+      "effects": {
+        "qh": 5,
+        "pin": 5
+      },
+      "closenessPartner": 5
+    },
+    "an_trua_co_ba": {
+      "place": "canteen",
+      "label": "Ăn trưa với cô Ba",
+      "effects": {
+        "pin": 15
+      },
+      "closeness": "coba",
+      "closenessGain": 3
+    },
+    "hoc_ai": {
+      "place": "junior",
+      "label": "Học dùng AI",
+      "effects": {
+        "xp": 4,
+        "pin": -8
+      },
+      "opensWith": "SD_AI",
+      "daysPerWeek": 1,
+      "note": "SD_AI: xp gấp đôi Làm task, pin −8."
+    }
+  },
+  "events": {
+    "midday": 0.25,
+    "night": 0.5
+  },
+  "specialDays": {
+    "fromWeek": 2,
+    "chance": 0.85,
+    "note": "Như tầng Intern, mỗi tuần tối đa một ngày đặc biệt; SD_AI rơi vào tuần 5 hoặc 6, mỗi ván một lần."
+  },
+  "minigames": {
+    "firstDay": 12,
+    "every": 14,
+    "kinds": [
+      {
+        "kind": "sort",
+        "name": "Inbox của Junior",
+        "play": "Chia email vào 4 ô: tự làm, giao Na, hỏi chị Vy, để đó"
+      },
+      {
+        "kind": "schedule",
+        "name": "Lịch của hai người",
+        "play": "Xếp task cho bạn và cho Na vào cùng một ngày, task của Na lâu gấp rưỡi"
+      },
+      {
+        "kind": "quiz",
+        "name": "Review chéo",
+        "play": "Chọn câu nhận xét vừa thật vừa không làm mất lòng cho từng đồng nghiệp"
+      }
+    ],
+    "rewardsNote": "Chưa có nội dung game tầng Junior; bot dùng phần thưởng của game tầng Intern (minigames.json)."
+  },
+  "review360": {
+    "firstDay": 26,
+    "every": 26
+  },
+  "kpi": {
+    "fromWeek": 2,
+    "every": "week",
+    "note": "Chị Vy giao bằng một dòng trên bảng OKR. Giữ luật nhận hoặc làm lơ của tầng Intern; trượt không phạt, không thưởng XP. Câu chị Vy giao và câu khen/nhắc chưa viết trong doc.",
+    "pool": [
+      {
+        "id": "kpi_day_na",
+        "title": "Dạy Na 2 lần",
+        "goal": {
+          "type": "action_count",
+          "action": "day_intern",
+          "count": 2
+        },
+        "reward": {
+          "ut": 3
+        }
+      },
+      {
+        "id": "kpi_giao_viec",
+        "title": "Giao việc 2 lần không hỏng",
+        "goal": {
+          "type": "action_ok_count",
+          "action": "giao_viec",
+          "count": 2
+        },
+        "reward": {
+          "ut": 3
+        }
+      },
+      {
+        "id": "kpi_mot_mot",
+        "title": "1:1 với chị Vy 2 lần",
+        "goal": {
+          "type": "action_count",
+          "action": "mot_mot",
+          "count": 2
+        },
+        "reward": {
+          "ut": 3
+        }
+      },
+      {
+        "id": "kpi_pin",
+        "title": "Giữ Pin từ 30",
+        "goal": {
+          "type": "stat_min",
+          "stat": "pin",
+          "min": 30
+        },
+        "reward": {
+          "ut": 3
+        }
+      },
+      {
+        "id": "kpi_ut",
+        "title": "Tăng Uy tín thêm 6",
+        "goal": {
+          "type": "stat_gain",
+          "stat": "ut",
+          "gain": 6
+        },
+        "reward": {
+          "ut": 3
+        }
+      },
+      {
+        "id": "kpi_qh",
+        "title": "Tăng Quan hệ thêm 8",
+        "goal": {
+          "type": "stat_gain",
+          "stat": "qh",
+          "gain": 8
+        },
+        "reward": {
+          "ut": 3
+        }
+      },
+      {
+        "id": "kpi_co_ba",
+        "title": "Xuống tầng 1 ăn với cô Ba 2 lần",
+        "goal": {
+          "type": "action_count",
+          "action": "an_trua_co_ba",
+          "count": 2
+        },
+        "reward": {
+          "ut": 3
+        }
+      },
+      {
+        "id": "kpi_it_tam",
+        "title": "Tám chuyện không quá 1 lần",
+        "by": "thao",
+        "onlyAfter": "BB1",
+        "goal": {
+          "type": "action_max",
+          "action": "tam_chuyen",
+          "max": 1
+        },
+        "reward": {
+          "ut": 3
+        }
+      }
+    ],
+    "hidden": [
+      {
+        "id": "kpi_an_bao_tien_do",
+        "title": "Báo tiến độ ít nhất 1 lần",
+        "week": 3,
+        "goal": {
+          "type": "action_count",
+          "action": "mot_mot",
+          "count": 1
+        },
+        "onOk": {
+          "addFlags": [
+            "khong_ai_ot"
+          ],
+          "line": "Báo cáo đúng hướng. 17:55 bạn về đúng giờ, lần đầu trong tuần."
+        },
+        "onFail": {
+          "card": "HH_A_SAI"
+        }
+      },
+      {
+        "id": "kpi_an_day_na",
+        "title": "Dạy intern ít nhất 1 lần",
+        "startedBy": "HH_B",
+        "goal": {
+          "type": "action_count",
+          "action": "day_intern",
+          "count": 1
+        },
+        "onFail": {
+          "card": "HH_B_SAI"
+        }
+      }
+    ]
+  }
+}

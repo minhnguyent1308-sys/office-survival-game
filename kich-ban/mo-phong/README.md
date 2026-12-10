@@ -63,3 +63,30 @@ Kiểm tra luật mua, đặt, cất đồ và lương thứ Sáu: `node kiem-tr
 Kiểm tra từng kiểu đụng độ (ngày 1, ngày mở phòng, ngày mini-game, ngày đặc biệt khác, giấy KPI thứ Hai, sự kiện giữa buổi, ngày 40, buổi chiều, tối, cuối tuần) và thử vào game ở mọi thời điểm của 30 ván: `node kiem-tra-gieng-than.mjs` (115 mục, gồm hướng C của Lily 19/11: mỗi ngày 2005 nhặt 2–3 mảnh báo cáo, chưa đủ 5 mảnh thì giếng kéo về thêm ngày ngoài lịch; 300 ván: 83% ở 2005 hai ngày, 17% ba ngày, ván nào cũng ghép báo cáo ngay sáng hôm sau).
 Bot `mo-phong.mjs` không nạp event nên vẫn **40,5%** như trước. Khi bật event và cho Giếng thần đến ở mọi ván (người chơi mới: trước ngày 3), chăm chỉ lên Junior **45,3%** (ngày ngoài lịch là một ngày thưởng có cộng chỉ số, Lily chọn giữ 19/11), dưới trần 55%.
 
+
+# Mô phỏng cân bằng tầng Junior (10/12)
+
+Chạy: `N=2000 node mo-phong-junior.mjs` và `N=2000 SEED=77 node mo-phong-junior.mjs`. Script tự chạy luật tầng Junior (engine.js chưa có tầng 2) trên `../cards-junior.json`, `../danh-gia-junior.json`, `../nhip-choi-junior.json`, `../handbook-junior.json`. Biến: `N`, `SEED`, `DAYS` (mặc định 90), `NOISE` (0,65), `MG`, `SLACK`, `BOTS`.
+
+Bot không nhận lời mời nào: nó chơi tiếp đến ngày 90 để đo mỗi kết cục mở lần đầu vào ngày nào. Chỉ burnout và sa thải dừng ván.
+
+**Bốn bot:** `chamchi` (XP, Uy tín, lo đủ sổ tay, Na đủ tay nghề trước ngày 45); `xahoi` (chiều nào cũng Tám chuyện); `kemna` (Dạy intern tới tay nghề 8 rồi xen Giao việc); `lo` (cố tình chọn lựa chọn trừ Quan hệ, để kiểm tra chuỗi sa thải). Cả bốn chọn ngẫu nhiên 65% số lần như bot tầng Intern.
+
+**Giả định của bot (doc chưa có số):** việc chiều lấy số của việc tương ứng tầng Intern (Làm task XP 2, Uy tín 1, Pin −10; 1:1 như Báo cáo anh Tuấn cộng thân thiết Vy 3; Tám chuyện Quan hệ 5, Pin 5, thân thiết người ngồi cùng 5; Ăn trưa Pin 15); thân thiết lúc vào 20; mỗi tuần tối đa một ngày đặc biệt (85%); mini-game ngày 12, 26, 40… dùng thưởng của game tầng Intern; lấy lại đủ 10 điểm Quan hệ thì hết bị theo dõi và mức cao nhất tính lại từ đó; lời mời mới đến thay lá buổi sáng hôm sau.
+
+**Kết quả 2×2000 ván (SEED=0 / SEED=77), mốc tạm của doc:**
+
+| Kết cục mở trước ngày 60 | chamchi | xahoi | kemna | lo |
+|---|---|---|---|---|
+| 1 Senior | 56% / 61% | 0% | 0% | 0% |
+| 2 Gương mặt tuyển dụng | 16% / 16% | 54% / 59% | 0% | 0% |
+| 3 Người được intern nhớ | 0,5% / 0,6% | 26% / 27% | 99,5% | 0% |
+| 4 Nhảy việc | 24% / 25% | 1,6% / 1,4% | 14% | 12% |
+| 5 Chuyên gia AI | 75% / 77% | 0% | 76% | 0% |
+| 6 Trưởng ban phong trào | 0% | 24% / 25% | 0% | 0% |
+| 7 Junior kỳ cựu (ngày 50) | 100% | 100% | 100% | 53% |
+
+- Senior mở sớm nhất ngày 45 vì cần Na qua thử việc; trung vị ngày 54, đến ngày 90 là 88% / 91%. Ngày 40 bot chăm chỉ có XP 89, Uy tín 79, Quan hệ 64, sổ tay 8,3/10.
+- Na: bot có dạy thì Na qua thử việc ngày 45 ở 100% ván (tay nghề 10 ở ngày 40). Chỉ bot không dạy mới để Na trượt (35%) và đi du học (24%). Lá NA_NHAM hiếm (dưới 2% ván) vì bot chỉ giao việc khi Na đã khá.
+- Sa thải chỉ đến với bot cố tình làm tụt Quan hệ: 47% ván, trung vị ngày 38; ba bot còn lại dưới 0,2%. Burnout dưới 2% ở mọi bot.
+- Mọi lá trong `cards-junior.json` đều ra ít nhất một lần trong 1.200 ván.

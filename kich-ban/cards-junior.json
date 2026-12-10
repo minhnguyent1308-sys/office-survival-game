@@ -1,0 +1,5799 @@
+{
+  "version": 1,
+  "note": "Lá kịch bản tầng Junior. Nguồn: doc Kịch bản tầng Junior (đợt 1, 2, 3 Lily duyệt 10/12). Cùng cấu trúc cards.json tầng Intern; khóa mới ghi trong cau-truc-la-kich-ban.md, mục Tầng Junior. Phòng: junior (khu Junior), vy (bàn chị Vy), mot1 (buồng 1:1), pantry, cauthang (cầu thang bộ), lobby và canteen ở tầng 1, trasua. `docNote` là ghi chú nguyên văn của doc cho người code, game không hiện.",
+  "flagsBadges": [
+    "giu_nu_cuoi",
+    "khong_ai_ot",
+    "go_vong_bao",
+    "ban_giao_dang_hoang",
+    "binh_giu_nhiet",
+    "na_qua_thu_viec",
+    "than_voi_khoa",
+    "gop_quy_an_danh",
+    "than_voi_vy",
+    "than_voi_na",
+    "than_voi_thao",
+    "than_voi_tung",
+    "than_voi_linh"
+  ],
+  "flagsHidden": [
+    "story_len_tang",
+    "day_na_tu_dau",
+    "nhan_loi_thay_na",
+    "de_na_tu_do",
+    "noi_cau_cua_tung",
+    "na_thu_viec_lai",
+    "hua_cuoi_it",
+    "hoi_dinh_muc_cuoi",
+    "linh_biet_chuyen_cuoi",
+    "bb_xong",
+    "tat_nu_cuoi",
+    "hh_dat_lich",
+    "hoan_hao_ngam",
+    "sap_xong_roi",
+    "hh_a_sai",
+    "ke_chuyen_mien_trung",
+    "hh_b_sai",
+    "khoc_xong_len_hop",
+    "sticker_cho_sep",
+    "seen_tin_nhan_vy",
+    "no_mot_bua",
+    "tung_bao_ca_phong",
+    "ne_loi_ru",
+    "vy_noi_hoa_don",
+    "luat_ai_uong_nay_tra",
+    "seen_na",
+    "hoi_cau_khong_ai_dam",
+    "ai_dung_dung_cach",
+    "ai_lam_het",
+    "ai_sai_so_lieu",
+    "chong_che",
+    "trong_ho_du_an",
+    "xin_phu_cap",
+    "chia_voi_khoa",
+    "hien_biet_ot",
+    "giu_khach",
+    "hoi_vi_sao_khong_tuyen",
+    "hoi_luong",
+    "biet_tung_cung_cho",
+    "story_binh",
+    "loi_moi_headhunt",
+    "da_dan_tat_nien",
+    "da_doc_noi_quy",
+    "tha_tim_noi_quy",
+    "bien_ban_1",
+    "biet_na_tim_viec",
+    "sep_tong_biet_ten",
+    "na_di_du_hoc",
+    "nhan_phan_minh"
+  ],
+  "cards": [
+    {
+      "id": "MO_TANG2",
+      "title": "Thẻ chưa biết em lên chức",
+      "type": "unlock",
+      "day": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "mai",
+      "room": "lobby",
+      "unlocks": [
+        "junior",
+        "vy",
+        "pantry"
+      ],
+      "scene": "thang máy tầng 1, 08:29, có chị Mai",
+      "intro": "08:29, bạn bấm số 2 lần đầu tiên. Thang máy kêu \"tít\" rồi đứng im. Thẻ mới quẹt ba lần vẫn đỏ. Chị Mai từ quầy lễ tân đi tới, quẹt thẻ của chị: \"Chúc mừng em, hệ thống chưa biết em lên chức.\"",
+      "choices": [
+        {
+          "label": "\"Em cảm ơn chị, chị nhớ em là ai không ạ?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "comment": "Chị Mai: \"Nhớ chứ. Cái đứa ngày đầu đứng nhầm thang máy chở hàng.\""
+        },
+        {
+          "label": "Chụp ảnh nút số 2 đăng story",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "story_len_tang"
+          ],
+          "comment": "Story có 14 lượt xem. Một lượt là chị Hằng, xem lúc 08:31."
+        },
+        {
+          "label": "Đi bộ lên cầu thang cho kịp giờ",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Bạn lên tầng 2 lúc 08:30, thở như vừa chạy KPI cả quý."
+        }
+      ],
+      "afterLine": {
+        "npc": "tung",
+        "room": "junior",
+        "text": "Chào mừng lên tầng 2. Ở đây không ai nhờ em nữa. Người ta giao."
+      }
+    },
+    {
+      "id": "NA_DEN",
+      "title": "Intern của bạn",
+      "type": "unlock",
+      "day": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "junior",
+      "unlocks": [],
+      "unlocksActions": [
+        "day_intern",
+        "giao_viec"
+      ],
+      "scene": "bàn bên cạnh bạn, có chị Vy và Na",
+      "intro": "Chị Vy dẫn một bạn intern tới bàn bên cạnh: \"Đây là Na. Từ hôm nay em kèm Na nhé, coi như KR 1.4.\" Na đặt lên bàn cái cốc in chữ \"Fresher nhưng không fresh\", y hệt cái bạn từng mang. Rồi Na hỏi nhỏ: \"{Anh_chi} ơi, em ngồi đây có làm phiền không ạ?\"",
+      "choices": [
+        {
+          "label": "\"Không phiền. Hỏi gì cũng được, kể cả câu ngốc\"",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 4,
+            "na": 1
+          },
+          "addFlags": [
+            "day_na_tu_dau"
+          ],
+          "comment": "Na hỏi ngay ba câu. Câu thứ ba đúng là câu bạn từng hỏi anh Tùng."
+        },
+        {
+          "label": "Đưa Na danh sách 10 việc cần làm trong tuần",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0,
+            "na": 1
+          },
+          "comment": "Na đọc xong, gập giấy làm tư, cất vào ví. Bạn thấy mình hơi giống anh Tuấn."
+        },
+        {
+          "label": "\"Cứ làm quen đi, chiều {anh_chi} chỉ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Chiều đó bạn quên. Na ngồi cả buổi đọc nội quy."
+        }
+      ]
+    },
+    {
+      "id": "MO_1V1",
+      "title": "Buồng 1:1",
+      "type": "unlock",
+      "day": 10,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "mot1",
+      "unlocks": [
+        "mot1"
+      ],
+      "scene": "buồng kính nhỏ cuối tầng, hai ghế, một cây lưỡi hổ",
+      "intro": "Tầng 2 vừa có \"buồng 1:1\", vách kính, cách âm \"tương đối\". Chị Vy dán lịch lên cửa: \"Từ nay mọi chuyện quan trọng mình nói ở đây cho riêng tư nhé.\" Cả tầng nhìn qua kính thấy rõ ai đang ngồi trong.",
+      "choices": [
+        {
+          "label": "Đặt lịch 1:1 đầu tiên với chị Vy luôn",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 3,
+            "qh": 2
+          },
+          "comment": "Chị Vy: \"Chủ động đấy. Chị ghi vào KR 3.1.2.\""
+        },
+        {
+          "label": "Hỏi \"Cách âm tương đối là bao nhiêu ạ?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "comment": "Khoa thử ngay. Cả tầng nghe rõ chữ \"thử\"."
+        },
+        {
+          "label": "Vào ngồi thử một mình 5 phút",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Năm phút yên tĩnh nhất từ ngày lên tầng 2. Rồi chị Thảo gõ cửa hỏi em đặt lịch chưa."
+        }
+      ]
+    },
+    {
+      "id": "NA_NHAM",
+      "title": "File gửi nhầm",
+      "type": "followup",
+      "heavy": true,
+      "repeatable": false,
+      "npc": "na",
+      "room": "junior",
+      "trigger": {
+        "kind": "na_hong",
+        "max": 3
+      },
+      "intro": "08:40, khách gọi thẳng cho chị Vy: \"Bên em gửi nhầm file báo giá của khách khác cho anh rồi.\" Na đứng sau lưng bạn, tay ôm laptop như ôm phao.",
+      "introVariants": [
+        "08:40, khách gọi thẳng cho chị Vy: \"Bên em gửi nhầm file báo giá của khách khác cho anh rồi.\" Na đứng sau lưng bạn, tay ôm laptop như ôm phao.",
+        "Bản slide Na làm hộ bạn có trang 7 vẫn để logo công ty đối thủ, vì Na \"lấy mẫu trên mạng cho đẹp\". Khách đã chụp màn hình.",
+        "Na gửi email cho cả công ty thay vì cho một người. Tiêu đề: \"Gửi {anh_chi} bản nháp, em chưa kiểm tra ạ\"."
+      ],
+      "choices": [
+        {
+          "label": "Nhận lỗi với chị Vy: \"Em giao mà không kiểm tra\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -4,
+            "qh": 0,
+            "na": 1
+          },
+          "close": {
+            "na": 6
+          },
+          "addFlags": [
+            "nhan_loi_thay_na"
+          ],
+          "comment": "Chị Vy: \"Lần sau kiểm tra nhé.\" Na nhìn bạn như nhìn người vừa đỡ đạn."
+        },
+        {
+          "label": "Để Na tự giải thích với chị Vy",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 0
+          },
+          "close": {
+            "na": -5
+          },
+          "addFlags": [
+            "de_na_tu_do"
+          ],
+          "comment": "Na giải thích rất rõ. Chỉ là giọng run hơn bình thường."
+        },
+        {
+          "label": "Cùng Na sửa trước, báo sau",
+          "effects": {
+            "xp": 2,
+            "pin": -8,
+            "ut": 0,
+            "qh": 0,
+            "na": 2
+          },
+          "comment": "Hai người sửa xong lúc 11:58. Chị Vy chỉ biết khi đọc email \"đã xử lý\"."
+        }
+      ],
+      "docNote": [
+        "Lá này là một nguồn cờ \"chuyện hỏng\" mở lá Khóc xong chưa? (chuỗi 4)."
+      ]
+    },
+    {
+      "id": "NA_THU_VIEC",
+      "title": "Ngày phán quyết của người khác",
+      "type": "event",
+      "days": [
+        45,
+        75
+      ],
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "mot1",
+      "trigger": {
+        "kind": "na_thu_viec"
+      },
+      "scene": "bạn ngồi ngoài bàn, nhìn qua vách kính buồng 1:1, trong đó có chị Vy, chị Thảo và Na",
+      "intro": "10:00, Na vào buồng 1:1 nhận kết quả thử việc. Bạn nhìn qua kính, thấy chị Thảo lật hồ sơ, chị Vy nói gì đó, Na gật rất nhiều. Lần đầu tiên bạn đứng ngoài phòng họp chờ phán quyết của người khác. Hóa ra còn hồi hộp hơn lúc chờ của mình.",
+      "branches": {
+        "pass": {
+          "line": "Na bước ra, cầm tờ giấy, nói nhỏ: \"Em qua rồi ạ. Lương sau Tết.\"",
+          "choices": [
+            {
+              "label": "Rủ Na xuống quán trà sữa, bạn mời",
+              "effects": {
+                "xp": 0,
+                "pin": 3,
+                "ut": 0,
+                "qh": 0
+              },
+              "close": {
+                "na": 5
+              },
+              "addFlags": [
+                "na_qua_thu_viec"
+              ],
+              "comment": "Na gọi đúng order của bạn, không sai một chữ."
+            },
+            {
+              "label": "\"Giờ em có intern để nhờ rồi đấy\"",
+              "effects": {
+                "xp": 0,
+                "pin": 0,
+                "ut": 0,
+                "qh": 2
+              },
+              "qhTarget": null,
+              "close": {
+                "na": 3
+              },
+              "addFlags": [
+                "na_qua_thu_viec",
+                "noi_cau_cua_tung"
+              ],
+              "comment": "Anh Tùng ngồi gần đó, giả vờ không nghe, nhưng cười."
+            },
+            {
+              "label": "Gửi chị Vy một tin cảm ơn vì đã giao Na cho mình",
+              "effects": {
+                "xp": 0,
+                "pin": 0,
+                "ut": 3,
+                "qh": 0
+              },
+              "close": {
+                "vy": 3
+              },
+              "addFlags": [
+                "na_qua_thu_viec"
+              ],
+              "comment": "Chị Vy thả tim, rồi nhắn: \"KR 1.4 xong. Em chọn KR mới đi.\""
+            }
+          ]
+        },
+        "fail": {
+          "line": "Na bước ra, cố cười: \"Em được ở thêm 30 ngày ạ.\" Câu này bạn từng nghe ở tầng 1, ở một người khác.",
+          "choices": [
+            {
+              "label": "\"30 ngày nữa {anh_chi} dạy em kỹ hơn\"",
+              "effects": {
+                "xp": 0,
+                "pin": -3,
+                "ut": 0,
+                "qh": 0
+              },
+              "close": {
+                "na": 6
+              },
+              "addFlags": [
+                "na_thu_viec_lai"
+              ],
+              "comment": "Na viết câu đó lên giấy nhớ, dán cạnh màn hình."
+            },
+            {
+              "label": "Hỏi chị Vy Na còn thiếu gì",
+              "effects": {
+                "xp": 0,
+                "pin": 0,
+                "ut": 2,
+                "qh": 0
+              },
+              "close": {
+                "vy": 2
+              },
+              "addFlags": [
+                "na_thu_viec_lai"
+              ],
+              "comment": "Chị Vy đưa danh sách 4 dòng. Dòng thứ 3 là \"Người kèm ít thời gian\"."
+            },
+            {
+              "label": "Đưa Na đi ăn cơm cô Ba",
+              "effects": {
+                "xp": 0,
+                "pin": 4,
+                "ut": 0,
+                "qh": 0
+              },
+              "close": {
+                "na": 3,
+                "coba": 2
+              },
+              "addFlags": [
+                "na_thu_viec_lai"
+              ],
+              "comment": "Cô Ba múc thêm miếng sườn: \"Ăn đi con. Ai mà chẳng có lần ở thêm.\""
+            }
+          ]
+        }
+      },
+      "docNote": [
+        "Na trượt thì kết cục 1 (Senior) và 3 (Người được intern nhớ) đóng đến khi Na qua ở ngày 75. Na trượt cả lần hai thì Na không bị đuổi: Na tự chọn đi du học (Lily chốt 10/12), ra lá NA_DU_HOC, và hai kết cục này đóng cả ván."
+      ]
+    },
+    {
+      "id": "NA_DU_HOC",
+      "title": "Em đi du học ạ",
+      "type": "event",
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "cauthang",
+      "trigger": {
+        "kind": "na_truot_hai_lan",
+        "day": 76
+      },
+      "scene": "cầu thang bộ, nơi Na từng ăn cơm hộp, Na cầm cái cốc in chữ và một tập hồ sơ học bổng",
+      "intro": "Na chờ bạn ở cầu thang bộ, mắt hơi đỏ nhưng cười: \"{Anh_chi} ơi, em nộp đơn nghỉ rồi ạ. Em đi du học. Em xin học bổng từ hồi mới vào, hôm qua mới có thư báo đỗ. Em định nếu qua thử việc thì từ chối, mà giờ thì... chắc ông trời chọn giúp em.\" Na đưa cái cốc \"Fresher nhưng không fresh\" cho bạn: \"Em gửi {anh_chi} giữ hộ. Bao giờ em về em lấy.\"",
+      "choices": [
+        {
+          "label": "\"Đi đi em. Học xong nhớ về khoe {anh_chi}\"",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "na": 10
+          },
+          "addFlags": [
+            "na_di_du_hoc"
+          ],
+          "comment": "Na cúi chào như ngày đầu. Lần này không xin lỗi trước khi nói."
+        },
+        {
+          "label": "\"{Anh_chi} xin lỗi, đáng lẽ {anh_chi} kèm em kỹ hơn\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": 0
+          },
+          "close": {
+            "na": 8
+          },
+          "addFlags": [
+            "na_di_du_hoc",
+            "nhan_phan_minh"
+          ],
+          "comment": "Na lắc đầu: \"Không ạ. {Anh_chi} là người duy nhất ở đây hỏi em ăn cơm chưa.\""
+        },
+        {
+          "label": "Rủ Na xuống quán trà sữa lần cuối, bạn mời",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "close": {
+            "na": 8
+          },
+          "addFlags": [
+            "na_di_du_hoc"
+          ],
+          "comment": "Chị Thu chủ quán làm thêm hai ly mang đi \"cho chuyến bay\". Na uống một ly, để dành một ly."
+        }
+      ],
+      "docNote": [
+        "Sau lá này Na rời game: bàn Na trống, việc chiều Dạy intern và Giao việc cho intern đóng, HUD hiện \"Na đã đi du học. Cái cốc nằm trên bàn bạn.\" Cái cốc thành một món nội thất trong phòng trọ (cùng kiểu với bình giữ nhiệt). Từ ngày 90, thỉnh thoảng có tin nhắn tối của Na từ nước ngoài (đợt 3), không cộng điểm.",
+        "Giọng văn: Na trượt thử việc không phải lỗi của Na hay của bạn một mình. Du học là lối ra Na tự chọn, không phải kết cục buồn."
+      ]
+    },
+    {
+      "id": "BB1",
+      "title": "Biên bản số 07/VH",
+      "type": "normal",
+      "phases": [
+        2,
+        3
+      ],
+      "weight": 5,
+      "heavy": true,
+      "repeatable": false,
+      "npc": "thao",
+      "room": "mot1",
+      "requires": {
+        "actions": {
+          "tam_chuyen": 4
+        }
+      },
+      "intro": "Chị Thảo mời bạn vào buồng 1:1, đặt lên bàn một tờ giấy có quốc hiệu: \"Biên bản ghi nhận phản ánh số 07/VH. Có phản ánh ẩn danh là em cười quá nhiều, ảnh hưởng đến nhân sự khác. Báo cáo đã gửi lên BOD.\" Chị đẩy cây bút về phía bạn: \"Em ký vào ô Đã được thông báo.\"",
+      "kpiNextWeek": "kpi_it_tam",
+      "choices": [
+        {
+          "label": "Ký, xin lỗi, hứa cười ít lại",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 3,
+            "qh": 0
+          },
+          "addFlags": [
+            "hua_cuoi_it"
+          ],
+          "followup": {
+            "card": "BB2",
+            "afterDays": 3
+          },
+          "comment": "Bạn cười ít lại. Cả phòng tưởng bạn đang buồn chuyện gì, hỏi thăm suốt ba ngày."
+        },
+        {
+          "label": "\"Dạ cười bao nhiêu thì vừa ạ?\"",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 1,
+            "qh": 0
+          },
+          "addFlags": [
+            "hoi_dinh_muc_cuoi"
+          ],
+          "followup": {
+            "card": "BB2",
+            "afterDays": 3
+          },
+          "comment": "Chị Thảo mở quy chế, đọc hết, ngẩng lên: \"Quy chế chưa có định mức. Chị sẽ đề xuất.\""
+        },
+        {
+          "label": "Bật cười ngay tại chỗ",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -4,
+            "qh": 3
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "giu_nu_cuoi"
+          ],
+          "followup": {
+            "card": "BB2",
+            "afterDays": 3
+          },
+          "comment": "Chị Thảo ghi thêm một dòng vào biên bản: \"Tái phạm tại chỗ.\" Rồi chị cũng mím môi."
+        }
+      ],
+      "docNote": [
+        "Sau BB1, KPI tuần sau là KPI ngược của chị Thảo: \"Tám chuyện không quá 1 lần tuần này\" (kiểu action_max)."
+      ]
+    },
+    {
+      "id": "BB2",
+      "title": "Ai đã báo cáo?",
+      "type": "followup",
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": "junior",
+      "intro": "Ba ngày nay bạn nhìn ai cũng thấy nghi. Giờ nghỉ trưa, bạn đi một vòng tầng 2 hỏi khéo xem ai thấy mình cười nhiều. Hỏi được một người thôi, chị Vy vừa gọi họp.",
+      "choices": [
+        {
+          "label": "Hỏi Khoa",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "khoa": 2
+          },
+          "followup": {
+            "card": "BB3",
+            "afterDays": 4
+          },
+          "comment": "Khoa mở file Excel: \"Tôi có ghi số lần bạn cười theo tuần, nhưng để tính quỹ trà sữa thôi. Không phải tôi.\""
+        },
+        {
+          "label": "Hỏi anh Tùng",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "tung": 2
+          },
+          "followup": {
+            "card": "BB3",
+            "afterDays": 4
+          },
+          "comment": "Anh Tùng: \"Hồi anh lên tầng 2 cũng bị. Báo cáo là anh thở dài nhiều quá. Không phải anh đâu, anh còn đang bận thở.\""
+        },
+        {
+          "label": "Hỏi bé Na",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "na": 2
+          },
+          "followup": {
+            "card": "BB3",
+            "afterDays": 4
+          },
+          "requires": {
+            "minDay": 5,
+            "notFlags": [
+              "na_di_du_hoc"
+            ]
+          },
+          "comment": "Na đỏ mặt: \"Em chỉ kể với chị Thảo là {anh_chi} cười làm em đỡ sợ thôi ạ.\" Không rõ là có hay không."
+        },
+        {
+          "label": "Hỏi chị Linh",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "linh": 2
+          },
+          "addFlags": [
+            "linh_biet_chuyen_cuoi"
+          ],
+          "followup": {
+            "card": "BB3",
+            "afterDays": 4
+          },
+          "comment": "Chị Linh: \"Ai báo thì chị không biết. Nhưng tất niên chị cần đúng người cười như em.\""
+        }
+      ]
+    },
+    {
+      "id": "BB3",
+      "title": "Sếp tổng xuống xem",
+      "type": "followup",
+      "heavy": true,
+      "repeatable": false,
+      "npc": "sep_tong",
+      "room": "junior",
+      "scene": "cả tầng 2 đứng dậy, sếp tổng đứng cạnh bàn bạn, chị Thảo cầm biên bản đứng sau",
+      "intro": "Sếp tổng đi thẳng tới bàn bạn, tay cầm bản in biên bản 07/VH: \"Tôi đọc báo cáo rồi. Tôi muốn xem nụ cười ảnh hưởng đến nhân sự khác nó trông thế nào.\" Cả tầng im. Khoa ngừng gõ phím lần đầu tiên trong năm.",
+      "choices": [
+        {
+          "label": "Cười thật, như mọi ngày",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": 5
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "giu_nu_cuoi",
+            "bb_xong"
+          ],
+          "comment": "Sếp tổng nhìn một lúc rồi quay sang chị Thảo: \"Chụp lại. Tuần sau in poster tuyển dụng.\""
+        },
+        {
+          "label": "Cười đúng định mức, có kế hoạch",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 4,
+            "qh": 0
+          },
+          "addFlags": [
+            "bb_xong"
+          ],
+          "comment": "Sếp tổng gật đầu: \"Rất chuyên nghiệp.\" Rồi đi. Bạn không chắc đó là lời khen."
+        },
+        {
+          "label": "Không cười, xin lỗi vì làm phiền BOD",
+          "effects": {
+            "xp": 0,
+            "pin": -6,
+            "ut": 1,
+            "qh": 0
+          },
+          "addFlags": [
+            "bb_xong",
+            "tat_nu_cuoi"
+          ],
+          "comment": "Sếp tổng hơi thất vọng: \"Thế à.\" Chiều đó chị Thảo giao bạn \"Phụ trách tinh thần tầng 2\", không lương.",
+          "removeFlags": [
+            "giu_nu_cuoi"
+          ]
+        }
+      ],
+      "afterLine": {
+        "npc": "thao",
+        "text": "Phản ánh ẩn danh nên chị không nói được. Nhưng người đó có điền ô họ tên."
+      },
+      "docNote": [
+        "Cờ giu_nu_cuoi (có ở BB1 hoặc BB3) là điều kiện của kết cục 2. Chọn \"Không cười\" ở BB3 sẽ gỡ giu_nu_cuoi dù đã có từ BB1."
+      ]
+    },
+    {
+      "id": "HH_A",
+      "title": "Hạn thứ Sáu",
+      "type": "normal",
+      "day": 15,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "vy",
+      "intro": "Chị Vy gửi bạn một dòng trên bảng OKR: \"KR 2.2.4: Báo cáo thị trường cho khách, hạn thứ Sáu. Em tự làm nhé, có gì cứ hỏi chị.\" Chị đã bật tai nghe trước khi bạn kịp hỏi.",
+      "hiddenKpi": "kpi_an_bao_tien_do",
+      "choices": [
+        {
+          "label": "Đặt ngay lịch 1:1 giữa tuần để chốt hướng",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": 0
+          },
+          "addFlags": [
+            "hh_dat_lich"
+          ],
+          "comment": "Chị Vy nhận lịch, ghi chú: \"15 phút thôi nhé.\" Thực tế là 40."
+        },
+        {
+          "label": "\"Dạ em hiểu rồi ạ\"",
+          "effects": {
+            "xp": 2,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bạn hiểu rất rõ. Bạn chỉ chưa biết là mình hiểu khác chị Vy."
+        },
+        {
+          "label": "Làm xong 100% rồi mới báo, cho bất ngờ",
+          "effects": {
+            "xp": 3,
+            "pin": -3,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "hoan_hao_ngam"
+          ],
+          "comment": "Bạn mở file mới, đặt tên \"BaoCao_final\". Đây là lần cuối cái tên này còn đúng."
+        }
+      ],
+      "docNote": [
+        "Lựa chọn 1 không tự tính là đã báo tiến độ. Người chơi vẫn phải làm việc chiều 1:1 ít nhất một lần trong tuần, nhưng có dòng nhắc trên HUD \"Hẹn 1:1 với chị Vy tuần này\"."
+      ]
+    },
+    {
+      "id": "HH_A_HOI",
+      "title": "Task đến đâu rồi em?",
+      "type": "normal",
+      "when": "night",
+      "day": 17,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": null,
+      "requires": {
+        "weekActionsMax": {
+          "mot_mot": 0
+        }
+      },
+      "ui": "lockscreen",
+      "intro": "21:47, điện thoại sáng. Chị Vy: \"Task đến đâu rồi em?\"",
+      "choices": [
+        {
+          "label": "Gửi ảnh chụp bản nháp, hỏi \"Em đi hướng này đúng không chị?\"",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 3,
+            "qh": 0
+          },
+          "countsAs": "mot_mot",
+          "comment": "22:03 chị Vy trả lời: \"Không em. Khách cần miền Trung, không phải miền Nam.\" May mà mới thứ Tư."
+        },
+        {
+          "label": "\"Dạ sắp xong rồi chị yên tâm\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "sap_xong_roi"
+          ],
+          "comment": "Chị Vy thả tim. Chị yên tâm thật."
+        },
+        {
+          "label": "Seen, mai trả lời",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": -2,
+            "qh": 0
+          },
+          "comment": "Sáng mai bạn quên. Chị Vy không quên."
+        }
+      ],
+      "docNote": [
+        "\"Sắp xong rồi\" không tính là báo tiến độ. Đây là bẫy hài chính của chuỗi."
+      ]
+    },
+    {
+      "id": "HH_A_SAI",
+      "title": "Sai hướng từ thứ Hai",
+      "type": "followup",
+      "day": 19,
+      "heavy": true,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "junior",
+      "trigger": {
+        "kind": "kpi_fail",
+        "kpi": "kpi_an_bao_tien_do",
+        "part": "afternoon"
+      },
+      "scene": "17:30, cả nhóm quanh bàn bạn, trời ngoài cửa sổ tối dần",
+      "intro": "16:55 bạn nộp báo cáo. 17:10 chị Vy gọi cả nhóm lại: \"Khách cần miền Trung. Báo cáo này là miền Nam. 9 giờ sáng mai khách họp.\" Khoa nhìn đồng hồ. Anh Tùng gọi điện hủy hẹn. Na (nếu đã đến) lặng lẽ đi mua bánh mì cho cả nhóm.",
+      "choices": [
+        {
+          "label": "Nhận lỗi trước cả nhóm, ở lại làm phần nặng nhất",
+          "effects": {
+            "xp": 0,
+            "pin": -15,
+            "ut": 2,
+            "qh": -2
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "hh_a_sai"
+          ],
+          "comment": "22:40 mới xong. Cả nhóm về, không ai trách. Đó mới là chỗ đau."
+        },
+        {
+          "label": "\"Em tưởng chị nói miền Nam ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": -12,
+            "ut": -4,
+            "qh": -4
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "hh_a_sai"
+          ],
+          "comment": "Chị Vy mở lại tin nhắn thứ Tư. Không ai nói thêm gì."
+        },
+        {
+          "label": "Đặt trà sữa cho cả nhóm OT",
+          "effects": {
+            "xp": 0,
+            "pin": -10,
+            "ut": 0,
+            "qh": 1
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "hh_a_sai"
+          ],
+          "comment": "Mười bốn ly trà sữa lúc 20 giờ. Khoa ghi vào Excel: \"Bao vì lỗi, không tính lượt.\""
+        }
+      ],
+      "docNote": [
+        "Có báo tiến độ ít nhất một lần thì không có lá này, chỉ có một dòng tối thứ Sáu: \"Báo cáo đúng hướng. 17:55 bạn về đúng giờ, lần đầu trong tuần.\" và cờ khong_ai_ot (ô sổ tay số 6)."
+      ]
+    },
+    {
+      "id": "HH_B",
+      "title": "\"Sắp xong rồi ạ\"",
+      "type": "normal",
+      "weekday": 0,
+      "phases": [
+        3
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "junior",
+      "requires": {
+        "minDay": 29,
+        "notFlags": [
+          "na_di_du_hoc"
+        ]
+      },
+      "intro": "Chị Vy giao cho bạn một KR, bạn giao lại phần số liệu cho Na, hạn thứ Sáu. Na gật rất nhanh: \"Dạ em hiểu rồi ạ.\" Câu này nghe quen.",
+      "hiddenKpi": "kpi_an_day_na",
+      "choices": [
+        {
+          "label": "Hẹn Na xem bản nháp vào thứ Tư",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0,
+            "na": 1
+          },
+          "comment": "Na ghi vào lịch, kèm biểu tượng cái chuông."
+        },
+        {
+          "label": "\"{Anh_chi} từng như em rồi. Có gì chưa chắc thì hỏi ngay\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0,
+            "na": 2
+          },
+          "close": {
+            "na": 4
+          },
+          "addFlags": [
+            "ke_chuyen_mien_trung"
+          ],
+          "requires": {
+            "flags": [
+              "hh_a_sai"
+            ]
+          },
+          "comment": "Bạn kể chuyện miền Trung và miền Nam. Na cười, rồi hỏi ngay: \"Thế khách này cần miền nào ạ?\""
+        },
+        {
+          "label": "Tin Na, để Na tự làm",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Na sẽ không làm phiền bạn cả tuần. Đó chính là vấn đề."
+        }
+      ]
+    },
+    {
+      "id": "HH_B_SAI",
+      "title": "Lần này bạn là người ở lại",
+      "type": "followup",
+      "heavy": true,
+      "repeatable": false,
+      "npc": "na",
+      "room": "junior",
+      "trigger": {
+        "kind": "kpi_fail",
+        "kpi": "kpi_an_day_na",
+        "part": "afternoon",
+        "weekday": 4
+      },
+      "scene": "17:20, chỉ còn bạn và Na",
+      "intro": "16:50 Na gửi file. Toàn bộ số liệu là của quý trước. Na đứng cạnh bàn, nói rất nhỏ: \"Em tưởng làm xong hết rồi báo {anh_chi} cho bất ngờ ạ.\" Bạn nhớ ra cái file tên \"BaoCao_final\".",
+      "choices": [
+        {
+          "label": "Ở lại cùng Na sửa, vừa sửa vừa chỉ",
+          "effects": {
+            "xp": 0,
+            "pin": -12,
+            "ut": 0,
+            "qh": 0,
+            "na": 2
+          },
+          "close": {
+            "na": 5
+          },
+          "addFlags": [
+            "hh_b_sai"
+          ],
+          "comment": "21:15 xong. Na hỏi có nên gọi xe cho {anh_chi} không."
+        },
+        {
+          "label": "Cho Na về, mình tự sửa",
+          "effects": {
+            "xp": 2,
+            "pin": -14,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "hh_b_sai"
+          ],
+          "comment": "Nhanh hơn thật. Thứ Hai Na vẫn không biết mình sai ở đâu."
+        },
+        {
+          "label": "Báo chị Vy là lỗi của Na",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 0
+          },
+          "close": {
+            "na": -8
+          },
+          "addFlags": [
+            "hh_b_sai",
+            "de_na_tu_do"
+          ],
+          "comment": "Chị Vy hỏi lại: \"Thế ai là người kèm Na?\""
+        }
+      ],
+      "docNote": [
+        "Cờ hh_a_sai, hh_b_sai, de_na_tu_do vào danh sách vi phạm của cảnh sa thải nếu người chơi đi đến đó."
+      ]
+    },
+    {
+      "id": "EO_KHOC",
+      "title": "Khóc xong chưa?",
+      "type": "event",
+      "when": "midday",
+      "phases": [
+        2,
+        3
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "cauthang",
+      "requires": {
+        "anyFlags": [
+          "hh_a_sai",
+          "nhan_loi_thay_na",
+          "de_na_tu_do",
+          "hua_cuoi_it",
+          "ai_sai_so_lieu"
+        ]
+      },
+      "scene": "cầu thang bộ tầng 2, ánh đèn hắt xuống, bạn ngồi bậc thứ ba",
+      "ui": "lockscreen",
+      "uiNote": "hiện từng tin một",
+      "intro": "10:55. Bạn ngồi ở cầu thang bộ, mắt đỏ. Điện thoại rung ba lần, mỗi lần hiện một thông báo từ \"Sếp\":",
+      "messages": [
+        "Em khóc xong chưa còn lên họp",
+        "{ten} giỏi mà, sẽ không sao đâu",
+        "Lên họp nha em"
+      ],
+      "choices": [
+        {
+          "label": "Lau mặt, lên họp ngay",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 4,
+            "qh": 0
+          },
+          "addFlags": [
+            "khoc_xong_len_hop"
+          ],
+          "comment": "Bạn vào phòng họp đúng lúc chị Vy nói: \"Đấy, đã bảo không sao mà.\""
+        },
+        {
+          "label": "Trả lời \"Dạ em khóc xong rồi ạ\" kèm sticker",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 5
+          },
+          "addFlags": [
+            "sticker_cho_sep"
+          ],
+          "comment": "Chị Vy thả tim. Rồi nhắn tiếp: \"Nhanh nha em, cả phòng đang chờ.\""
+        },
+        {
+          "label": "Seen, ngồi thêm 5 phút",
+          "effects": {
+            "xp": 0,
+            "pin": 8,
+            "ut": -3,
+            "qh": 0
+          },
+          "addFlags": [
+            "seen_tin_nhan_vy"
+          ],
+          "comment": "Năm phút của bạn. Cuộc họp vẫn đợi, và vẫn đếm."
+        }
+      ],
+      "docNote": [
+        "Khi thân thiết Vy đạt 40, lá sự kiện nhân vật của chị Vy (đợt 2) nhắc lại đúng cầu thang này: chị kể mình cũng từng ngồi bậc thứ ba đó, và người nhắn cho chị hồi đó cũng viết y hệt ba dòng."
+      ]
+    },
+    {
+      "id": "A1",
+      "title": "Đến lượt tôi",
+      "type": "normal",
+      "phases": [
+        1
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": "junior",
+      "requires": {
+        "minDay": 3
+      },
+      "intro": "15:00, Khoa đặt mười bốn ly trà sữa cho cả phòng: \"Hôm qua chị Vy bao rồi, nay đến lượt tôi. Bạn uống gì?\" Màn hình Khoa đang mở file LuotBao_Q3.xlsx.",
+      "choices": [
+        {
+          "label": "\"Trân châu đường đen, cảm ơn nha\"",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Ngon. Bạn quyết định không nghĩ gì thêm. Chuỗi dừng ở đây."
+        },
+        {
+          "label": "Uống, nhưng thầm ghi \"nợ một bữa\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 2
+          },
+          "addFlags": [
+            "no_mot_bua"
+          ],
+          "followup": {
+            "card": "A2",
+            "afterDays": 4
+          },
+          "comment": "Ly trà sữa ngọt 70%. Phần còn lại là áy náy."
+        },
+        {
+          "label": "\"Thôi, em đang giảm đường\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": -2
+          },
+          "addFlags": [
+            "no_mot_bua"
+          ],
+          "followup": {
+            "card": "A2",
+            "afterDays": 4
+          },
+          "comment": "Bạn không uống, nhưng bạn vẫn thấy mình nợ. Kỳ lạ thật."
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "title": "Lượt của bạn",
+      "type": "followup",
+      "heavy": true,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": "junior",
+      "intro": "Khoa hỏi to: \"Mai sinh nhật chị Thảo, ai bao nhỉ?\" Cả phòng nhìn nhau. Bạn nhẩm: tiền nhà, tiền ăn, tiền xe, còn một triệu hai.",
+      "choices": [
+        {
+          "label": "Bao cả phòng mười bốn ly",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 0,
+            "qh": 6
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "tung_bao_ca_phong"
+          ],
+          "followup": {
+            "card": "A3",
+            "afterDays": 2
+          },
+          "timedRule": {
+            "days": 5,
+            "name": "mì gói",
+            "text": "ăn trưa chỉ hồi nửa Pin"
+          },
+          "comment": "Cả phòng hô tên bạn. Ví bạn im lặng."
+        },
+        {
+          "label": "Chỉ mời lại đúng Khoa một ly",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "khoa": 3
+          },
+          "followup": {
+            "card": "A3",
+            "afterDays": 2
+          },
+          "comment": "Khoa ngạc nhiên, rồi thêm vào Excel một dòng mới."
+        },
+        {
+          "label": "Bảo đang bận, trốn xuống canteen ăn một mình",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": -3
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "ne_loi_ru"
+          ],
+          "followup": {
+            "card": "A3",
+            "afterDays": 2
+          },
+          "comment": "Cô Ba hỏi sao dạo này ăn một mình. Bạn bảo đang tập trung."
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "title": "Hóa đơn hay niềm vui",
+      "type": "followup",
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "pantry",
+      "intro": "Chị Vy rủ trà sữa chiều, bạn lắc đầu lần thứ ba trong tuần. Chị kéo ghế lại: \"Em né chị à?\"",
+      "choices": [
+        {
+          "label": "Kể thật chuyện \"nợ một bữa\"",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 6
+          },
+          "addFlags": [
+            "vy_noi_hoa_don"
+          ],
+          "comment": "Chị Vy: \"Chị mời vì chị vui, chứ có phát hóa đơn cho em đâu. Muốn trả thì trả đúng người, lúc nào dư thì mời. Còn cái file Excel kia, Khoa ghi để đòi tiền ship. Ba năm nay chưa ai trả.\""
+        },
+        {
+          "label": "\"Dạ em đang giảm đường thật ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Chị Vy đặt cho bạn một ly trà không đường. Không ai tin, nhưng ai cũng uống."
+        },
+        {
+          "label": "Hỏi thẳng về file LuotBao_Q3.xlsx",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 3
+          },
+          "qhTarget": null,
+          "comment": "Khoa đỏ mặt, mở file ra. Cột cuối tên là \"Còn nợ ship\". Tên bạn không có trong đó."
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "title": "Cơm hộp ở cầu thang",
+      "type": "normal",
+      "phases": [
+        3
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "cauthang",
+      "requires": {
+        "minDay": 5,
+        "notFlags": [
+          "na_di_du_hoc"
+        ]
+      },
+      "intro": "Chiều nay lại có người bao cả phòng. Na nói \"em no rồi ạ\", lần thứ ba trong tuần. Lúc đi lấy nước, bạn bắt gặp Na ăn cơm hộp một mình ở cầu thang bộ.",
+      "choices": [
+        {
+          "label": "Nói với Na điều chị Vy từng nói",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "na": 8
+          },
+          "addFlags": [
+            "go_vong_bao"
+          ],
+          "requires": {
+            "flags": [
+              "vy_noi_hoa_don"
+            ]
+          },
+          "comment": "Na hỏi: \"Thế em mời lại {anh_chi} một ly trà đá được không?\" Được. Mười nghìn. Hòa."
+        },
+        {
+          "label": "\"{Anh_chi} từng bao cả phòng xong ăn mì gói nửa tháng\"",
+          "effects": {
+            "xp": 2,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "na": 12
+          },
+          "addFlags": [
+            "go_vong_bao"
+          ],
+          "requires": {
+            "flags": [
+              "tung_bao_ca_phong"
+            ]
+          },
+          "comment": "Na cười đến sặc cơm. Lần đầu tiên Na thấy người lớn cũng từng ngốc."
+        },
+        {
+          "label": "Đùa \"Lần sau đến lượt em nhé\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "followup": {
+            "card": "B2",
+            "afterDays": 3
+          },
+          "comment": "Na cười. Na cũng ghi nhớ."
+        },
+        {
+          "label": "Đề xuất luật phòng \"ai uống nấy trả, ai muốn bao thì bao, không ai ghi sổ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": -2
+          },
+          "qhTarget": null,
+          "close": {
+            "na": 4
+          },
+          "addFlags": [
+            "luat_ai_uong_nay_tra"
+          ],
+          "comment": "Khoa đóng file Excel trong im lặng."
+        }
+      ],
+      "docNote": [
+        "Lựa chọn chỉ hiện khi có cờ cần thêm requires trên từng lựa chọn. Hoàn hảo ngầm (HH_B) dùng chung tính năng này. Không có cờ nào thì B1 còn 2 lựa chọn."
+      ]
+    },
+    {
+      "id": "B2",
+      "title": "22 giờ, Na nhắn",
+      "type": "followup",
+      "when": "night",
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": null,
+      "ui": "lockscreen",
+      "intro": "Hôm nay Na bao cả phòng mười bốn ly. 22 giờ, điện thoại sáng: \"{Anh_chi} ơi, cho em mượn hai triệu đóng tiền nhà được không ạ, đầu tháng em trả.\"",
+      "choices": [
+        {
+          "label": "Cho mượn, kèm một câu \"mời là chia vui, không phải trả nợ\"",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "na": 6
+          },
+          "addFlags": [
+            "go_vong_bao"
+          ],
+          "comment": "Đầu tháng Na trả đủ, kèm một ly trà đá. Lần này đúng người."
+        },
+        {
+          "label": "Từ chối khéo, chỉ Na cách trả lễ đúng người",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "na": 2
+          },
+          "addFlags": [
+            "go_vong_bao"
+          ],
+          "comment": "Na gửi sticker con mèo cúi đầu. Rồi gửi thêm: \"Em hiểu rồi ạ.\""
+        },
+        {
+          "label": "Seen",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "na": -8
+          },
+          "addFlags": [
+            "seen_na"
+          ],
+          "comment": "Hôm sau Na lại ăn cơm hộp ở cầu thang. Lần này không ai bắt gặp."
+        }
+      ],
+      "docNote": [
+        "Cô Ba có một câu thoại riêng khi có ne_loi_ru (đợt 3): \"Dạo này con ăn một mình hoài. Cô không hỏi đâu, cô chỉ múc nhiều hơn.\""
+      ]
+    },
+    {
+      "id": "SD_AI",
+      "title": "Thông báo từ tầng 7",
+      "type": "special_day",
+      "weeks": [
+        5,
+        6
+      ],
+      "phases": [
+        2,
+        3
+      ],
+      "weight": 0,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "sep_tong",
+      "room": null,
+      "ui": "lockscreen",
+      "uiNote": "nhóm chat \"TOÀN CÔNG TY (847)\"",
+      "intro": "08:29, nhóm chat toàn công ty có ba tin từ sếp tổng:",
+      "messages": [
+        "Từ tháng sau, 100% nhân viên văn phòng sử dụng AI trong công việc.",
+        "Bạn nào chưa sử dụng sẽ có 1 tháng để tìm hiểu công việc mới.",
+        "Công ty sẽ đầu tư đào tạo, huấn luyện cho mọi người."
+      ],
+      "rules": {
+        "actions": {
+          "lam_task": {
+            "replaceWith": "hoc_ai"
+          }
+        },
+        "opensAction": "hoc_ai"
+      },
+      "note": "Hôm nay: Làm task đổi thành Học dùng AI.",
+      "choices": [
+        {
+          "label": "Thả tim cả ba tin",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Bạn là tim thứ hai của tin số hai. Chị Thảo nhắn riêng: \"Cảm ơn em đã đồng hành.\"",
+          "followup": {
+            "card": "AI1",
+            "afterDays": 2
+          }
+        },
+        {
+          "label": "Hỏi trong nhóm: \"Dạ tìm hiểu công việc mới là trong công ty hay ngoài công ty ạ?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -3,
+            "qh": 3
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "hoi_cau_khong_ai_dam"
+          ],
+          "comment": "Không ai trả lời. 14 người nhắn riêng cho bạn: \"Hỏi hay.\"",
+          "followup": {
+            "card": "AI1",
+            "afterDays": 2
+          }
+        },
+        {
+          "label": "Mở AI ra hỏi luôn \"AI là gì\"",
+          "effects": {
+            "xp": 1,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "AI trả lời rất dài. Bạn hiểu là mình cần học thêm.",
+          "followup": {
+            "card": "AI1",
+            "afterDays": 2
+          }
+        }
+      ],
+      "afterLine": {
+        "text": "Tin đầu có 212 lượt thả tim. Hai tin sau có đúng một tim, của chị Thảo."
+      },
+      "talkLines": {
+        "minh": "Cái macro anh giấu sếp bốn năm, hôm nay được gọi là sáng kiến",
+        "hang": "Chị dùng AI tám năm rồi, nó tên là intern",
+        "coba": "AI có nấu canh chua được không con?",
+        "khoa": "Tôi đăng ký khóa học từ 7 giờ sáng rồi."
+      }
+    },
+    {
+      "id": "AI1",
+      "title": "Báo cáo tuần do ai viết",
+      "type": "followup",
+      "heavy": true,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "vy",
+      "intro": "Chị Vy giao báo cáo tuần, kèm một dòng: \"Lần này em thử dùng AI nhé, sếp tổng sẽ hỏi phòng mình dùng chưa.\" Na ghé qua: \"{Anh_chi} ơi, AI có lấy mất việc của intern không ạ?\"",
+      "choices": [
+        {
+          "label": "Tự học bài bản, dùng AI làm nháp rồi tự kiểm tra từng số",
+          "effects": {
+            "xp": 4,
+            "pin": -8,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "ai_dung_dung_cach"
+          ],
+          "comment": "Báo cáo xong muộn hơn một tiếng. Không có con số nào bạn không biết từ đâu ra."
+        },
+        {
+          "label": "Để AI viết hết, gửi luôn",
+          "effects": {
+            "xp": 1,
+            "pin": 6,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "ai_lam_het"
+          ],
+          "followup": {
+            "card": "AI_SO_LIEU",
+            "afterDays": 3
+          },
+          "comment": "Báo cáo đẹp, dài, đủ bảng biểu. Bạn đọc lướt trang đầu."
+        },
+        {
+          "label": "Kéo Na ngồi học dùng cùng",
+          "effects": {
+            "xp": 2,
+            "pin": -5,
+            "ut": 0,
+            "qh": 0,
+            "na": 2
+          },
+          "close": {
+            "na": 4
+          },
+          "addFlags": [
+            "ai_dung_dung_cach"
+          ],
+          "countsAs": "day_intern",
+          "requires": {
+            "minDay": 5,
+            "notFlags": [
+              "na_di_du_hoc"
+            ]
+          },
+          "comment": "Na hỏi AI: \"AI có lấy việc của intern không?\" AI trả lời rất khéo. Na vẫn lo."
+        }
+      ]
+    },
+    {
+      "id": "AI_SO_LIEU",
+      "title": "Số liệu từ đâu ra?",
+      "type": "followup",
+      "heavy": true,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "mot1",
+      "scene": "buồng 1:1, chị Vy chiếu báo cáo lên màn hình",
+      "intro": "Chị Vy chỉ vào trang 4: \"Thị phần mình tăng 340% là lấy ở đâu em?\" Bạn nhìn con số. Con số nhìn lại bạn. Không ai trong hai bên biết nó từ đâu ra.",
+      "choices": [
+        {
+          "label": "Nhận thẳng: \"Em để AI làm và không kiểm tra ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -3,
+            "qh": 0
+          },
+          "close": {
+            "vy": 3
+          },
+          "addFlags": [
+            "ai_sai_so_lieu"
+          ],
+          "comment": "Chị Vy thở dài: \"Ít ra em không bảo AI tự nghĩ ra cái lỗi.\""
+        },
+        {
+          "label": "\"Dạ đây là số dự phóng ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -6,
+            "qh": 0
+          },
+          "addFlags": [
+            "ai_sai_so_lieu",
+            "chong_che"
+          ],
+          "comment": "Chị Vy hỏi dự phóng theo phương pháp nào. Cuộc 1:1 kéo dài thêm 25 phút."
+        },
+        {
+          "label": "Xin 30 phút sửa lại ngay",
+          "effects": {
+            "xp": 2,
+            "pin": -8,
+            "ut": -1,
+            "qh": 0
+          },
+          "addFlags": [
+            "ai_sai_so_lieu"
+          ],
+          "comment": "Bạn sửa xong trong 28 phút. Thị phần thật tăng 3,4%. AI chỉ đặt nhầm dấu phẩy."
+        }
+      ],
+      "docNote": [
+        "Cờ ai_sai_so_lieu đóng kết cục 5 cả ván và là một nguồn mở lá Khóc xong chưa?. Cờ ai_dung_dung_cach cùng với \"Học dùng AI\" ≥ 4 lần mở kết cục 5."
+      ]
+    },
+    {
+      "id": "HI1",
+      "title": "Chị đi ba tháng thôi",
+      "type": "normal",
+      "phases": [
+        2
+      ],
+      "weight": 5,
+      "heavy": true,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "mot1",
+      "requires": {
+        "minDay": 13
+      },
+      "intro": "Chị Vy mời bạn và chị Hiền vào buồng 1:1. Chị Hiền bụng đã to, ôm một tập hồ sơ dày: \"Chị xin lỗi để lại cho em cả đống này.\" Chị Vy: \"Ba tháng thôi em. Mình chưa tuyển người thay, em cầm giúp. Coi như cơ hội.\" Không ai nhắc tới phụ cấp.",
+      "timedRule": {
+        "until": "HI2",
+        "actions": {
+          "lam_task": {
+            "add": {
+              "xp": 1,
+              "pin": -2
+            }
+          }
+        },
+        "hud": "Đang trông hộ dự án của chị Hiền"
+      },
+      "choices": [
+        {
+          "label": "\"Dạ em nhận ạ. Chị cứ yên tâm nghỉ\"",
+          "effects": {
+            "xp": 3,
+            "pin": -5,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "hien": 5
+          },
+          "addFlags": [
+            "trong_ho_du_an"
+          ],
+          "followup": {
+            "card": "HI_DEM",
+            "afterDays": 6
+          },
+          "comment": "Chị Hiền ôm bạn một cái. Chị Vy ghi \"KR 2.5: Duy trì dự án X\"."
+        },
+        {
+          "label": "\"Em nhận, nhưng chị cho em xin phụ cấp ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": -2
+          },
+          "addFlags": [
+            "trong_ho_du_an",
+            "xin_phu_cap"
+          ],
+          "followup": {
+            "card": "HI_DEM",
+            "afterDays": 6
+          },
+          "comment": "Chị Vy: \"Chị sẽ đề xuất.\" Đề xuất nằm cùng ngăn kéo với lương sau Tết."
+        },
+        {
+          "label": "Xin chia bớt cho Khoa",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "khoa": -3
+          },
+          "addFlags": [
+            "trong_ho_du_an",
+            "chia_voi_khoa"
+          ],
+          "followup": {
+            "card": "HI_DEM",
+            "afterDays": 6
+          },
+          "comment": "Khoa nhận phần dễ. Excel của Khoa có thêm cột \"Việc hộ\"."
+        }
+      ]
+    },
+    {
+      "id": "HI_DEM",
+      "title": "Không có tài xế gần bạn",
+      "type": "followup",
+      "when": "night",
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "scene": "tầng 2 tắt gần hết đèn, chỉ còn bàn bạn",
+      "ui": "lockscreen",
+      "intro": "22:04, bạn gửi xong file cho khách của chị Hiền. Mở app gọi xe: \"Không có tài xế gần bạn.\" Thử lại: \"Không có tài xế gần bạn.\" Chị Hiền nhắn: \"Em về chưa? Chị xin lỗi nhé, bé nhà chị cũng chưa ngủ.\"",
+      "choices": [
+        {
+          "label": "Trả lời chị Hiền \"Em về rồi ạ\" (chưa về)",
+          "effects": {
+            "xp": 0,
+            "pin": -6,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "hien": 4
+          },
+          "followup": {
+            "card": "HI2",
+            "afterDays": 14
+          },
+          "comment": "22:41 mới có xe. Bạn nói dối một người đang thức vì con nhỏ, để người đó ngủ ngon."
+        },
+        {
+          "label": "Kể thật, nhờ chị gửi danh sách việc nào bỏ được",
+          "effects": {
+            "xp": 1,
+            "pin": -3,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "hien": 6
+          },
+          "addFlags": [
+            "hien_biet_ot"
+          ],
+          "followup": {
+            "card": "HI2",
+            "afterDays": 14
+          },
+          "comment": "Chị Hiền gửi lại 6 dòng, dòng nào cũng có chữ \"cái này để chị về làm\"."
+        },
+        {
+          "label": "Chụp màn hình app gửi nhóm chat \"Ai còn ở công ty không?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -1,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "followup": {
+            "card": "HI2",
+            "afterDays": 14
+          },
+          "comment": "Anh Tùng đang ở quán gần đó, quay lại chở bạn về. Đổi lại bạn nghe kể chuyện tình cảm 40 phút."
+        }
+      ]
+    },
+    {
+      "id": "HI2",
+      "title": "Chị Hiền quay lại",
+      "type": "followup",
+      "heavy": true,
+      "repeatable": false,
+      "npc": "hien",
+      "room": "junior",
+      "scene": "bàn chị Hiền, hoa chúc mừng, điện thoại bàn của bạn đổ chuông",
+      "intro": "Chị Hiền đi làm lại. Cả tầng tặng hoa. 10 phút sau, khách quen của dự án gọi, nhưng gọi cho bạn. Chiều đó chị Vy cũng hỏi bạn tiến độ, không hỏi chị Hiền. Ở pantry, chị Hiền nói với chị Linh, đủ to để bạn nghe: \"Ba tháng mà như chị chưa từng làm ở đây.\"",
+      "choices": [
+        {
+          "label": "Bàn giao đầy đủ, gọi khách giới thiệu lại chị Hiền",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 3,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "close": {
+            "hien": 8
+          },
+          "addFlags": [
+            "ban_giao_dang_hoang"
+          ],
+          "comment": "Khách nói \"À, chị Hiền về rồi à, tốt quá.\" Chị Hiền im một lúc rồi mời bạn bữa trưa."
+        },
+        {
+          "label": "Giữ khách, vì bạn là người chăm họ ba tháng",
+          "effects": {
+            "xp": 3,
+            "pin": 0,
+            "ut": 2,
+            "qh": -3
+          },
+          "qhTarget": null,
+          "close": {
+            "hien": -10
+          },
+          "addFlags": [
+            "giu_khach"
+          ],
+          "comment": "Khách vẫn gọi bạn. Chị Hiền không nói gì nữa. Pantry có hai giờ uống nước khác nhau."
+        },
+        {
+          "label": "Rủ chị Hiền cùng hỏi chị Vy vì sao không tuyển người thay",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 4,
+            "qh": 0
+          },
+          "close": {
+            "hien": 6,
+            "vy": -3
+          },
+          "addFlags": [
+            "hoi_vi_sao_khong_tuyen"
+          ],
+          "comment": "Chị Vy bảo \"ngân sách\". Hai người đi ra, lần đầu đứng cùng một phía."
+        }
+      ],
+      "docNote": [
+        "Cờ giu_khach vào danh sách vi phạm của cảnh sa thải. Cờ ban_giao_dang_hoang hoặc hoi_vi_sao_khong_tuyen cho chị Hiền một câu thoại ấm ở pantry (đợt 3)."
+      ]
+    },
+    {
+      "id": "EO_LUONG",
+      "title": "Lương sau Tết",
+      "type": "event",
+      "when": "midday",
+      "phases": [
+        2,
+        3
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "thao",
+      "room": "mot1",
+      "requires": {
+        "minDay": 20
+      },
+      "intro": "Tết qua rồi. Bảng lương tháng này vẫn là lương intern, dòng ghi chú: \"Điều chỉnh theo quyết định lên Junior: đang chờ duyệt.\" Chị Thảo giải thích: \"Quyết định của em có hiệu lực rồi. Chỉ có lương là chưa có hiệu lực thôi.\"",
+      "choices": [
+        {
+          "label": "Hỏi lịch cụ thể bằng email, cc chị Vy",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 3,
+            "qh": 0
+          },
+          "close": {
+            "thao": -2
+          },
+          "addFlags": [
+            "hoi_luong"
+          ],
+          "comment": "Email trả lời sau 3 ngày: \"Chị đã nhận được email của em.\""
+        },
+        {
+          "label": "\"Dạ vâng, em chờ ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "thao": 3
+          },
+          "comment": "Chị Thảo: \"Em hiểu chuyện quá.\" Bạn không chắc đó là điểm cộng."
+        },
+        {
+          "label": "Kể với anh Tùng",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 3
+          },
+          "qhTarget": "tung",
+          "addFlags": [
+            "biet_tung_cung_cho"
+          ],
+          "comment": "Anh Tùng: \"Anh cũng đang chờ. Anh chờ từ Tết năm ngoái.\""
+        }
+      ]
+    },
+    {
+      "id": "EO_GIAI",
+      "title": "Nhân viên xuất sắc",
+      "type": "event",
+      "when": "midday",
+      "phases": [
+        3
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "sep_tong",
+      "room": "junior",
+      "scene": "cả tầng 2 đứng xem màn hình livestream lễ trao giải từ tầng 7",
+      "intro": "Giải Nhân viên xuất sắc năm nay về tay cháu ruột giám đốc, vào làm được hai tháng, vì \"có tinh thần đóng góp và thái độ tích cực\". Giải thưởng là 10 triệu và một chuyến du lịch nước ngoài. Cả tầng 2 được tặng bình giữ nhiệt in logo công ty. Khoa vượt KPI ba quý liền, đứng cạnh bạn, cầm bình.",
+      "choices": [
+        {
+          "label": "Vỗ tay to nhất tầng",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 2,
+            "qh": 0
+          },
+          "addFlags": [
+            "binh_giu_nhiet"
+          ],
+          "comment": "Sếp tổng nhìn thấy qua camera. Bạn không chắc đó là điều tốt."
+        },
+        {
+          "label": "Quay sang Khoa: \"Tôi rót trà cho bạn, bình này giữ nóng tốt lắm\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 5
+          },
+          "qhTarget": "khoa",
+          "addFlags": [
+            "binh_giu_nhiet"
+          ],
+          "comment": "Khoa cười lần đầu trong ngày: \"Để giữ cái đầu cho nguội.\""
+        },
+        {
+          "label": "Đăng ảnh cái bình lên story, không ghi gì",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": -2,
+            "qh": 0
+          },
+          "addFlags": [
+            "binh_giu_nhiet",
+            "story_binh"
+          ],
+          "comment": "Story có 31 lượt xem, 9 người trả lời bằng ảnh cái bình y hệt. Một người là chị Hằng."
+        }
+      ],
+      "docNote": [
+        "Mọi lựa chọn đều cho cờ binh_giu_nhiet: cái bình xuất hiện trong phòng trọ như một món nội thất miễn phí (điểm 6 của plan, giá trị do thread kinh tế chốt). Chị Hằng ở tầng 1 có câu nối: \"Năm ngoái cháu phó giám đốc, năm nay cháu giám đốc. Nhà họ đông người lắm.\""
+      ]
+    },
+    {
+      "id": "K_HEADHUNT",
+      "title": "Tin nhắn lạ lúc 21 giờ",
+      "type": "invitation",
+      "when": "night",
+      "phases": [
+        3,
+        4
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "requires": {
+        "stats": {
+          "ut": 40
+        },
+        "anyFlags": [
+          "hoi_luong",
+          "binh_giu_nhiet"
+        ]
+      },
+      "ui": "lockscreen",
+      "intro": "21:12, một số lạ nhắn: \"Chào {ten}, bên mình đang tìm Junior có kinh nghiệm kèm intern. Mức lương có hiệu lực ngay từ tháng đầu. Công ty có bể cá ở tầng 1.\"",
+      "choices": [
+        {
+          "label": "Hẹn cà phê cuối tuần để nghe thêm",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "loi_moi_headhunt"
+          ],
+          "comment": "Bạn lưu số với tên \"Chị Bể Cá\"."
+        },
+        {
+          "label": "Từ chối, kể với chị Vy",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 3,
+            "qh": 0
+          },
+          "close": {
+            "vy": 2
+          },
+          "comment": "Chị Vy: \"Cảm ơn em. Chị sẽ thúc lại chứ đề xuất lương.\" Ngăn kéo vẫn đóng."
+        },
+        {
+          "label": "\"Để em suy nghĩ thêm ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "followup": {
+            "card": "K_HEADHUNT",
+            "afterDays": 5
+          },
+          "comment": "Người lạ thả tim. Headhunter cũng thả tim."
+        }
+      ]
+    },
+    {
+      "id": "LI_DAN",
+      "title": "Em dẫn tất niên nhé",
+      "type": "normal",
+      "phases": [
+        2,
+        3
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "linh",
+      "room": "pantry",
+      "requires": {
+        "closeness": {
+          "linh": 40
+        }
+      },
+      "intro": "Chị Linh chặn bạn ở pantry, tay cầm kịch bản 12 trang: \"Tất niên năm nay thiếu MC. Em cười nhiều thế, dẫn đi. Chị nghe nói có người còn viết hẳn biên bản về nụ cười của em.\"",
+      "choices": [
+        {
+          "label": "Nhận, tập mỗi tối",
+          "effects": {
+            "xp": 0,
+            "pin": -10,
+            "ut": 0,
+            "qh": 9
+          },
+          "qhTarget": null,
+          "close": {
+            "linh": 6
+          },
+          "addFlags": [
+            "da_dan_tat_nien"
+          ],
+          "comment": "Đêm tất niên, sếp tổng cười đúng ba lần. Chị Linh đếm."
+        },
+        {
+          "label": "Nhận, kéo Na làm MC phụ",
+          "effects": {
+            "xp": 0,
+            "pin": -6,
+            "ut": 0,
+            "qh": 5
+          },
+          "close": {
+            "na": 4
+          },
+          "addFlags": [
+            "da_dan_tat_nien"
+          ],
+          "requires": {
+            "minDay": 5,
+            "notFlags": [
+              "na_di_du_hoc"
+            ]
+          },
+          "comment": "Na quên lời đúng một lần. Cả hội trường vỗ tay to hơn lúc Na nhớ lời."
+        },
+        {
+          "label": "\"Em sợ biên bản số 08 ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": -2
+          },
+          "comment": "Chị Linh: \"Số 08 là về người không tham gia phong trào đấy em.\""
+        }
+      ]
+    },
+    {
+      "id": "V_OKR",
+      "title": "OKR của OKR",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "vy",
+      "intro": "08:40, chị Vy chia sẻ màn hình: \"Quý này team mình có thêm một OKR: hoàn thành bộ OKR đúng hạn. KR 1.1: mỗi người tự viết OKR cho OKR của mình nhé.\"",
+      "choices": [
+        {
+          "label": "Viết ngay ba KR cho cái KR đó",
+          "effects": {
+            "xp": 2,
+            "pin": -4,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Bạn viết xong lúc 11 giờ. Chị Vy chấm 0,7 điểm vì \"chưa đo được\"."
+        },
+        {
+          "label": "Hỏi KR nào đo việc ngồi viết KR",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": -1,
+            "qh": 2
+          },
+          "comment": "Chị Vy im ba giây rồi bật cười: \"Câu này hay. Em ghi vào KR 1.2 đi.\""
+        },
+        {
+          "label": "Chép OKR quý trước, đổi số quý",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": -2,
+            "qh": 0
+          },
+          "comment": "Không ai phát hiện ra, kể cả chị Vy, vì chị cũng làm y như vậy."
+        }
+      ]
+    },
+    {
+      "id": "V_DAI_DIEN",
+      "title": "Em đại diện nhé",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "vy",
+      "intro": "\"Chiều nay chị kẹt lịch, em họp thay chị với khách nhé. Em cứ nghe thôi, đừng hứa gì, đừng quyết gì. Nhưng nhớ thể hiện là mình chủ động.\"",
+      "choices": [
+        {
+          "label": "Ghi chép kỹ, cuối buổi nói \"Em xin phép trao đổi lại với chị Vy ạ\"",
+          "effects": {
+            "xp": 2,
+            "pin": -3,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Khách gật đầu sáu lần. Bạn nói câu đó bảy lần."
+        },
+        {
+          "label": "Lỡ hứa với khách bản demo vào thứ Sáu",
+          "effects": {
+            "xp": 0,
+            "pin": -8,
+            "ut": 4,
+            "qh": -2
+          },
+          "comment": "Khách rất vui. Chị Vy đọc biên bản họp, im lâu hơn bình thường, rồi mở lịch thứ Năm của bạn ra xem."
+        },
+        {
+          "label": "Xin chị Vy dời họp",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": -2,
+            "qh": 0
+          },
+          "comment": "Chị Vy dời được, rồi đặt lại vào 7 giờ sáng thứ Hai \"cho chắc\"."
+        }
+      ]
+    },
+    {
+      "id": "V_DANH_GIA_CHEO",
+      "title": "Bảng đánh giá chéo",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "junior",
+      "intro": "Form chấm điểm đồng nghiệp có 12 tiêu chí, thang 1 đến 5, kèm ô \"Nhận xét mang tính xây dựng (bắt buộc, tối thiểu 50 ký tự)\". Người bạn được giao chấm: Khoa.",
+      "choices": [
+        {
+          "label": "Chấm Khoa 5 hết, viết \"Bạn rất tuyệt, cảm ơn bạn rất nhiều vì tất cả mọi thứ\" (vừa đủ 50 ký tự)",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -1,
+            "qh": 0
+          },
+          "close": {
+            "khoa": 3
+          },
+          "comment": "Khoa cũng chấm bạn 5 hết. Hai người nhìn nhau như vừa ký hiệp ước."
+        },
+        {
+          "label": "Chấm thật, nhận xét thật",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 3,
+            "qh": 0
+          },
+          "close": {
+            "khoa": -2
+          },
+          "comment": "Khoa đọc xong, thêm một cột mới vào file Excel, tên là \"Góp ý\"."
+        },
+        {
+          "label": "Hỏi chị Vy tiêu chí \"Tinh thần sở hữu\" nghĩa là gì",
+          "effects": {
+            "xp": 1,
+            "pin": -2,
+            "ut": 0,
+            "qh": 1
+          },
+          "comment": "Chị Vy giải thích 15 phút. Cuối cùng chị tự chấm mình 3 điểm ở mục đó."
+        }
+      ]
+    },
+    {
+      "id": "V_SLIDE3",
+      "title": "Slide 3 phiên bản",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "vy",
+      "intro": "\"Em làm giúp chị slide báo cáo nhé. Ba bản: bản cho sếp tổng (1 trang), bản cho khách (10 trang), bản cho team (đủ hết). Cùng số liệu, khác cảm xúc.\"",
+      "choices": [
+        {
+          "label": "Làm đủ cả ba bản",
+          "effects": {
+            "xp": 3,
+            "pin": -8,
+            "ut": 3,
+            "qh": 0
+          },
+          "comment": "Ba bản xong lúc 21 giờ. Bản cho team là bản duy nhất có người đọc hết."
+        },
+        {
+          "label": "Làm bản đầy đủ, hai bản kia thì xóa bớt slide",
+          "effects": {
+            "xp": 2,
+            "pin": -3,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Bản cho sếp tổng còn 14 trang. Sếp tổng đọc trang 1, gật đầu, gập máy."
+        },
+        {
+          "label": "Hỏi \"cảm xúc\" của từng bản là gì",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Chị Vy: \"Sếp tổng: yên tâm. Khách: phấn khởi. Team: đừng hoảng.\" Bạn ghi vào giấy nhớ, dán lên màn hình."
+        }
+      ]
+    },
+    {
+      "id": "V_TU_DAT_DEADLINE",
+      "title": "Em tự đặt deadline nhé",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "vy",
+      "intro": "\"Task này không gấp. Em tự đặt deadline nhé, chị tin em.\" Hai phút sau chị nhắn thêm: \"Nhưng trước thứ Năm thì tốt.\"",
+      "choices": [
+        {
+          "label": "Đặt thứ Ba, cho chị bất ngờ",
+          "effects": {
+            "xp": 2,
+            "pin": -6,
+            "ut": 3,
+            "qh": 0
+          },
+          "comment": "Chị Vy bất ngờ thật. Từ đó chị tin bạn hơn, nghĩa là deadline lần sau chị đặt sẵn vào thứ Ba."
+        },
+        {
+          "label": "Đặt đúng thứ Năm",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Chị Vy thả tim. Sáng thứ Tư chị hỏi: \"Sắp xong chưa em?\""
+        },
+        {
+          "label": "Hỏi \"trước thứ Năm\" là sáng hay chiều thứ Tư",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 2
+          },
+          "comment": "Chị Vy cười: \"Em hỏi kỹ thế, chị thích.\" Rồi chị trả lời: chiều thứ Tư, 15:00."
+        }
+      ]
+    },
+    {
+      "id": "N_KHONG_GAP",
+      "title": "\"Không gấp\" là gấp không ạ?",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "junior",
+      "requires": {
+        "notFlags": [
+          "na_di_du_hoc"
+        ],
+        "minDay": 6
+      },
+      "intro": "Na cầm tờ giấy nhớ đến bàn bạn: \"{Anh_chi} ơi, em xin lỗi. Anh Tùng bảo việc này 'không gấp, khi nào rảnh em làm'. Em rảnh từ giờ đến 5 giờ chiều ạ. Vậy là gấp ạ?\"",
+      "choices": [
+        {
+          "label": "Giải thích: \"không gấp\" nghĩa là trước 5 giờ chiều nay",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0,
+            "na": 4
+          },
+          "comment": "Na ghi vào sổ, kẻ một bảng hai cột: \"Người nói\" và \"Nghĩa thật\"."
+        },
+        {
+          "label": "Bảo Na hỏi thẳng anh Tùng mấy giờ",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0,
+            "na": 6
+          },
+          "comment": "Anh Tùng hơi giật mình, rồi nói \"3 giờ nhé\". Na học được rằng hỏi lại không chết ai."
+        },
+        {
+          "label": "Làm hộ Na cho nhanh",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 0,
+            "qh": 3,
+            "na": -2
+          },
+          "comment": "Xong lúc 11 giờ. Na cảm ơn ba lần. Tuần sau Na lại hỏi đúng câu đó."
+        }
+      ]
+    },
+    {
+      "id": "N_HOI_LUONG",
+      "title": "Na hỏi lương",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "pantry",
+      "requires": {
+        "notFlags": [
+          "na_di_du_hoc"
+        ],
+        "minDay": 6
+      },
+      "intro": "Ở pantry, Na rót nước, nhìn quanh rồi hỏi nhỏ: \"{Anh_chi} ơi, em xin lỗi... Junior được bao nhiêu ạ? Em hỏi để biết mình phải cố bao nhiêu thôi.\"",
+      "choices": [
+        {
+          "label": "Nói con số thật",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -2,
+            "qh": 5
+          },
+          "comment": "Na tròn mắt, rồi gật đầu rất nghiêm túc. Chiều đó chị Thảo gửi cả tầng email \"Nhắc lại quy định bảo mật thu nhập\"."
+        },
+        {
+          "label": "\"Đủ mua trà sữa mỗi tuần, không đủ mua hai ly\"",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Na cười. Na hiểu là không nên hỏi nữa, và cũng hiểu luôn con số."
+        },
+        {
+          "label": "Chỉ Na cách hỏi chị Thảo về khung lương",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0,
+            "na": 4
+          },
+          "comment": "Chị Thảo gửi Na một file PDF 14 trang. Trang 14 có câu: \"Mức cụ thể tùy năng lực.\""
+        }
+      ]
+    },
+    {
+      "id": "N_XEM_CV",
+      "title": "Na nhờ xem CV",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "junior",
+      "requires": {
+        "notFlags": [
+          "na_di_du_hoc"
+        ],
+        "minDay": 6
+      },
+      "intro": "Na đưa {anh_chi} file \"CV_Na_final_final2.pdf\": \"Em xem giúp... bạn em ạ. Bạn em muốn biết CV này ổn không.\" Ảnh trên CV là ảnh Na.",
+      "choices": [
+        {
+          "label": "Sửa CV thật kỹ, không hỏi gì",
+          "effects": {
+            "xp": 0,
+            "pin": -4,
+            "ut": 0,
+            "qh": 5
+          },
+          "addFlags": [
+            "biet_na_tim_viec"
+          ],
+          "comment": "Na cảm ơn rất nhiều lần. Bạn để ý trên máy Na vẫn còn mở trang tuyển dụng của một công ty khác."
+        },
+        {
+          "label": "Hỏi Na có chuyện gì không",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 6,
+            "na": 2
+          },
+          "addFlags": [
+            "biet_na_tim_viec"
+          ],
+          "comment": "Na im một lúc: \"Em sợ không qua thử việc. Em muốn có đường lùi.\" Bạn hiểu cảm giác đó hơn ai hết."
+        },
+        {
+          "label": "\"CV bạn em đẹp lắm. Bảo bạn ấy đừng ghi 'thành thạo Excel' nếu chưa biết VLOOKUP nhé\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 2,
+            "na": 2
+          },
+          "comment": "Na đỏ mặt. Tối đó Na học VLOOKUP đến 11 giờ đêm."
+        }
+      ],
+      "docNote": [
+        "Cờ biet_na_tim_viec đổi câu mở đầu của lá sự kiện nhân vật E_NA (bên dưới)."
+      ]
+    },
+    {
+      "id": "N_MAY_IN",
+      "title": "Máy in báo lỗi E-04",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "junior",
+      "requires": {
+        "notFlags": [
+          "na_di_du_hoc"
+        ],
+        "minDay": 6
+      },
+      "intro": "Máy in tầng 2 kêu tít tít, màn hình báo \"Lỗi E-04\". Na đứng cạnh, tay cầm tờ giấy kẹt nhàu như vừa chứng kiến tai nạn: \"Em chỉ in hai mặt thôi ạ.\" Anh Minh đang ở tầng 1.",
+      "choices": [
+        {
+          "label": "Gọi anh Minh lên",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "comment": "Anh Minh vỗ máy hai cái, máy chạy. \"Lên tầng 2 rồi vẫn phải gọi anh à?\" Anh cười, rồi ở lại uống ly nước."
+        },
+        {
+          "label": "Tự sửa theo video trên mạng",
+          "effects": {
+            "xp": 2,
+            "pin": -5,
+            "ut": 0,
+            "qh": 0,
+            "na": 2
+          },
+          "comment": "40 phút. Hai người mở được ba cái nắp, tìm thấy hai tờ giấy và một cái kẹp tóc không phải của ai trong phòng."
+        },
+        {
+          "label": "Dán giấy \"Máy đang bảo trì\", lên tầng 3 in nhờ",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": -2,
+            "qh": 0
+          },
+          "comment": "Tầng 3 nhìn hai người như nhìn khách không mời. Na nhận ra người lớn cũng có lúc chạy trốn."
+        }
+      ]
+    },
+    {
+      "id": "K_XONG_TRUOC",
+      "title": "Xong trước 5 phút",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": "junior",
+      "intro": "17:25, Khoa gập laptop: \"Xong rồi. Bạn còn bao lâu nữa?\" Hạn của cả hai là 17:30. Màn hình bạn còn ba ô đỏ.",
+      "choices": [
+        {
+          "label": "\"5 phút nữa\" (thật ra là 40)",
+          "effects": {
+            "xp": 2,
+            "pin": -6,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "18:10 bạn gửi. Khoa về từ 17:31, nhưng vẫn thả tim tin nhắn của bạn lúc 18:11."
+        },
+        {
+          "label": "Hỏi Khoa làm cách nào nhanh thế",
+          "effects": {
+            "xp": 3,
+            "pin": -2,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Khoa mở cho bạn xem file \"Macro_cuoc_doi.xlsm\". Bạn không hiểu hết, nhưng bạn copy."
+        },
+        {
+          "label": "Gửi đúng 17:30, để nguyên ba ô đỏ kèm ghi chú",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Chị Vy trả lời: \"Ok em, ghi chú rõ ràng.\" Khoa đọc được. Trong file Excel của Khoa, cột \"Đối thủ\" không thay đổi gì."
+        }
+      ]
+    },
+    {
+      "id": "K_MUON_SLIDE",
+      "title": "Khoa mượn slide",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": "junior",
+      "intro": "Khoa: \"Cho tôi mượn slide tuần trước của bạn nhé, tôi xem bố cục thôi.\" Chiều đó trong buổi họp, slide của Khoa có đúng bố cục của bạn, và đúng câu đùa ở trang 3.",
+      "choices": [
+        {
+          "label": "Cười cùng cả phòng ở trang 3",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Khoa nhìn bạn, gật đầu cảm ơn rất nhỏ. Trong file Excel của Khoa, cột \"Nợ\" có thêm một dòng."
+        },
+        {
+          "label": "Nói nhỏ sau họp: \"Lần sau ghi nguồn giúp mình nhé\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": 1
+          },
+          "comment": "Khoa đỏ mặt: \"Ok, xin lỗi.\" Lần sau slide của Khoa có một dòng chữ rất nhỏ ở góc: \"Bố cục: {ten}\"."
+        },
+        {
+          "label": "Giơ tay trong họp: \"Câu này hay, em cũng từng dùng\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 3,
+            "qh": -6
+          },
+          "qhTarget": null,
+          "close": {
+            "khoa": -4
+          },
+          "comment": "Cả phòng hiểu. Chị Vy cũng hiểu. Khoa không nói gì đến hết ngày."
+        }
+      ]
+    },
+    {
+      "id": "K_CUNG_VIEC",
+      "title": "Hai người, một việc",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": "junior",
+      "intro": "Chị Vy giao bạn task \"Tổng hợp phản hồi khách tháng 10\". Mười phút sau bạn thấy Khoa đang mở đúng file đó: \"Chị Vy giao tôi từ sáng mà?\"",
+      "choices": [
+        {
+          "label": "Chia đôi, mỗi người một nửa",
+          "effects": {
+            "xp": 2,
+            "pin": -2,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Hai nửa ghép lại khớp đến từng dòng. Khoa thêm một tab mới: \"Làm cùng {ten}\"."
+        },
+        {
+          "label": "Hỏi chị Vy giao nhầm hay cố ý",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Chị Vy: \"Chị giao hai đứa để xem ai xong trước.\" Rồi chị cười, bảo đùa đấy. Không ai chắc là chị đùa."
+        },
+        {
+          "label": "Để Khoa làm, mình làm việc khác",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": -2,
+            "qh": 0
+          },
+          "comment": "Khoa gửi lúc 11 giờ, cc bạn với dòng \"Đã làm thay phần của {ten}\". Lịch sự. Rất lịch sự."
+        }
+      ]
+    },
+    {
+      "id": "K_DE_CU",
+      "title": "Khoa đề cử bạn thuyết trình",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": "junior",
+      "intro": "Trong họp, chị Vy hỏi ai trình bày dự án với khách vào thứ Sáu. Khoa: \"Em đề cử {ten}, bạn ấy nói chuyện cuốn lắm.\" Cả phòng vỗ tay. Bạn chưa đồng ý.",
+      "choices": [
+        {
+          "label": "Nhận, rồi tập ba buổi tối",
+          "effects": {
+            "xp": 3,
+            "pin": -8,
+            "ut": 4,
+            "qh": 0
+          },
+          "comment": "Thứ Sáu khách hỏi đúng câu bạn đã tập. Khoa vỗ tay to nhất phòng. Bạn vẫn chưa biết Khoa có ý gì."
+        },
+        {
+          "label": "\"Em nhận, nếu Khoa làm phần hỏi đáp cùng\"",
+          "effects": {
+            "xp": 2,
+            "pin": -4,
+            "ut": 2,
+            "qh": 3
+          },
+          "comment": "Khoa nhìn bạn rồi cười: \"Được. Công bằng.\" Hai người trình bày ăn ý như đã tập từ năm ngoái."
+        },
+        {
+          "label": "Đẩy lại: \"Khoa nắm số liệu hơn em\"",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": -1,
+            "qh": -1
+          },
+          "comment": "Khoa trình bày rất tốt. Ở slide cuối, phần \"Cảm ơn\" có tên bạn, đứng đầu."
+        }
+      ]
+    },
+    {
+      "id": "T_TRUYEN_NGOI",
+      "title": "Truyền ngôi",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": "junior",
+      "intro": "Anh Tùng: \"Em ơi, việc này nhỏ thôi, em làm giúp anh nhé.\" Bạn mở email: anh Tùng nhận từ chị Vy, chị Vy nhận từ sếp tổng. Dưới cùng còn một dòng trống: \"Người làm: ______\".",
+      "choices": [
+        {
+          "label": "Làm, điền tên mình",
+          "effects": {
+            "xp": 2,
+            "pin": -5,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Việc xong. Báo cáo đi lên ba tầng. Đến tầng trên cùng, tên bạn đã biến mất."
+        },
+        {
+          "label": "Chuyển cho Na, kèm hướng dẫn",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0,
+            "na": 3
+          },
+          "requires": {
+            "notFlags": [
+              "na_di_du_hoc"
+            ]
+          },
+          "comment": "Na nhận việc, mắt sáng như vừa được giao nhiệm vụ quốc gia. Dòng \"Người làm\" giờ dài bốn tầng."
+        },
+        {
+          "label": "\"Anh ơi, việc này anh làm 10 phút là xong mà\"",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": -2
+          },
+          "comment": "Anh Tùng làm đúng 10 phút là xong. Anh hơi buồn vì bị nói trúng."
+        }
+      ],
+      "docNote": [
+        "Lựa chọn 2 dùng requires trên từng lựa chọn, như HH_B và B1."
+      ]
+    },
+    {
+      "id": "T_BI_KIP",
+      "title": "Bí kíp lên Senior",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": "junior",
+      "intro": "Anh Tùng kéo ghế sang: \"Em muốn lên Senior không? Anh có bí kíp, bảy bước.\" Bạn hỏi anh lên Senior chưa. Anh ho một tiếng: \"Anh đang ở bước sáu.\"",
+      "choices": [
+        {
+          "label": "Nghe hết bảy bước",
+          "effects": {
+            "xp": 2,
+            "pin": -2,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Bước bảy là \"Kiên nhẫn\". Anh Tùng nói bước này mất khoảng ba năm."
+        },
+        {
+          "label": "Hỏi bước sáu là gì",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "\"Bước sáu là chờ sếp nhớ ra mình.\" Anh Tùng cười, nhưng cười hơi lâu."
+        },
+        {
+          "label": "\"Em tự tìm đường được rồi anh\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": -2
+          },
+          "comment": "Anh Tùng gật đầu, kéo ghế về. Chiều đó anh vẫn gửi bạn file \"7_buoc.docx\", kèm một dòng \"lỡ em cần\"."
+        }
+      ]
+    },
+    {
+      "id": "T_CHUYEN_CHO",
+      "title": "Đổi chỗ một tuần",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": "junior",
+      "intro": "Anh Tùng: \"Em đổi chỗ với anh một tuần được không? Chỗ anh sát phòng sếp tổng, anh thở cũng phải xin phép.\"",
+      "choices": [
+        {
+          "label": "Đổi",
+          "effects": {
+            "xp": 0,
+            "pin": -4,
+            "ut": 2,
+            "qh": 4
+          },
+          "addFlags": [
+            "sep_tong_biet_ten"
+          ],
+          "comment": "Ngày thứ ba, sếp tổng đi ra, nhìn bạn: \"Em là ai?\" Bạn tự giới thiệu. Từ hôm đó sếp tổng nhớ tên bạn."
+        },
+        {
+          "label": "Đổi, nhưng chỉ đến thứ Tư",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Thứ Tư anh Tùng về chỗ cũ, mang theo một chậu xương rồng mới \"để chắn tầm nhìn\"."
+        },
+        {
+          "label": "\"Anh ngồi đó lâu rồi, sếp quen anh rồi mà\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": -1
+          },
+          "comment": "Anh Tùng thở dài: \"Quen mới sợ em ạ.\""
+        }
+      ],
+      "docNote": [
+        "Cờ sep_tong_biet_ten đổi câu mở đầu của sự kiện EO_BOD_NGANG: sếp tổng gọi đúng tên bạn."
+      ]
+    },
+    {
+      "id": "TH_KHAO_SAT",
+      "title": "Khảo sát gắn kết",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "thao",
+      "room": "junior",
+      "intro": "Chị Thảo gửi cả tầng: \"Khảo sát mức độ gắn kết 2026, hoàn toàn ẩn danh.\" Câu cuối cùng: \"Họ và tên (không bắt buộc, nhưng khuyến khích).\" Hạn: 17:00 hôm nay.",
+      "choices": [
+        {
+          "label": "Chấm 5 hết, ghi tên",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Chị Thảo gửi riêng bạn một email cảm ơn. Như vậy là không ẩn danh lắm."
+        },
+        {
+          "label": "Viết góp ý thật, bỏ trống ô tên",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Tuần sau, slide tổng kết trích nguyên văn câu của bạn. Chị Thảo nhìn quanh phòng, rất lâu."
+        },
+        {
+          "label": "Hỏi chị Thảo ẩn danh là ẩn với ai",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Chị Thảo: \"Ẩn với sếp tổng. Không ẩn với chị.\" Ít ra là thật lòng."
+        }
+      ]
+    },
+    {
+      "id": "TH_ANH_THE",
+      "title": "Chụp lại ảnh thẻ",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "thao",
+      "room": "junior",
+      "intro": "Chị Thảo: \"Em lên Junior rồi, chụp lại ảnh thẻ nhé. Quy định: nền xanh, không đeo kính, cười vừa phải (không thấy răng).\"",
+      "choices": [
+        {
+          "label": "Cười vừa phải, đúng quy định",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Ảnh mới trông như người đang chờ kết quả xét nghiệm. Chị Thảo duyệt ngay."
+        },
+        {
+          "label": "Cười thật tươi",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": -1
+          },
+          "comment": "Chị Thảo bắt chụp lại. Đến lần thứ ba, chị thở dài: \"Thôi, chị ghi chú là 'cười có kế hoạch'.\""
+        },
+        {
+          "label": "Xin giữ ảnh cũ từ hồi Intern",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Chị Thảo đồng ý, rồi in đè chữ JUNIOR màu đỏ lên ảnh. Trông như bạn vừa bị bắt."
+        }
+      ],
+      "docNote": [
+        "Ảnh cũ là ảnh thẻ người chơi chụp ở màn Ảnh thẻ hồ sơ của tầng Intern. Nếu code được, lựa chọn 3 hiện đúng ảnh đó."
+      ]
+    },
+    {
+      "id": "L_QUY_TANG2",
+      "title": "Quỹ tầng 2",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "linh",
+      "room": "junior",
+      "intro": "Chị Linh ôm hộp quỹ lên tầng 2: \"Quỹ tầng mỗi tháng 100 nghìn nhé. Để làm sinh nhật, hiếu hỉ, và một cái máy pha cà phê chị chưa xin được.\"",
+      "choices": [
+        {
+          "label": "Đóng luôn ba tháng",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 3
+          },
+          "qhTarget": null,
+          "comment": "Chị Linh ghi tên bạn đầu danh sách, bằng bút nhũ."
+        },
+        {
+          "label": "Hỏi tháng trước quỹ chi vào đâu",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": -1
+          },
+          "comment": "Chị Linh gửi bảng chi 23 dòng. Dòng 17: \"Bánh sinh nhật cây góc phòng (cây tròn 2 tuổi)\"."
+        },
+        {
+          "label": "Đóng, và xin làm thủ quỹ phụ",
+          "effects": {
+            "xp": 1,
+            "pin": -4,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Từ giờ bạn biết sinh nhật của tất cả mọi người, và cả ai đang nợ quỹ."
+        }
+      ]
+    },
+    {
+      "id": "L_VAN_NGHE",
+      "title": "Tiết mục thiếu một người",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "linh",
+      "room": "lobby",
+      "intro": "Chị Linh chặn bạn ở thang máy: \"Tiết mục nhảy ngày hội thiếu đúng một người. Không cần biết nhảy, chỉ cần đứng hàng sau, vẫy tay đúng nhịp.\"",
+      "choices": [
+        {
+          "label": "Nhận, tập trưa thứ Ba và thứ Năm",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 0,
+            "qh": 7
+          },
+          "qhTarget": null,
+          "close": {
+            "linh": 3
+          },
+          "comment": "Hàng sau có bạn, anh Tùng và chị Thảo. Chị Thảo vẫy tay rất đúng nhịp, như đang đọc văn bản."
+        },
+        {
+          "label": "\"Em ngồi dưới cổ vũ được không chị?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 1
+          },
+          "comment": "Chị Linh xếp bạn ngồi hàng đầu, cầm bảng tên đội. Vẫn là một vai."
+        },
+        {
+          "label": "Đề cử Khoa",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "khoa": -2
+          },
+          "comment": "Khoa nhảy rất đều, rất chính xác, và rất không vui. Cột \"Nợ\" trong file của Khoa có thêm tên bạn."
+        }
+      ]
+    },
+    {
+      "id": "CB_LEN_GIA",
+      "title": "Cơm cô Ba lên giá",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "coba",
+      "room": "canteen",
+      "intro": "Bảng giá căng tin dán thêm một tờ: \"Từ hôm nay: 35 nghìn. Junior: 35 nghìn.\" Cô Ba nhìn bạn: \"Cô viết thêm dòng dưới để con khỏi hỏi.\"",
+      "choices": [
+        {
+          "label": "Trả 35, khen cô viết chữ đẹp",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Cô Ba múc thêm một muôi canh: \"Giá lên thì phần cũng phải lên.\""
+        },
+        {
+          "label": "Hỏi sao Junior không được giảm",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "\"Intern thì cô thương. Junior thì cô tin. Tin thì không giảm.\" Không cãi được."
+        },
+        {
+          "label": "Chuyển sang đặt cơm hộp trên mạng",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 0,
+            "qh": -3
+          },
+          "comment": "Cơm hộp đến nguội. Ba ngày sau bạn quay lại. Cô Ba không nói gì, chỉ múc đầy hơn."
+        }
+      ]
+    },
+    {
+      "id": "CB_DE_PHAN",
+      "title": "Cô để phần cho con",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "coba",
+      "room": "canteen",
+      "intro": "13:20 bạn mới xuống căng tin. Quầy đã dọn sạch. Cô Ba lôi dưới gầm ra một hộp cơm dán giấy: \"{ten}, tầng 2, ăn trễ.\"",
+      "choices": [
+        {
+          "label": "Ngồi ăn, kể cô nghe chuyện sáng nay",
+          "effects": {
+            "xp": 0,
+            "pin": 6,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Cô Ba nghe hết, rồi chỉ nói: \"Ăn đi đã. Chuyện tầng hai để tầng hai lo.\""
+        },
+        {
+          "label": "Mang lên bàn vừa ăn vừa làm",
+          "effects": {
+            "xp": 1,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Hộp cơm còn ấm. Bạn ăn hết trước khi đọc xong email thứ ba."
+        },
+        {
+          "label": "Gọi Khoa xuống ăn chung",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "khoa": 2
+          },
+          "comment": "Khoa ăn hết, rồi hỏi cô Ba có nhận chuyển khoản không. Cô Ba: \"Cô nhận lời cảm ơn.\""
+        }
+      ]
+    },
+    {
+      "id": "E_VY",
+      "title": "Bậc thứ ba",
+      "type": "character_event",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "cauthang",
+      "requires": {
+        "closeness": {
+          "vy": 40
+        }
+      },
+      "intro": "Chị Vy rủ bạn ra cầu thang bộ uống cà phê, ngồi đúng bậc thứ ba: \"Năm đầu lên Junior, chị ngồi đây khóc. Trưởng nhóm cũ nhắn chị ba dòng: Khóc xong chưa? Xong rồi lên họp. Chị để phần bánh cho.\"",
+      "perk": "KPI tuần nào cũng biết trước một ngày (tối Chủ Nhật có tin nhắn của chị Vy)",
+      "choices": [
+        {
+          "label": "Hỏi chị sau đó thế nào",
+          "effects": {
+            "xp": 3,
+            "pin": 0,
+            "ut": 3,
+            "qh": 5
+          },
+          "addFlags": [
+            "than_voi_vy"
+          ],
+          "comment": "\"Sau đó chị lên họp. Mắt đỏ, nhưng slide đúng.\" Chị kể thêm 20 phút, không nhắc mã KR nào."
+        },
+        {
+          "label": "\"Ba dòng đó chị nhắn em y hệt\"",
+          "effects": {
+            "xp": 0,
+            "pin": 6,
+            "ut": 0,
+            "qh": 6
+          },
+          "addFlags": [
+            "than_voi_vy"
+          ],
+          "requires": {
+            "anyFlags": [
+              "khoc_xong_len_hop",
+              "seen_tin_nhan_vy"
+            ]
+          },
+          "comment": "Chị Vy cười: \"Chị biết. Chị copy đấy. Có những thứ không cần viết lại.\""
+        },
+        {
+          "label": "Xin chị góp ý thẳng về mình",
+          "effects": {
+            "xp": 0,
+            "pin": -8,
+            "ut": 6,
+            "qh": 3
+          },
+          "addFlags": [
+            "than_voi_vy"
+          ],
+          "comment": "Chị Vy góp ý ba điều. Điều nào cũng đúng, điều nào cũng đau. Cuối cùng chị nói: \"Nhưng chị muốn em lên Senior.\""
+        }
+      ],
+      "docNote": [
+        "Đây là lá mà EO_KHOC đã hẹn: chị Vy kể chị từng ngồi đúng bậc thứ ba đó."
+      ]
+    },
+    {
+      "id": "E_NA",
+      "title": "Em ở lại vì {anh_chi}",
+      "type": "character_event",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "pantry",
+      "requires": {
+        "closeness": {
+          "na": 40
+        },
+        "notFlags": [
+          "na_di_du_hoc"
+        ]
+      },
+      "intro": "Na mang hai ly trà sữa lên pantry, ly của {anh_chi} đúng vị {anh_chi} hay gọi: \"Hôm trước có công ty khác gọi em đi phỏng vấn. Em không đi. Em ở lại vì {anh_chi} ạ. À, vì cả trà sữa nữa.\"",
+      "introIf": [
+        {
+          "flags": [
+            "biet_na_tim_viec"
+          ],
+          "intro": "{Anh_chi} còn nhớ cái CV của 'bạn em' không ạ? Công ty đó gọi em rồi. Em không đi."
+        }
+      ],
+      "perk": "giao việc cho Na không bao giờ hỏng lần đầu mỗi tuần",
+      "choices": [
+        {
+          "label": "\"Ở lại vì việc mình thích chứ, đừng vì {anh_chi}\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": 5,
+            "na": 6
+          },
+          "addFlags": [
+            "than_voi_na"
+          ],
+          "comment": "Na gật đầu: \"Dạ, em thích việc này. Nhưng nhờ {anh_chi} em mới biết là em thích.\""
+        },
+        {
+          "label": "Hỏi công ty kia trả bao nhiêu",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 3
+          },
+          "addFlags": [
+            "than_voi_na"
+          ],
+          "comment": "Na nói con số. Bạn im một lúc, rồi uống trà sữa rất chậm."
+        },
+        {
+          "label": "Không nói gì, cụng ly",
+          "effects": {
+            "xp": 0,
+            "pin": 6,
+            "ut": 0,
+            "qh": 6
+          },
+          "addFlags": [
+            "than_voi_na"
+          ],
+          "comment": "Hai ly trà sữa chạm nhau, không kêu tiếng nào. Na cười như vừa qua thử việc thêm một lần nữa."
+        }
+      ]
+    },
+    {
+      "id": "E_KHOA",
+      "title": "Cột cuối của file Excel",
+      "type": "character_event",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": "junior",
+      "requires": {
+        "closeness": {
+          "khoa": 40
+        }
+      },
+      "scene": "19:30, cả tầng đã về",
+      "intro": "19:30, cả tầng đã về. Khoa vẫn ngồi trước file Excel quen thuộc. Khoa xoay màn hình về phía bạn: cột cuối cùng tên \"Nếu bị trả về tầng 1\". Có bốn dòng, dòng nào cũng là một kế hoạch.",
+      "perk": "một lần mỗi ván, Khoa làm hộ một KPI sắp trượt",
+      "choices": [
+        {
+          "label": "\"Mình cũng sợ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 6
+          },
+          "addFlags": [
+            "than_voi_khoa"
+          ],
+          "comment": "Khoa thở ra rất dài: \"Tôi tưởng chỉ có mình tôi.\" Lần đầu tiên Khoa không xong trước ai cả."
+        },
+        {
+          "label": "Đọc bốn dòng, góp ý dòng thứ ba",
+          "effects": {
+            "xp": 3,
+            "pin": 0,
+            "ut": 0,
+            "qh": 4
+          },
+          "addFlags": [
+            "than_voi_khoa"
+          ],
+          "comment": "Dòng thứ ba là \"Về quê nuôi gà\". Hai người cười đến khi bảo vệ lên hỏi."
+        },
+        {
+          "label": "Tắt màn hình Khoa: \"Về thôi, mai tính\"",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 4
+          },
+          "addFlags": [
+            "than_voi_khoa"
+          ],
+          "comment": "Hai người đi bộ ra bến xe buýt. Cả đường Khoa không nhắc đến file nào."
+        }
+      ],
+      "docNote": [
+        "Cờ than_voi_khoa đề xuất thêm vào flagsBadges với tên \"Bạn thật ở tầng 2\"."
+      ]
+    },
+    {
+      "id": "E_THAO",
+      "title": "Người đọc to quy trình",
+      "type": "character_event",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "thao",
+      "room": "mot1",
+      "requires": {
+        "closeness": {
+          "thao": 40
+        }
+      },
+      "intro": "Chị Thảo gọi bạn vào buồng 1:1, đóng cửa, rồi thở dài: \"Em biết không, chị cũng ghét cái biên bản cười. Nhưng phải có người đọc nó to lên. Năm nay đến lượt chị.\"",
+      "perk": "thẻ vàng đến chậm hơn 2 ngày",
+      "choices": [
+        {
+          "label": "Hỏi ai viết ra quy định đó",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 3,
+            "qh": 5
+          },
+          "addFlags": [
+            "than_voi_thao"
+          ],
+          "comment": "\"Một người đã nghỉ việc từ năm 2019. Người đi rồi, quy định thì ở lại.\""
+        },
+        {
+          "label": "\"Chị đọc to cũng hay mà, rất có căn cứ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 5
+          },
+          "addFlags": [
+            "than_voi_thao"
+          ],
+          "comment": "Chị Thảo bật cười, rồi vội che miệng: \"Em đừng lập biên bản chị nhé.\""
+        },
+        {
+          "label": "Rủ chị cùng viết lại quy định",
+          "effects": {
+            "xp": 3,
+            "pin": -4,
+            "ut": 2,
+            "qh": 4
+          },
+          "addFlags": [
+            "than_voi_thao"
+          ],
+          "comment": "Bản mới còn 2 trang thay vì 7. Chị Thảo vẫn giữ dòng \"cười có kế hoạch\", bảo là \"để làm kỷ niệm\"."
+        }
+      ]
+    },
+    {
+      "id": "E_TUNG",
+      "title": "Thẻ intern trong ví",
+      "type": "character_event",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": "lobby",
+      "requires": {
+        "closeness": {
+          "tung": 40
+        }
+      },
+      "intro": "Anh Tùng rủ bạn xuống sảnh mua cà phê. Lúc trả tiền, ví anh rơi ra một cái thẻ intern cũ: ảnh anh Tùng tóc dài, cười rất to. \"Anh giữ để nhớ hồi đó anh cười được như thế.\"",
+      "perk": "làm việc chung với anh Tùng cộng thêm XP, như tầng Intern",
+      "choices": [
+        {
+          "label": "Hỏi sao giờ anh không cười như thế nữa",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 5
+          },
+          "addFlags": [
+            "than_voi_tung"
+          ],
+          "comment": "Anh Tùng nghĩ khá lâu: \"Chắc tại lên tầng 2.\" Rồi anh cười, to gần bằng trong ảnh."
+        },
+        {
+          "label": "Lấy thẻ intern của mình ra so",
+          "effects": {
+            "xp": 0,
+            "pin": 6,
+            "ut": 0,
+            "qh": 5
+          },
+          "addFlags": [
+            "than_voi_tung"
+          ],
+          "comment": "Hai cái thẻ, hai nụ cười, cách nhau ba năm. Chị Mai ở quầy lễ tân chụp lại, gửi vào nhóm \"Kỷ niệm\"."
+        },
+        {
+          "label": "\"Anh vẫn là người chỉ em nhiều nhất\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 8
+          },
+          "qhTarget": null,
+          "close": {
+            "tung": 6
+          },
+          "addFlags": [
+            "than_voi_tung"
+          ],
+          "comment": "Anh Tùng quay đi, giả vờ đọc menu: \"Em nói thế thì anh lại phải bao thêm một ly.\""
+        }
+      ]
+    },
+    {
+      "id": "E_LINH",
+      "title": "Khoản quỹ không làm sự kiện",
+      "type": "character_event",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 5,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "linh",
+      "room": "pantry",
+      "requires": {
+        "closeness": {
+          "linh": 40
+        }
+      },
+      "intro": "Chị Linh đếm tiền quỹ ở pantry, đếm hai lần, rồi nói nhỏ: \"Phần lớn quỹ năm nay không làm sự kiện đâu. Chị để dành cho chị lao công tầng 2, con chị ấy đang nằm viện. Chị chưa nói với ai.\"",
+      "perk": "ngày đặc biệt của chị Linh cộng thêm Quan hệ",
+      "choices": [
+        {
+          "label": "Góp thêm, không ghi tên",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 8
+          },
+          "qhTarget": null,
+          "close": {
+            "linh": 6
+          },
+          "addFlags": [
+            "than_voi_linh",
+            "gop_quy_an_danh"
+          ],
+          "comment": "Chị Linh không ghi tên bạn. Nhưng hôm sau chị lao công lau bàn bạn kỹ hơn hẳn."
+        },
+        {
+          "label": "Hỏi sao chị không nói với mọi người",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": 4
+          },
+          "addFlags": [
+            "than_voi_linh"
+          ],
+          "comment": "\"Nói ra thì thành sự kiện. Có chuyện không nên thành sự kiện.\" Đây là câu nghiêm túc nhất chị Linh từng nói."
+        },
+        {
+          "label": "Rủ chị làm một buổi bán bánh gây quỹ",
+          "effects": {
+            "xp": 2,
+            "pin": -4,
+            "ut": 0,
+            "qh": 9
+          },
+          "qhTarget": null,
+          "close": {
+            "linh": 5
+          },
+          "addFlags": [
+            "than_voi_linh"
+          ],
+          "comment": "Mắt chị Linh sáng lên. Vẫn thành sự kiện. Nhưng lần này chị đồng ý."
+        }
+      ],
+      "docNote": [
+        "Cờ gop_quy_an_danh đề xuất thêm vào flagsBadges với tên \"Góp quỹ không ghi tên\"."
+      ]
+    },
+    {
+      "id": "EO_THANG_MAY",
+      "title": "Thang máy dừng ở tầng 1",
+      "type": "event",
+      "when": "midday",
+      "phases": [
+        1,
+        2
+      ],
+      "weight": 4,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": "lobby",
+      "intro": "Bạn bấm nút Quán trà sữa. Thang máy dừng ở tầng 1, cửa mở: cả phòng intern mới đang xếp hàng, đồng loạt nhìn chiếc thẻ Junior trên ngực bạn. Một bạn thì thầm: \"Người này lên được rồi đấy.\"",
+      "choices": [
+        {
+          "label": "Gật đầu, mỉm cười như người từng trải",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Cửa đóng. Bạn thấy mình già thêm ba tháng chỉ trong bốn giây."
+        },
+        {
+          "label": "\"Cố lên nhé, trà sữa dưới quán ngon lắm\"",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 3
+          },
+          "qhTarget": null,
+          "comment": "Chiều đó quán trà sữa đông bất thường. Chủ quán nháy mắt với bạn."
+        },
+        {
+          "label": "Bấm nút đóng cửa thật nhanh",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Cửa vẫn đóng chậm như mọi khi. Bốn giây dài nhất tuần."
+        }
+      ]
+    },
+    {
+      "id": "EO_TRUC",
+      "title": "Người trực đến 23 giờ",
+      "type": "event",
+      "when": "midday",
+      "phases": [
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": true,
+      "repeatable": false,
+      "group": "su_co",
+      "npc": "vy",
+      "room": "junior",
+      "intro": "Chị Vy dán lịch trực sự cố tuần này lên bảng. Có tên bạn, từ 18:00 đến 23:00. Dòng dưới in nhỏ: \"Sự cố sau 23:00 thì người trực vẫn là người trực.\"",
+      "choices": [
+        {
+          "label": "Nhận trực, để điện thoại cạnh gối",
+          "effects": {
+            "xp": 0,
+            "pin": -6,
+            "ut": 3,
+            "qh": 0
+          },
+          "comment": "23:47 có tin nhắn: \"Ai đổi màu nút Gửi thế?\" Bạn đổi lại. Rồi không ngủ lại được."
+        },
+        {
+          "label": "Đổi ca với Khoa, trả bằng một bữa trưa",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "khoa": 2
+          },
+          "comment": "Khoa đồng ý ngay, ghi vào file Excel: \"Bữa trưa: 1. Hạn: thứ Sáu.\""
+        },
+        {
+          "label": "Hỏi \"sự cố\" gồm những gì",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Chị Vy gửi danh sách 12 dòng. Dòng 12: \"Các sự cố chưa có trong danh sách.\""
+        }
+      ]
+    },
+    {
+      "id": "EO_BOD_NGANG",
+      "title": "Sếp tổng đi ngang",
+      "type": "event",
+      "when": "midday",
+      "phases": [
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "sep_tong",
+      "room": "junior",
+      "intro": "10:15, khu Junior bỗng im phăng phắc. Sếp tổng đi ngang, dừng sau ghế bạn đúng ba giây: \"Em đang làm gì đấy?\" Màn hình bạn đang mở file Excel tính tiền trà sữa cả phòng.",
+      "introIf": [
+        {
+          "flags": [
+            "sep_tong_biet_ten"
+          ],
+          "intro": "10:15, khu Junior bỗng im phăng phắc. Sếp tổng đi ngang, dừng sau ghế bạn đúng ba giây: \"{ten} đang làm gì đấy?\" Màn hình bạn đang mở file Excel tính tiền trà sữa cả phòng."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Nói thật: tính tiền trà sữa",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": -1,
+            "qh": 3
+          },
+          "qhTarget": null,
+          "comment": "Sếp tổng gật gù: \"Tôi uống ít đường.\" Rồi đi tiếp. Cả phòng thở ra cùng lúc."
+        },
+        {
+          "label": "Alt-Tab sang file báo cáo",
+          "effects": {
+            "xp": 0,
+            "pin": -4,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Sếp tổng đọc file báo cáo, chỉ vào một ô: \"Số này sai.\" Số đó sai thật."
+        },
+        {
+          "label": "\"Em đang tối ưu quy trình đặt đồ uống ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Sếp tổng nhìn bạn khá lâu. Tuần sau, email toàn công ty có câu \"học tầng 2 cách tối ưu quy trình\"."
+        }
+      ]
+    },
+    {
+      "id": "EN_CHU_TRO_JUNIOR",
+      "title": "Giờ em là Junior rồi",
+      "type": "event",
+      "when": "night",
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "weight": 4,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "scene": "phòng trọ, cửa, 20:15, chủ trọ",
+      "intro": "Chủ trọ gõ cửa, cầm cuốn sổ bìa xanh: \"Nghe nói em lên Junior rồi. Chúc mừng em! Tháng sau tiền phòng lên 300 nghìn nhé, cho xứng với chức.\"",
+      "choices": [
+        {
+          "label": "Trả giá: \"Lương em lên có 500 thôi cô ơi\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Chốt lên 150. Chủ trọ dặn: \"Lên Senior thì báo cô trước nhé.\""
+        },
+        {
+          "label": "Đồng ý, cười thật tươi",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 0,
+            "qh": 1
+          },
+          "qhTarget": null,
+          "comment": "Chủ trọ đi rồi, bạn ngồi tính lại. Chức Junior mỗi tháng còn dư đúng 200 nghìn."
+        },
+        {
+          "label": "\"Ai báo cô thế ạ?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "\"Mẹ em.\" Hai người im lặng một lúc, rồi cùng cười."
+        }
+      ],
+      "docNote": [
+        "Nếu thread kinh tế và Chợ Trọ chốt tiền thuê theo tầng, lá này là chỗ báo cho người chơi biết."
+      ]
+    },
+    {
+      "id": "EN_ME_HOI_LUONG",
+      "title": "Mẹ hỏi lương mới",
+      "type": "event",
+      "when": "night",
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "weight": 4,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "scene": "phòng trọ, giường, 21:00, gọi video",
+      "intro": "21:00, mẹ gọi video: \"Lên chức rồi lương được bao nhiêu con? Mẹ hỏi để biết thôi, không phải để kể với bác Tư đâu.\" Phía sau mẹ, bác Tư đang ngồi.",
+      "choices": [
+        {
+          "label": "Nói con số thật",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bác Tư gật gù: \"Cũng được. Con bác ở ngân hàng gấp đôi.\" Mẹ tắt máy hơi nhanh."
+        },
+        {
+          "label": "\"Đủ tiêu mẹ ạ, con còn gửi về được\"",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Mẹ cười rất tươi. Bạn mở app ngân hàng, chuyển một triệu để câu vừa nói không thành nói dối."
+        },
+        {
+          "label": "Đổi chủ đề sang con mèo nhà mình",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Con mèo lên hình 15 phút. Bác Tư quên mất câu hỏi. Mẹ thì không."
+        }
+      ]
+    },
+    {
+      "id": "EN_KHOA_23H",
+      "title": "Khoa gửi file lúc 23 giờ",
+      "type": "event",
+      "when": "night",
+      "phases": [
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": true,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": null,
+      "ui": "lockscreen",
+      "intro": "23:02, Khoa gửi email cả nhóm, cc chị Vy: \"Mình gửi trước bản nháp để mọi người tham khảo.\" File dài 40 trang. Phần của bạn trong file đó, bạn còn chưa mở máy.",
+      "choices": [
+        {
+          "label": "Mở máy làm đến 1 giờ sáng",
+          "effects": {
+            "xp": 3,
+            "pin": -12,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "01:04 bạn gửi. 01:05 Khoa trả lời: \"Đẹp quá!\" Khoa cũng chưa ngủ."
+        },
+        {
+          "label": "Đi ngủ, sáng mai làm",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Sáng ra chị Vy vẫn chưa đọc email của Khoa. Chị đi ngủ từ 22 giờ."
+        },
+        {
+          "label": "Nhắn riêng Khoa: \"Đi ngủ đi bạn\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Khoa gửi sticker con gà đi ngủ. 23:30, Khoa vẫn \"đang hoạt động\"."
+        }
+      ]
+    },
+    {
+      "id": "SD_KHONG_HOP",
+      "title": "Thứ Tư không họp",
+      "type": "special_day",
+      "weekday": 2,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "08:29, email từ tầng 7: \"Từ tuần này, thứ Tư là Ngày không họp.\" 08:31, lịch của bạn có thêm một cuộc họp: \"Bàn cách triển khai Ngày không họp, 9:00 đến 10:30.\"",
+      "rules": {
+        "actions": {
+          "mot_mot": {
+            "off": "Thứ Tư không họp, kể cả 1:1"
+          },
+          "lam_task": {
+            "mult": {
+              "xp": 2
+            }
+          }
+        }
+      },
+      "note": "Hôm nay: không có 1:1. Làm task được gấp đôi XP.",
+      "choices": [
+        {
+          "label": "Đi họp, ghi biên bản",
+          "effects": {
+            "xp": 1,
+            "pin": -4,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Cuộc họp thống nhất ba điều. Điều ba: thứ Tư sau họp tiếp để đánh giá."
+        },
+        {
+          "label": "Từ chối khéo: \"Hôm nay là ngày không họp ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Người tổ chức đọc lại tên cuộc họp, im một lúc, rồi đổi thành \"Trao đổi nhanh\"."
+        },
+        {
+          "label": "Gửi góp ý bằng email thay vì đi họp",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 1,
+            "qh": 1
+          },
+          "qhTarget": null,
+          "comment": "Email của bạn được chiếu lên giữa cuộc họp. Không ai trả lời, nhưng ai cũng đọc."
+        }
+      ]
+    },
+    {
+      "id": "SD_REVIEW_CHEO",
+      "title": "Ngày review chéo",
+      "type": "special_day",
+      "phases": [
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "Cả tầng mở form đánh giá chéo cùng một lúc. Không ai nói to. Thỉnh thoảng có tiếng gõ phím rất mạnh, rồi tiếng xóa rất lâu.",
+      "rules": {
+        "actions": {
+          "mot_mot": {
+            "mult": {
+              "ut": 2
+            }
+          },
+          "tam_chuyen": {
+            "off": "Hôm nay ai cũng đang chấm nhau, không ai tám"
+          }
+        }
+      },
+      "note": "Hôm nay: 1:1 được gấp đôi Uy tín. Không có Tám chuyện.",
+      "choices": [
+        {
+          "label": "Viết nhận xét cho cả năm người, mỗi người ba câu",
+          "effects": {
+            "xp": 2,
+            "pin": -5,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Năm người nhận năm nhận xét khác nhau. Chị Thảo khen \"có tâm\", rồi ghi chú bạn viết dài quá quy định."
+        },
+        {
+          "label": "Hẹn từng người uống nước, nói thẳng trước khi viết",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 0,
+            "qh": 4
+          },
+          "qhTarget": null,
+          "comment": "Chiều đó pantry đông như giờ ăn trưa. Chị Thảo ghi \"sáng kiến\" vào sổ."
+        },
+        {
+          "label": "Copy nhận xét năm ngoái, đổi tên",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": -2,
+            "qh": 0
+          },
+          "comment": "Khoa nhận được nhận xét có câu \"bạn Intern rất chăm chỉ\". Khoa chụp màn hình lại."
+        }
+      ]
+    },
+    {
+      "id": "SD_BOD",
+      "title": "Ngày BOD đi tuần",
+      "type": "special_day",
+      "phases": [
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "sep_tong",
+      "room": null,
+      "intro": "08:29, chị Vy nhắn cả nhóm: \"10 giờ BOD đi tuần. Dọn bàn, mở file có số, đừng để trà sữa trên bàn.\" 08:30, cả tầng 2 đồng loạt giấu ly trà sữa xuống gầm bàn.",
+      "rules": {
+        "actions": {
+          "lam_task": {
+            "mult": {
+              "ut": 2
+            }
+          },
+          "tam_chuyen": {
+            "off": "BOD đang đi tuần, ai cũng ngồi thẳng lưng"
+          }
+        }
+      },
+      "note": "Hôm nay: Làm task được gấp đôi Uy tín. Không có Tám chuyện.",
+      "choices": [
+        {
+          "label": "Dọn bàn thật gọn, mở dashboard",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 3,
+            "qh": 0
+          },
+          "comment": "Sếp tổng dừng ở bàn bạn, nhìn dashboard: \"Biểu đồ này màu đẹp.\" Chỉ vậy thôi, nhưng cả tầng nghe thấy."
+        },
+        {
+          "label": "Để bàn như mọi ngày",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Sếp tổng nhìn ly trà sữa trên bàn bạn: \"Mua ở đâu?\" Chiều đó quán dưới nhà có thêm một khách quen."
+        },
+        {
+          "label": "Chuẩn bị một câu hỏi cho BOD",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 4,
+            "qh": 0
+          },
+          "comment": "Bạn hỏi về lộ trình lên Senior. BOD trả lời bốn phút. Chị Vy ghi chép từng chữ."
+        }
+      ]
+    },
+    {
+      "id": "SD_TANG1_VANG",
+      "title": "Ngày tầng 1 vắng tanh",
+      "type": "special_day",
+      "phases": [
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "Cả phòng intern đi team building, Na cũng đi. Tầng 1 vắng tanh, chỉ còn chị Mai ở quầy và tiếng điều hòa. Thang máy mở ở tầng 1, không ai nhìn bạn cả. Lạ thật, bạn hơi nhớ.",
+      "introIf": [
+        {
+          "flags": [
+            "na_di_du_hoc"
+          ],
+          "intro": "Cả phòng intern đi team building. Tầng 1 vắng tanh, chỉ còn chị Mai ở quầy và tiếng điều hòa. Thang máy mở ở tầng 1, không ai nhìn bạn cả. Lạ thật, bạn hơi nhớ."
+        }
+      ],
+      "rules": {
+        "actions": {
+          "an_trua_co_ba": {
+            "mult": {
+              "pin": 2
+            }
+          },
+          "day_intern": {
+            "off": "Intern đi team building hết rồi"
+          },
+          "giao_viec": {
+            "off": "Intern đi team building hết rồi"
+          }
+        }
+      },
+      "note": "Hôm nay: Ăn trưa với cô Ba được gấp đôi Pin. Không có Dạy intern, Giao việc cho intern.",
+      "choices": [
+        {
+          "label": "Xuống tầng 1 ngồi chỗ cũ một lúc",
+          "effects": {
+            "xp": 0,
+            "pin": 6,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bàn cũ của bạn giờ có một chậu xương rồng và tờ giấy nhớ \"Nhớ lưu file\". Chữ của ai đó, giống chữ bạn hồi trước."
+        },
+        {
+          "label": "Ăn trưa với cô Ba, căng tin còn đúng hai cô cháu",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "coba": 3
+          },
+          "comment": "Cô Ba ngồi xuống ăn cùng, lần đầu tiên. \"Vắng thế này cô mới ngồi được.\""
+        },
+        {
+          "label": "Tranh thủ làm nốt việc tồn",
+          "effects": {
+            "xp": 3,
+            "pin": -3,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Tầng 2 cũng vắng hơn mọi ngày. Bạn làm được nhiều nhất từ đầu tháng, và thấy hơi buồn."
+        }
+      ]
+    },
+    {
+      "id": "V_NA",
+      "title": "Na mang xoài qua",
+      "type": "visit",
+      "when": "night",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": null,
+      "requires": {
+        "stats": {
+          "qh": 70
+        },
+        "notFlags": [
+          "na_di_du_hoc"
+        ]
+      },
+      "intro": "Na nhắn: \"Em ở gần chỗ {anh_chi}, em mang qua ít trái cây mẹ gửi lên. Mẹ em dặn phải cảm ơn người kèm em.\" Na đến với một túi xoài nặng hơn cả balo.",
+      "choices": [
+        {
+          "label": "Mời Na ở lại ăn tối",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Na kể chuyện quê hai tiếng. Lần đầu bạn thấy Na nói mà không xin lỗi trước."
+        },
+        {
+          "label": "Chỉ Na cách làm báo cáo tuần cho nhanh",
+          "effects": {
+            "xp": 1,
+            "pin": -3,
+            "ut": 0,
+            "qh": 0,
+            "na": 5
+          },
+          "comment": "Na ghi chép kín bốn trang. Túi xoài bị quên dưới gầm bàn đến khi chín hết."
+        },
+        {
+          "label": "Gửi lại mẹ Na một hộp bánh",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 7
+          },
+          "qhTarget": null,
+          "close": {
+            "na": 5
+          },
+          "comment": "Tuần sau mẹ Na gửi lên thêm một túi xoài nữa. Cuộc trao đổi này không có hồi kết."
+        }
+      ]
+    },
+    {
+      "id": "V_KHOA",
+      "title": "Khoa xin ké wifi",
+      "type": "visit",
+      "when": "night",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": null,
+      "requires": {
+        "stats": {
+          "qh": 70
+        }
+      },
+      "intro": "Khoa nhắn: \"Mạng nhà tôi hỏng, cho tôi qua ké wifi hai tiếng nhé. Tôi mang pizza.\" 20:00 Khoa đến, mang pizza và một cái màn hình rời.",
+      "choices": [
+        {
+          "label": "Làm việc chung đến 22 giờ",
+          "effects": {
+            "xp": 3,
+            "pin": -5,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Hai người làm xong việc của cả tuần sau. Khoa ghi vào file: \"Năng suất ở nhà {ten}: 140%.\""
+        },
+        {
+          "label": "Bắt Khoa tắt máy, chơi game",
+          "effects": {
+            "xp": 0,
+            "pin": 6,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Khoa thua năm ván liền, rồi thắng sáu ván. Hóa ra Khoa có cả một file Excel về game này."
+        },
+        {
+          "label": "Hỏi mạng nhà Khoa hỏng thật không",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 5
+          },
+          "comment": "Khoa im một lúc: \"Không. Ở nhà một mình hơi buồn.\" Sau câu đó pizza ngon hơn hẳn."
+        }
+      ]
+    },
+    {
+      "id": "V_TUNG_J",
+      "title": "Anh Tùng mang bia qua",
+      "type": "visit",
+      "when": "night",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": null,
+      "requires": {
+        "stats": {
+          "qh": 70
+        }
+      },
+      "intro": "Anh Tùng nhắn: \"Anh vừa chia tay. Anh qua chỗ em ngồi chút được không, anh mang bia.\" 20 phút sau anh đến, mang bia và cuốn sổ ghi \"7 bước lên Senior\".",
+      "choices": [
+        {
+          "label": "Nghe anh kể",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 0,
+            "qh": 5
+          },
+          "comment": "Hai tiếng. Cuối cùng anh nói: \"Thôi, bước bảy là kiên nhẫn.\" Lần này anh đang nói chuyện tình cảm."
+        },
+        {
+          "label": "Rủ anh đi ăn ốc",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Ốc cay, anh Tùng khóc. Anh bảo tại ốc."
+        },
+        {
+          "label": "Cùng anh viết lại cuốn sổ bảy bước",
+          "effects": {
+            "xp": 2,
+            "pin": 0,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Bản mới còn năm bước. Bước một: \"Ngủ đủ.\""
+        }
+      ],
+      "docNote": [
+        "Id có đuôi _J vì tầng Intern đã có V_TUNG."
+      ]
+    },
+    {
+      "id": "V_VY",
+      "title": "Chị Vy ghé đưa tài liệu",
+      "type": "visit",
+      "when": "night",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": null,
+      "requires": {
+        "stats": {
+          "qh": 70
+        },
+        "closeness": {
+          "vy": 80
+        }
+      },
+      "intro": "Chị Vy nhắn: \"Chị đi ngang khu em, ghé đưa tài liệu nhé.\" Chị đến, đưa tài liệu, rồi đứng ở cửa khá lâu: \"Em có trà không? Hôm nay chị không muốn về nhà sớm.\"",
+      "choices": [
+        {
+          "label": "Pha trà, nghe chị kể",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 2,
+            "qh": 5
+          },
+          "comment": "Chị Vy kể về sếp của chị, người cũng nói chuyện bằng OKR. Hóa ra ai cũng có một chị Vy."
+        },
+        {
+          "label": "Hỏi chị về đường lên Senior",
+          "effects": {
+            "xp": 3,
+            "pin": 0,
+            "ut": 3,
+            "qh": 0
+          },
+          "comment": "Chị Vy vẽ sơ đồ lên tờ giấy ăn. Bạn gấp làm tư, cất trong ví."
+        },
+        {
+          "label": "Mời chị ăn mì",
+          "effects": {
+            "xp": 0,
+            "pin": 5,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Chị Vy ăn hết rồi bảo: \"Mì em nấu đúng KR.\" Lần đầu bạn nghe chữ KR mà thấy vui."
+        }
+      ]
+    },
+    {
+      "id": "R_TASK_1730",
+      "title": "Task thêm lúc 17:30",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "vy",
+      "room": "junior",
+      "intro": "17:29, chị Vy nhắn: \"Em ơi, việc nhỏ thôi, mai sáng chị cần.\"",
+      "introVariants": [
+        "17:29, chị Vy nhắn: \"Em ơi, việc nhỏ thôi, mai sáng chị cần.\"",
+        "17:30, lịch của bạn có thêm một ô màu đỏ tên \"Sửa nhanh (15 phút)\". Người tạo: chị Vy.",
+        "Bạn vừa đứng dậy cầm balo thì chị Vy ngẩng lên: \"À em ơi...\""
+      ],
+      "choices": [
+        {
+          "label": "Ngồi xuống làm luôn",
+          "effects": {
+            "xp": 1,
+            "pin": -4,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "15 phút thành 50 phút. Đúng tỷ lệ mọi khi."
+        },
+        {
+          "label": "\"Sáng mai em làm đầu tiên nhé chị\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Chị Vy thả tim. Sáng mai chị nhắn lúc 7:58."
+        },
+        {
+          "label": "Hỏi việc này cho ai, cần đến mức nào",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 0,
+            "qh": 1
+          },
+          "comment": "Việc cho chính chị Vy, và chị cần \"tầm 60%\". Bạn làm 60% thật."
+        }
+      ]
+    },
+    {
+      "id": "R_TIEN_DO",
+      "title": "Đến đâu rồi em?",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "vy",
+      "room": "vy",
+      "intro": "Chị Vy đi ngang bàn: \"Đến đâu rồi em?\" Chị không dừng lại để nghe câu trả lời.",
+      "introVariants": [
+        "Chị Vy đi ngang bàn: \"Đến đâu rồi em?\" Chị không dừng lại để nghe câu trả lời.",
+        "Tin nhắn chị Vy: \"Update nhẹ giúp chị nhé.\" Kèm một biểu tượng mặt cười rất nhẹ.",
+        "Trong họp đứng, chị Vy chỉ vào bạn: \"Em nói nhanh tiến độ trong 30 giây nhé.\""
+      ],
+      "choices": [
+        {
+          "label": "Báo đúng con số phần trăm",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "\"70%.\" Chị Vy gật. Mai chị sẽ hỏi 30% còn lại."
+        },
+        {
+          "label": "\"Sắp xong rồi ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Câu này lần nào cũng đúng, nếu đợi đủ lâu."
+        },
+        {
+          "label": "Gửi chị một ảnh chụp màn hình",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 1
+          },
+          "comment": "Chị Vy phóng to ảnh, chỉ vào một ô: \"Ô này màu gì đây em?\""
+        }
+      ]
+    },
+    {
+      "id": "R_NA_HOI",
+      "title": "Na hỏi một câu",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "na",
+      "room": "junior",
+      "requires": {
+        "notFlags": [
+          "na_di_du_hoc"
+        ]
+      },
+      "intro": "\"{Anh_chi} ơi, em xin lỗi, em hỏi một câu thôi ạ.\" Đây là câu thứ ba trong buổi sáng.",
+      "introVariants": [
+        "\"{Anh_chi} ơi, em xin lỗi, em hỏi một câu thôi ạ.\" Đây là câu thứ ba trong buổi sáng.",
+        "Na đặt lên bàn bạn một tờ giấy nhớ: \"Khi nào {anh_chi} rảnh, em hỏi 2 phút ạ.\" Tờ giấy dán từ 9 giờ.",
+        "Na nhắn: \"{Anh_chi} ơi, file này đặt tên thế nào cho đúng ạ? Em có 4 phương án.\""
+      ],
+      "choices": [
+        {
+          "label": "Trả lời ngay, giải thích kỹ",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0,
+            "na": 2
+          },
+          "comment": "Na ghi chép. Câu sau của Na khó hơn câu này một chút, tức là Na đang lên tay."
+        },
+        {
+          "label": "\"Em nghĩ sao trước đã?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 1,
+            "na": 3
+          },
+          "comment": "Na nghĩ 30 giây, trả lời đúng. Na tròn mắt nhìn chính mình."
+        },
+        {
+          "label": "\"Lát nữa nhé em\"",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Lát nữa đến lúc 16 giờ. Na vẫn chờ."
+        }
+      ]
+    },
+    {
+      "id": "R_KHOA_NOP_TRUOC",
+      "title": "Khoa nộp trước",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "khoa",
+      "room": "junior",
+      "intro": "16:55, Khoa: \"Tôi nộp rồi nhé. Không vội đâu, bạn cứ từ từ.\"",
+      "introVariants": [
+        "16:55, Khoa: \"Tôi nộp rồi nhé. Không vội đâu, bạn cứ từ từ.\"",
+        "Email của Khoa đến hộp thư chị Vy lúc 08:01: \"Em gửi bản cuối.\" Hạn là thứ Sáu. Hôm nay mới thứ Tư.",
+        "Khoa gõ nhẹ vào vách ngăn: \"Bạn cần file mẫu của tôi không? Tôi xong lâu rồi.\""
+      ],
+      "choices": [
+        {
+          "label": "Tăng tốc, nộp ngay sau Khoa",
+          "effects": {
+            "xp": 1,
+            "pin": -3,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Bạn nộp sau Khoa 7 phút. Khoa ghi lại: 7 phút."
+        },
+        {
+          "label": "\"Cảm ơn, cho mình xin file mẫu\"",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "File mẫu của Khoa có sẵn ô ghi \"Người tham khảo: {ten}\"."
+        },
+        {
+          "label": "Kệ, làm theo nhịp của mình",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bạn nộp đúng hạn. Không ai hỏi ai nộp trước. Trừ Khoa."
+        }
+      ]
+    },
+    {
+      "id": "R_SINH_NHAT",
+      "title": "Sinh nhật ai đó",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "linh",
+      "room": "pantry",
+      "intro": "15:00, pantry có bánh kem. Không ai nhớ là sinh nhật ai. Chị Linh bảo \"cứ hát đi đã\".",
+      "introVariants": [
+        "15:00, pantry có bánh kem. Không ai nhớ là sinh nhật ai. Chị Linh bảo \"cứ hát đi đã\".",
+        "Chị Linh gửi nhóm chat: \"Góp 50 nghìn mua quà sinh nhật anh Tùng nhé.\" Anh Tùng cũng ở trong nhóm chat.",
+        "Thiệp chúc mừng chuyền tay đến bàn bạn. Còn đúng một góc nhỏ bằng con tem."
+      ],
+      "choices": [
+        {
+          "label": "Góp tiền, ăn bánh, hát to",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "comment": "Bạn hát to nhất. Sau đó mới biết là sinh nhật bác bảo vệ. Bác rất vui."
+        },
+        {
+          "label": "Viết một câu chúc thật lòng",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 3
+          },
+          "qhTarget": null,
+          "close": {
+            "linh": 2
+          },
+          "comment": "Câu của bạn là câu duy nhất không có chữ \"luôn xinh đẹp\"."
+        },
+        {
+          "label": "Góp tiền rồi lẻn về bàn",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bánh được mang đến tận bàn bạn. Trốn cũng không thoát."
+        }
+      ]
+    },
+    {
+      "id": "R_HOP_RONG",
+      "title": "Họp không có nội dung",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": true,
+      "npc": null,
+      "room": "mot1",
+      "intro": "Lời mời họp: \"Đồng bộ nhanh\". Không có nội dung. Không có tài liệu. Có 11 người.",
+      "introVariants": [
+        "Lời mời họp: \"Đồng bộ nhanh\". Không có nội dung. Không có tài liệu. Có 11 người.",
+        "Cuộc họp 30 phút. 25 phút đầu là chờ người cuối cùng vào.",
+        "Cuộc họp kết thúc bằng câu: \"Mình hẹn một buổi khác để bàn kỹ hơn nhé.\""
+      ],
+      "choices": [
+        {
+          "label": "Ghi biên bản, gửi ngay sau họp",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Biên bản dài 3 dòng. Đó là 3 dòng duy nhất cuộc họp tạo ra."
+        },
+        {
+          "label": "Tắt camera, làm việc khác",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Không ai phát hiện. Không ai bật camera cả."
+        },
+        {
+          "label": "Hỏi \"Hôm nay mình cần chốt gì ạ?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": -1
+          },
+          "qhTarget": null,
+          "comment": "Cả phòng im. Rồi cuộc họp kết thúc sớm 20 phút. Vài người cảm ơn bạn, nhắn riêng."
+        }
+      ]
+    },
+    {
+      "id": "R_REREREE",
+      "title": "Re: Re: Re: Re:",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": true,
+      "npc": null,
+      "room": "junior",
+      "intro": "Một chuỗi email có tiêu đề \"Re: Re: Re: Re: Fw: Re: góp ý nhỏ\". Bạn được cc từ thư thứ 14.",
+      "introVariants": [
+        "Một chuỗi email có tiêu đề \"Re: Re: Re: Re: Fw: Re: góp ý nhỏ\". Bạn được cc từ thư thứ 14.",
+        "Email cả tầng: \"Ai đang giữ chìa khóa tủ hồ sơ?\" 22 người bấm Trả lời tất cả: \"Không phải em.\"",
+        "Ai đó gửi nhầm file \"Luong_thang_nay.xlsx\" rồi thu hồi. Hộp thư bạn vẫn hiện dòng \"Người gửi đã thu hồi thư này\"."
+      ],
+      "choices": [
+        {
+          "label": "Đọc từ thư đầu tiên",
+          "effects": {
+            "xp": 1,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Thư đầu tiên hỏi một câu. Đến thư thứ 14 vẫn chưa ai trả lời câu đó."
+        },
+        {
+          "label": "Tắt thông báo chuỗi thư",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Yên tĩnh. Đến chiều bạn mới biết trong chuỗi thư có giao việc cho bạn."
+        },
+        {
+          "label": "Trả lời riêng người cần, bỏ cc mọi người",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 1
+          },
+          "qhTarget": null,
+          "comment": "Một người thả tim. Chín người thả tim theo, vì cuối cùng cũng có người dừng chuỗi thư."
+        }
+      ]
+    },
+    {
+      "id": "R_MAY_LANH",
+      "title": "Điều hòa tầng 2",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": true,
+      "npc": null,
+      "room": "junior",
+      "intro": "Điều hòa tầng 2 đang để 18 độ. Bàn bạn ngay dưới cửa gió.",
+      "introVariants": [
+        "Điều hòa tầng 2 đang để 18 độ. Bàn bạn ngay dưới cửa gió.",
+        "Ai đó chỉnh điều hòa lên 28 độ. Khoa mở file Excel để tính xem ai chỉnh.",
+        "Trên điều khiển điều hòa có dán giấy: \"Đừng chỉnh. Ký tên: chị Vy.\" Ngay dưới có thêm: \"Lạnh quá ạ. Ký tên: cả phòng.\""
+      ],
+      "choices": [
+        {
+          "label": "Mặc áo khoác, chịu lạnh",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bạn làm việc trong áo khoác như người đang ở trạm nghiên cứu Nam Cực."
+        },
+        {
+          "label": "Chỉnh lên 25 độ, nói to \"em chỉnh nhé\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -1,
+            "qh": 1
+          },
+          "qhTarget": null,
+          "comment": "Có người phản đối, có người cảm ơn. Điều hòa ở 25 độ được đúng 40 phút."
+        },
+        {
+          "label": "Mang ra một cốc trà nóng cho cả dãy",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "comment": "Cả dãy bàn bớt lạnh, ít nhất là trong lòng."
+        }
+      ]
+    },
+    {
+      "id": "R_TRA_SUA_CHIEU",
+      "title": "Ai đặt trà sữa không?",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "tung",
+      "room": "junior",
+      "intro": "15:00, anh Tùng đứng dậy: \"Ai đặt trà sữa không? Anh gom đơn.\"",
+      "introVariants": [
+        "15:00, anh Tùng đứng dậy: \"Ai đặt trà sữa không? Anh gom đơn.\"",
+        "Nhóm chat tầng 2: \"Mã giảm 30% hết hạn lúc 15:30!!!\" Ba dấu chấm than, gửi bởi anh Tùng.",
+        "Anh Tùng đặt một ly trà sữa lên bàn bạn: \"Anh đặt nhầm thừa một ly. Thật đấy.\""
+      ],
+      "choices": [
+        {
+          "label": "Đặt một ly, đúng vị quen",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 1
+          },
+          "comment": "Ly trà sữa đến lúc 15:40, cùng lúc với một task mới."
+        },
+        {
+          "label": "Đặt cho cả dãy, mình trả",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "comment": "Cả dãy nhớ ơn bạn đến hết chiều. Ví bạn nhớ lâu hơn."
+        },
+        {
+          "label": "Lắc đầu, uống nước lọc",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Bạn tiết kiệm được 45 nghìn, và nghe anh Tùng kể ly của anh ngon thế nào trong 10 phút."
+        }
+      ]
+    },
+    {
+      "id": "R_CO_BA_HOI",
+      "title": "Cô Ba hỏi thăm",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "coba",
+      "room": "canteen",
+      "intro": "Cô Ba vừa múc cơm vừa hỏi: \"Dạo này tầng hai có ai bắt nạt con không?\"",
+      "introVariants": [
+        "Cô Ba vừa múc cơm vừa hỏi: \"Dạo này tầng hai có ai bắt nạt con không?\"",
+        "\"Hôm nay có canh chua. Con ăn ít cay thì cô múc phần ở trên.\"",
+        "Cô Ba nhìn khay cơm của bạn: \"Lên Junior rồi mà vẫn ăn ít thế à?\""
+      ],
+      "choices": [
+        {
+          "label": "Kể cô nghe một chuyện nhỏ trong tuần",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Cô Ba nghe, gật gù, rồi múc thêm thịt. Cô không bao giờ cho lời khuyên, chỉ cho thêm thịt."
+        },
+        {
+          "label": "\"Con ổn cô ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Cô Ba nhìn bạn một giây lâu hơn bình thường, rồi múc thêm canh."
+        },
+        {
+          "label": "Hỏi lại cô dạo này thế nào",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Cô Ba kể chuyện đứa cháu thi đại học. Lần đầu bạn biết cô có cả một cuộc đời ngoài cái căng tin."
+        }
+      ]
+    },
+    {
+      "id": "R_THAO_NHAC",
+      "title": "Chị Thảo nhắc quy định",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "thao",
+      "room": "junior",
+      "intro": "Email chị Thảo gửi cả tầng: \"Nhắc lại quy định về việc đặt đồ ăn lên bàn làm việc (lần 3).\"",
+      "introVariants": [
+        "Email chị Thảo gửi cả tầng: \"Nhắc lại quy định về việc đặt đồ ăn lên bàn làm việc (lần 3).\"",
+        "Chị Thảo đi một vòng, dán lên mỗi màn hình một tờ giấy: \"Khóa máy khi rời chỗ. Căn cứ: quy định số 12.\"",
+        "Chị Thảo dừng lại ở bàn bạn: \"Em ơi, cái cây trên bàn em có đăng ký chưa?\""
+      ],
+      "choices": [
+        {
+          "label": "Làm theo ngay",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Chị Thảo ghi tên bạn vào danh sách \"Hợp tác tốt\". Danh sách có 2 người."
+        },
+        {
+          "label": "Hỏi quy định này ra đời vì sao",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Chị Thảo kể nguồn gốc quy định. Mười phút, có cả tên người và năm xảy ra."
+        },
+        {
+          "label": "Gật đầu, rồi quên",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": -1,
+            "qh": 0
+          },
+          "comment": "Tuần sau chị Thảo gửi email \"lần 4\"."
+        }
+      ]
+    },
+    {
+      "id": "R_TUNG_NHO",
+      "title": "Anh Tùng nhờ một tí",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "tung",
+      "room": "junior",
+      "intro": "\"Em ơi, xem giúp anh cái công thức này với, anh nhìn mãi không ra.\"",
+      "introVariants": [
+        "\"Em ơi, xem giúp anh cái công thức này với, anh nhìn mãi không ra.\"",
+        "\"Em đi họp thay anh 15 phút được không? Anh chỉ cần ai đó ngồi đấy thôi.\"",
+        "\"Em có sạc điện thoại loại này không? Anh hết pin từ sáng, mà sếp gọi.\""
+      ],
+      "choices": [
+        {
+          "label": "Giúp ngay",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Anh Tùng cảm ơn, rồi nói câu quen thuộc: \"Ở tầng 2 không ai nhờ ai, nhưng anh nhờ em.\""
+        },
+        {
+          "label": "\"Em đang dở tay, 10 phút nữa nhé anh\"",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "10 phút sau anh Tùng tự làm xong. Anh hơi tự hào."
+        },
+        {
+          "label": "Chỉ anh cách tự làm",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 1
+          },
+          "comment": "Anh Tùng làm theo, sai một lần, rồi đúng. Anh không nhờ việc đó nữa."
+        }
+      ]
+    },
+    {
+      "id": "R_KHACH_DOI",
+      "title": "Khách đổi yêu cầu",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 3,
+      "heavy": true,
+      "repeatable": true,
+      "npc": "vy",
+      "room": "junior",
+      "intro": "Khách gửi email: \"Bên mình muốn đổi màu chủ đạo sang xanh. Xanh nào cũng được, miễn là đẹp.\"",
+      "introVariants": [
+        "Khách gửi email: \"Bên mình muốn đổi màu chủ đạo sang xanh. Xanh nào cũng được, miễn là đẹp.\"",
+        "Khách nhắn lúc 18:05: \"Bản hôm qua ổn rồi. Nhưng mình muốn quay lại bản hôm kia.\"",
+        "Chị Vy chuyển tiếp email khách, chỉ kèm một chữ: \"Em.\""
+      ],
+      "choices": [
+        {
+          "label": "Làm theo ngay, gửi lại trong ngày",
+          "effects": {
+            "xp": 0,
+            "pin": -5,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Khách khen nhanh. Rồi gửi thêm một yêu cầu, cũng nhanh."
+        },
+        {
+          "label": "Gọi khách hỏi rõ trước khi làm",
+          "effects": {
+            "xp": 1,
+            "pin": -2,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Hóa ra \"xanh nào cũng được\" là xanh của logo đối thủ. May mà đã hỏi."
+        },
+        {
+          "label": "Gửi lại 3 phương án cho khách chọn",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Khách chọn phương án thứ tư, không có trong ba phương án."
+        }
+      ]
+    },
+    {
+      "id": "R_INTERN_MOI",
+      "title": "Intern mới đi lạc",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": true,
+      "npc": null,
+      "room": "cauthang",
+      "intro": "Một intern mới đứng trước cửa cầu thang bộ, cầm tờ giấy: \"Anh chị ơi, phòng 1:1 ở đâu ạ?\"",
+      "introVariants": [
+        "Một intern mới đứng trước cửa cầu thang bộ, cầm tờ giấy: \"Anh chị ơi, phòng 1:1 ở đâu ạ?\"",
+        "Một intern mới nhầm thang máy, lên tầng 2, đứng im giữa khu Junior như lạc vào rừng.",
+        "Một intern mới hỏi bạn: \"Ở đây 'không gấp' là gấp không ạ?\""
+      ],
+      "choices": [
+        {
+          "label": "Dẫn đi tận nơi",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": null,
+          "comment": "Bạn ấy cảm ơn ba lần. Bạn nhớ ra mình cũng từng cảm ơn ba lần."
+        },
+        {
+          "label": "Chỉ đường, kèm một mẹo sống sót",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 1
+          },
+          "qhTarget": null,
+          "comment": "Mẹo của bạn: \"Đừng bao giờ nói là em rảnh.\" Chị Hằng dạy câu này, giờ đến lượt bạn truyền lại."
+        },
+        {
+          "label": "\"Em hỏi chị Mai ở sảnh nhé\"",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Chị Mai biết hết. Chị Mai luôn biết hết."
+        }
+      ]
+    },
+    {
+      "id": "R_LINH_CHU_KY",
+      "title": "Chị Linh xin chữ ký",
+      "type": "normal",
+      "phases": [
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": true,
+      "npc": "linh",
+      "room": "junior",
+      "intro": "Chị Linh đưa một tờ danh sách: \"Ký vào đây để đăng ký giải chạy bộ nhé. Không chạy cũng được, chỉ cần ký.\"",
+      "introVariants": [
+        "Chị Linh đưa một tờ danh sách: \"Ký vào đây để đăng ký giải chạy bộ nhé. Không chạy cũng được, chỉ cần ký.\"",
+        "\"Em ký giúp chị vào thiệp chia tay anh Bảo. Lần thứ hai. Anh ấy lại nghỉ.\"",
+        "Chị Linh: \"Ký tên ủng hộ việc lắp máy pha cà phê nhé. Lần này chị có 31 chữ ký rồi.\""
+      ],
+      "choices": [
+        {
+          "label": "Ký luôn, không hỏi",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Chị Linh cảm ơn, đi sang bàn tiếp theo. Bạn vừa đăng ký một việc gì đó."
+        },
+        {
+          "label": "Đọc kỹ rồi mới ký",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 1
+          },
+          "comment": "Dòng cuối ghi chữ nhỏ: \"Người ký có trách nhiệm mang nước.\" Bạn vẫn ký."
+        },
+        {
+          "label": "\"Em xin không ký lần này\"",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 0,
+            "qh": -1
+          },
+          "comment": "Chị Linh gật đầu, không giận. Rồi chị đánh dấu tên bạn bằng bút chì \"hỏi lại sau\"."
+        }
+      ]
+    },
+    {
+      "id": "JN1",
+      "title": "Khóa quản lý thời gian 0 đồng",
+      "type": "normal",
+      "when": "night",
+      "phases": [
+        1,
+        2
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "21 giờ, quảng cáo hiện lên: \"Quản lý thời gian như CEO, 7 ngày, miễn phí\". Bài 1 dài 3 tiếng.",
+      "choices": [
+        {
+          "label": "Học hết bài 1",
+          "effects": {
+            "xp": 2,
+            "pin": -12,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bài 1 dạy cách không lãng phí thời gian. Bạn đã dành 3 tiếng cho nó."
+        },
+        {
+          "label": "Xem nửa bài rồi đi ngủ",
+          "effects": {
+            "xp": 1,
+            "pin": -5,
+            "ut": 0,
+            "qh": 0
+          }
+        },
+        {
+          "label": "Lưu vào danh sách \"học sau\"",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Danh sách \"học sau\" giờ có 41 khóa. Ba khóa trong đó dạy cách quản lý danh sách \"học sau\"."
+        }
+      ]
+    },
+    {
+      "id": "JN2",
+      "title": "Đọc lại OKR quý",
+      "type": "normal",
+      "when": "night",
+      "phases": [
+        2,
+        3
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "File \"OKR_Q3_team_v7.xlsx\" có 4 tab, 37 dòng. Ngày mai chị Vy có thể hỏi bất kỳ mã KR nào.",
+      "choices": [
+        {
+          "label": "Đọc kỹ, tô màu từng KR của mình",
+          "effects": {
+            "xp": 2,
+            "pin": -12,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "KR 2.3.1 và KR 3.1.2 đo cùng một việc. Bạn là người đầu tiên phát hiện."
+        },
+        {
+          "label": "Chỉ đọc tab \"Của em\"",
+          "effects": {
+            "xp": 1,
+            "pin": -5,
+            "ut": 0,
+            "qh": 0
+          }
+        },
+        {
+          "label": "Mở file, nhìn, đóng file",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Sáng ra bạn chỉ nhớ màu của file: xanh lá."
+        }
+      ]
+    },
+    {
+      "id": "JN3",
+      "title": "Làm slide báo cáo quý",
+      "type": "normal",
+      "when": "night",
+      "phases": [
+        3
+      ],
+      "weight": 3,
+      "heavy": true,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "Thứ Hai báo cáo quý trước cả tầng. Slide hiện có hai trang: trang bìa và trang \"Q&A\".",
+      "choices": [
+        {
+          "label": "Làm tới 1 giờ sáng",
+          "effects": {
+            "xp": 3,
+            "pin": -15,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "19 slide, 5 biểu đồ, 1 ảnh mèo đội mũ Junior ở trang cuối."
+        },
+        {
+          "label": "Làm khung sườn trước",
+          "effects": {
+            "xp": 1,
+            "pin": -6,
+            "ut": 0,
+            "qh": 0
+          }
+        },
+        {
+          "label": "Mượn bố cục của Khoa, mai tính",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bố cục của Khoa có sẵn dòng \"Bố cục: {ten}\" ở góc. Bạn nhận ra bố cục này vốn là của mình."
+        }
+      ]
+    },
+    {
+      "id": "JN4",
+      "title": "Podcast \"Lên Senior trong 90 ngày\"",
+      "type": "normal",
+      "when": "night",
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "Tập mới: \"5 dấu hiệu sếp sắp đề bạt bạn\". Dài 62 phút. Người dẫn chương trình là Junior năm thứ tư.",
+      "choices": [
+        {
+          "label": "Nghe hết, chép lại ý chính",
+          "effects": {
+            "xp": 1,
+            "pin": -8,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Dấu hiệu số 3: \"Sếp giao thêm việc mà không tăng lương.\" Bạn đang có dấu hiệu này từ tháng trước."
+        },
+        {
+          "label": "Nghe 2x, ghi một câu để nói trong 1:1",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 1,
+            "qh": 0
+          }
+        },
+        {
+          "label": "Chuyển sang podcast kể chuyện ma",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Chuyện ma tối nay kể về một Junior ở lại công ty đến 3 giờ sáng. Bạn tắt giữa chừng."
+        }
+      ]
+    },
+    {
+      "id": "JN5",
+      "title": "Học phím tắt Excel",
+      "type": "normal",
+      "when": "night",
+      "phases": [
+        1,
+        2
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "Khoa gửi bạn một file \"50 phím tắt Excel mà ai cũng nên biết\". Khoa biết cả 50.",
+      "choices": [
+        {
+          "label": "Luyện hết 50 phím",
+          "effects": {
+            "xp": 1,
+            "pin": -8,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Ngón tay bạn nhớ Ctrl+Shift+L trước cả tên mình."
+        },
+        {
+          "label": "Học 5 phím hay dùng nhất",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 1,
+            "qh": 0
+          }
+        },
+        {
+          "label": "Thôi, chuột vẫn ổn",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "JN6",
+      "title": "Nhật ký Junior",
+      "type": "normal",
+      "when": "night",
+      "phases": [
+        2,
+        3
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "intro": "Cuốn nhật ký thử việc hồi Intern vẫn còn nửa cuốn trắng. Trang đầu có chữ chị Hằng: \"Viết ra để biết mình đã học được gì, và đã bị nhờ bao nhiêu việc.\"",
+      "choices": [
+        {
+          "label": "Viết thật lòng, tự rút kinh nghiệm",
+          "effects": {
+            "xp": 1,
+            "pin": -8,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Trang hôm nay có ba bài học, và danh sách người nợ bạn trà sữa giờ có thêm Na."
+        },
+        {
+          "label": "Viết danh sách việc ngày mai",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 1,
+            "qh": 0
+          }
+        },
+        {
+          "label": "Vẽ con mèo rồi đi ngủ",
+          "effects": {
+            "xp": 0,
+            "pin": 4,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Con mèo hôm nay có đeo thẻ Junior. Trông nó vẫn mệt."
+        }
+      ]
+    },
+    {
+      "id": "SA_THE_VANG",
+      "title": "Nhắc nhẹ",
+      "type": "event",
+      "when": "night",
+      "heavy": false,
+      "repeatable": false,
+      "npc": "thao",
+      "room": null,
+      "trigger": {
+        "kind": "sa_thai",
+        "step": 1
+      },
+      "ui": "lockscreen",
+      "intro": "21:30, chị Thảo nhắn: \"Nhắc nhẹ em đọc lại nội quy nhé.\" Kèm file NoiQuy_final_v3_DungCaiNay.pdf, 47 trang.",
+      "choices": [
+        {
+          "label": "Đọc hết 47 trang",
+          "effects": {
+            "xp": 0,
+            "pin": -10,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "da_doc_noi_quy"
+          ],
+          "comment": "Trang 31 có điều \"Không sử dụng biểu tượng cảm xúc quá mức trong nhóm chat chung\". Bạn đếm lại."
+        },
+        {
+          "label": "Hỏi chị Thảo điều nào quan trọng nhất",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 0
+          },
+          "close": {
+            "thao": 3
+          },
+          "comment": "Chị Thảo: \"Điều nào cũng quan trọng em ạ. Nhưng trang 12 là về thái độ.\""
+        },
+        {
+          "label": "Thả tim rồi ngủ",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "tha_tim_noi_quy"
+          ],
+          "comment": "File được đánh dấu \"Đã xem\". Đó là bằng chứng."
+        }
+      ]
+    },
+    {
+      "id": "SA_BIEN_BAN",
+      "title": "Biên bản nhắc nhở lần 1",
+      "type": "event",
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "mot1",
+      "trigger": {
+        "kind": "sa_thai",
+        "step": 2,
+        "replacesMorning": true
+      },
+      "scene": "buồng 1:1, chị Vy và chị Thảo ngồi cạnh nhau",
+      "intro": "Chị Vy đẩy sang một tờ giấy: \"Biên bản nhắc nhở lần 1. Chị không muốn có lần 2 đâu em.\" Chị Thảo bổ sung: \"Em có 5 ngày để cải thiện. Chị sẽ quan sát, theo hướng tích cực.\"",
+      "choices": [
+        {
+          "label": "Ký, hỏi cụ thể cần sửa gì",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": 0
+          },
+          "addFlags": [
+            "bien_ban_1"
+          ],
+          "comment": "Chị Vy liệt kê ba việc. Cả ba đều là chuyện bạn đã làm thật."
+        },
+        {
+          "label": "Ký, xin lỗi, hứa ăn trưa với cả phòng",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 3
+          },
+          "qhTarget": null,
+          "addFlags": [
+            "bien_ban_1"
+          ],
+          "comment": "Chiều đó bạn rủ cả phòng xuống cô Ba. Cô Ba múc nhiều hơn bình thường."
+        },
+        {
+          "label": "Ký, không nói gì",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 0,
+            "qh": 0
+          },
+          "addFlags": [
+            "bien_ban_1"
+          ],
+          "comment": "Chị Thảo ghi: \"Nhân sự tiếp thu im lặng.\""
+        }
+      ]
+    },
+    {
+      "id": "SA_PHONG_HOP",
+      "title": "Em qua buồng 1:1 chị nói chuyện chút",
+      "type": "event",
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "mot1",
+      "trigger": {
+        "kind": "sa_thai",
+        "step": 3
+      },
+      "stage": "nhu_canh_xiu_tang_intern",
+      "intro": "10:58, chị Vy nhắn: \"Em qua buồng 1:1 chị nói chuyện chút.\" Cả tầng tự nhiên gõ phím nhỏ lại. Trong buồng, chị Thảo đọc danh sách vi phạm.",
+      "choices": [
+        {
+          "label": "\"Công ty có hỗ trợ gì cho em không ạ?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Chị Thảo gửi một đường link: \"Em tra Bộ luật Lao động, điều nào cũng có.\""
+        },
+        {
+          "label": "\"Nội quy em chưa được ai đưa ạ?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "\"Có mà em. Ghim trên nhóm từ ngày đầu.\" Bạn kéo lên: 3.412 tin nhắn, tin ghim nằm dưới 600 cái sticker chúc mừng sinh nhật."
+        },
+        {
+          "label": "Im lặng ký",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Chị Vy: \"Em ký đẹp đấy. Chị nhớ chữ ký này từ hồi em ký đơn lên Junior.\""
+        }
+      ],
+      "ending": "fired"
+    }
+  ],
+  "rooms": {
+    "start": [
+      "lobby",
+      "canteen",
+      "cauthang"
+    ],
+    "note": "Doc không ghi ngày mở cầu thang bộ; tạm cho mở từ đầu (B1, EO_KHOC, NA_DU_HOC diễn ra ở đó). junior, vy, pantry mở bằng MO_TANG2; mot1 bằng MO_1V1."
+  }
+}
