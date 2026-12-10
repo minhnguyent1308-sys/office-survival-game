@@ -495,7 +495,7 @@
         }
       ],
       "docNote": [
-        "Sau lá này Na rời game: bàn Na trống, việc chiều Dạy intern và Giao việc cho intern đóng, HUD hiện \"Na đã đi du học. Cái cốc nằm trên bàn bạn.\" Cái cốc thành một món nội thất trong phòng trọ (cùng kiểu với bình giữ nhiệt). Từ ngày 90, thỉnh thoảng có tin nhắn tối của Na từ nước ngoài (đợt 3), không cộng điểm.",
+        "Sau lá này Na rời game: bàn Na trống, việc chiều Dạy intern và Giao việc cho intern đóng, HUD hiện \"Na đã đi du học. Cái cốc nằm trên bàn bạn.\" Cái cốc thành một món nội thất trong phòng trọ (món `coc_na` trong noi-that.json, quà tặng giá 0 như bình giữ nhiệt, Lily 10/12). Từ ngày 90, thỉnh thoảng có tin nhắn tối của Na từ nước ngoài (đợt 3), không cộng điểm.",
         "Giọng văn: Na trượt thử việc không phải lỗi của Na hay của bạn một mình. Du học là lối ra Na tự chọn, không phải kết cục buồn."
       ]
     },
@@ -2024,7 +2024,7 @@
         }
       ],
       "docNote": [
-        "Mọi lựa chọn đều cho cờ binh_giu_nhiet: cái bình xuất hiện trong phòng trọ như một món nội thất miễn phí (điểm 6 của plan, giá trị do thread kinh tế chốt). Chị Hằng ở tầng 1 có câu nối: \"Năm ngoái cháu phó giám đốc, năm nay cháu giám đốc. Nhà họ đông người lắm.\""
+        "Mọi lựa chọn đều cho cờ binh_giu_nhiet: cái bình xuất hiện trong phòng trọ như một món nội thất miễn phí (điểm 6 của plan; món `binh_giu_nhiet` trong noi-that.json, giá 0, quà tặng không bán, Lily 10/12). Chị Hằng ở tầng 1 có câu nối: \"Năm ngoái cháu phó giám đốc, năm nay cháu giám đốc. Nhà họ đông người lắm.\""
       ]
     },
     {
@@ -3928,7 +3928,7 @@
       "intro": "Chủ trọ gõ cửa, cầm cuốn sổ bìa xanh: \"Nghe nói em lên Junior rồi. Chúc mừng em! Tháng sau tiền phòng lên 300 nghìn nhé, cho xứng với chức.\"",
       "choices": [
         {
-          "label": "Trả giá: \"Lương em lên có 500 thôi cô ơi\"",
+          "label": "Trả giá: \"Lương em còn chưa lên mà cô\"",
           "effects": {
             "xp": 0,
             "pin": 2,
@@ -3960,7 +3960,7 @@
         }
       ],
       "docNote": [
-        "Nếu thread kinh tế và Chợ Trọ chốt tiền thuê theo tầng, lá này là chỗ báo cho người chơi biết."
+        "Tiền phòng chỉ là chuyện kể, không trừ ví (Lily 10/12): lương tầng Junior bằng lương tầng Intern cho đến khi \"lương sau Tết\" có hiệu lực (noi-that.json money.junior)."
       ]
     },
     {

@@ -812,10 +812,10 @@ function renderShop(){
   $('cat-tagline').textContent = inShop ? F.shop.tagline : 'Đồ đã mua mà chưa bày ra. Cất vào, mang ra lúc nào cũng được.';
   $('cat-wallet').textContent = `Ví: ${money(home.wallet)} nghìn`;
   const list = F.items.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0))
-    .filter(it => (shop.cat === 'all' || it.category === shop.cat) && (!q || fold(it.name).includes(q)) && (inShop || (box && waiting[it.id])));
+    .filter(it => (shop.cat === 'all' || it.category === shop.cat) && (!q || fold(it.name).includes(q)) && (inShop ? !it.grantedBy || G.ownedCount(S, it.id) : box && waiting[it.id]));   // a gift shows in Chợ Trọ only once it is yours
   $('cat-grid').innerHTML = list.length ? list.map(it => {
     const c = G.canBuy(S, it.id), have = G.ownedCount(S, it.id);
-    const under = inShop ? (c.sold ? (it.surface && G.surfaceOn(S, it.surface)?.id === it.id ? 'Đang dùng' : 'Đã có') : c.locked ? 'Tầng Junior' : `${money(it.price)} nghìn`) : (waiting[it.id] > 1 ? `× ${waiting[it.id]}` : 'Trong thùng');
+    const under = inShop ? (c.gift ? 'Quà tặng' : c.sold ? (it.surface && G.surfaceOn(S, it.surface)?.id === it.id ? 'Đang dùng' : 'Đã có') : c.locked ? 'Tầng Junior' : `${money(it.price)} nghìn`) : (waiting[it.id] > 1 ? `× ${waiting[it.id]}` : 'Trong thùng');
     return `<button class="tile${shop.sel === it.id ? ' sel' : ''}${inShop && c.sold ? ' sold' : ''}${inShop && !c.ok && !c.sold ? ' poor' : ''}" data-id="${it.id}" aria-label="${it.name}, ${under}">
       ${it.pinned && inShop && !have ? '<span class="pin">Nên mua</span>' : ''}<span class="pic"><img src="${THUMB[it.id]}" alt=""></span><span class="price">${under}</span></button>`; }).join('')
     : `<p class="empty">${inShop ? 'Không tìm thấy món nào.' : !box ? `Bạn chưa có thùng đồ. Mua ở ${F.shop.name}, ${G.itemById(F.box).price} nghìn, rồi đồ chưa dùng tới cứ cất vào đây.` : 'Thùng đang trống.'}</p>`;
@@ -1011,7 +1011,10 @@ const updateSlots = Pl.mountSlots({map:'home', anchorOf:id => SPOTS[id]?.anchor,
 
 /* ---------- Arrival: the scene-change card from the office fades out on the room ---------- */
 wearLook(G.lookOf(S));
-G.ensureHome(S); if (G.completeStyles(S)) save(); placeLeftovers(); drawFurniture();   // a save that already owned a whole style gets its badge
+G.ensureHome(S); if (G.completeStyles(S)) save();   // a save that already owned a whole style gets its badge
+const GIFTS = G.grantGifts(S); if (GIFTS.length) save();   // tầng Junior gifts (Lily 10/12): the bottle, Na's mug
+placeLeftovers(); drawFurniture();
+if (GIFTS.length) toast(`Quà mới ${G.hasBox(S) ? 'trong thùng đồ' : 'trong phòng'}: ${GIFTS.map(it => it.name).join(', ')}`);
 { const n = napSpot(); if (n.bed) catRest(n); else cat.g.position.set(n.walk[0], 0, n.walk[1]); }
 if (S.part === 'evening') {
   Wd.paintFade(Wd.homeCard(G.weekdayName(S.day), S.day));

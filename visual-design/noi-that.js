@@ -223,6 +223,17 @@ export const MODELS = {
     ball(.17, .69, .25, .03, '#ffd166'); box(.13, .23, .66, .08, .02, .015, '#ff5d8f', {round: 0, cast: false});
     [-.03, .03].forEach(a => ball(.17 + a, .79, .245, .012, P.ink));
   },
+  // Tầng Junior gifts (Lily 10/12, never sold): the company's steel bottle from EO_GIAI, a little blue logo band round it
+  binhGiuNhiet(g, mat){ const {cyl} = kitFor(g, mat);
+    cyl(.15, .2, .15, .08, .08, .4, P.metal); cyl(.15, .24, .15, .083, .083, .07, P.blue);   // body, logo band
+    cyl(.15, .43, .15, .07, .075, .06, P.metalDark); cyl(.15, .47, .15, .03, .03, .03, P.dark);   // lid, button
+  },
+  // Na's mug "Fresher nhưng không fresh" (NA_DU_HOC): white mug, red band, handle on the right
+  cocNa(g, mat){ const {box, cyl} = kitFor(g, mat);
+    cyl(.12, .08, .12, .07, .065, .16, P.paper); cyl(.12, .1, .12, .072, .072, .04, P.red);
+    cyl(.12, .155, .12, .055, .055, .012, '#7a4a2a', {cast: false});   // tea inside
+    box(.19, .1, .03, .03, .04, .1, P.paper, {round: .015});
+  },
   // Tầng Junior (Lily 22/11): the bigger room is sold as its key, on a tag with the room number
   chiaKhoa(g, mat){ const {box, cyl} = kitFor(g, mat);
     box(.04, .04, 0, .32, .32, .04, P.trim, {round: .02});                           // little dish it lies in

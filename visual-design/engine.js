@@ -229,9 +229,11 @@ export const EARLY_ENDINGS = {
 /* ---------- State: one plain JSON object (what a save store keeps) ---------- */
 // startRooms: cards.json rooms.start (the map opens room by room through 'unlock' cards); left out = every room open.
 // name + look come from the opening (mo-dau.js): looks only, never stats (Lily 15/11).
-export function newGame({name = '', gender = null, look = null, rng = Math.random, startRooms = ROOM_IDS} = {}) {
+// floor: which floor the run plays (Lily 10/12: one source for it, see floorOf); left out = tầng Intern, so older saves read as floor 1.
+export function newGame({name = '', gender = null, look = null, rng = Math.random, startRooms = ROOM_IDS, floor = null} = {}) {
   return {
     v: SAVE_VERSION,
+    ...(floor && floor !== 'intern' ? {floor} : {}),
     runId: 'r' + Math.floor(rng() * 36 ** 8).toString(36) + Date.now().toString(36),
     day: 1, part: 'morning', name, gender, look: look || {...DEFAULT_LOOK},
     rooms: [...startRooms],
@@ -620,16 +622,17 @@ export function unplaced(s) {
   for (const it of NT.items.filter(isThing)) { const n = ownedCount(s, it.id) - here.filter(p => p.id === it.id).length; if (n > 0) out.push({item: it, n}); }
   return out;
 }
-/* ---------- Tầng (Lily 22/11): the Junior floor pays more and opens more of Chợ Trọ. s.floor is left out on floor 1 ---------- */
+/* ---------- Tầng (Lily 22/11): the Junior floor opens more of Chợ Trọ. s.floor is set once, by newGame({floor}); left out on floor 1 ---------- */
 export const floorOf = s => s?.floor || 'intern';
-// a floor's money: floor 1 = money in noi-that.json; Junior = money.junior (start = the promotion bonus, paid every Friday, no last day)
-const moneyOf = s => (floorOf(s) === 'junior' ? NT.money.junior : NT.money);
+// a floor's money: floor 1 = money in noi-that.json; Junior = money.junior over it (Lily 10/12: start = the promotion bonus, kpiBonus;
+// the weekly pay stays floor 1's, "lương sau Tết" in cards-junior.json), paid every Friday with no last day (no paydays list).
+const moneyOf = s => (floorOf(s) === 'junior' ? {weekly: NT.money.weekly, ...NT.money.junior} : NT.money);
 const isPayday = s => { const m = moneyOf(s); return m.paydays ? m.paydays.includes(s.day) : weekday(s.day) === 4; };
-// A Junior run's room (Lily 22/11): the room of the last floor-1 run that reached Junior (the profile keeps it), plus the promotion bonus.
-// No room carried over = the small room with the bed and laptop only. Called once, when the Junior run is made.
+// A Junior run's room (Lily 22/11, kept 10/12): the room of the last floor-1 run that reached Junior (the profile keeps it), with its
+// money left, plus the promotion bonus. Every new Junior run starts again from that same room. No room carried over = the small room
+// with the bed and laptop only. Called once, on a run made with newGame({floor: 'junior'}).
 export function startJuniorHome(s, carried = null) {
-  if (!NT) return null;
-  s.floor = 'junior';
+  if (!NT || floorOf(s) !== 'junior') return null;
   s.home = carried ? JSON.parse(JSON.stringify(carried)) : {wallet: 0};
   s.home.wallet = (s.home.wallet || 0) + NT.money.junior.start; s.home.paid = [];
   return ensureHome(s);
@@ -650,9 +653,18 @@ export function answerShopInvite(s, index) {
   (ch.addFlags || []).forEach(f => addFlag(s, f)); addFlag(s, NT.unlock.flag);
   return {got: {}, comment: ch.comment || null, label: ch.label};
 }
+// Gifts (Lily 10/12): an item with grantedBy is never sold; it is yours the evening its flag is (cards-junior.json: the bottle from EO_GIAI,
+// Na's mug from NA_DU_HOC). Returns the items just given, for the page's toast; they wait in the box, or the page places them.
+export function grantGifts(s) {
+  if (!ensureHome(s)) return [];
+  const got = NT.items.filter(it => it.grantedBy && !ownedCount(s, it.id) && hasFlag(s, it.grantedBy));
+  for (const it of got) s.home.owned[it.id] = 1;
+  return got;
+}
 export function canBuy(s, id) {
   const it = itemById(id), h = ensureHome(s);
   if (!it || !h) return {ok: false, why: 'Không có món này'};
+  if (it.grantedBy) return {ok: false, gift: true, sold: !!h.owned[id], why: 'Quà tặng, không bán'};
   if (!shopOpen(s)) return {ok: false, why: 'Chợ Trọ chưa mở'};
   if (it.floor && it.floor !== floorOf(s)) return {ok: false, locked: true, why: 'Mở ở tầng Junior'};   // shown, not sold, until that floor
   if ((h.owned[id] || 0) >= (it.max || 1)) return {ok: false, sold: true, why: 'Đã có'};
@@ -848,7 +860,7 @@ export function validateFurniture(data, cardData = null, models = null) {
   for (const it of data.items || []) {
     if (!it.id || ids.has(it.id)) problems.push(`món "${it.id}" thiếu id hoặc trùng`); ids.add(it.id);
     for (const k of ['name', 'desc', 'perk', 'model']) if (!it[k]) problems.push(`${it.id}: thiếu ${k}`);
-    if (!(it.price > 0)) problems.push(`${it.id}: giá phải > 0`);
+    if (!(it.price > 0) && !it.grantedBy) problems.push(`${it.id}: giá phải > 0`);   // a gift (grantedBy) is 0, checked below
     if (!Array.isArray(it.size) || it.size.length !== 2) problems.push(`${it.id}: size cần [rộng, sâu]`);
     if (!cats.has(it.category)) problems.push(`${it.id}: nhóm "${it.category}" chưa có trong shop.categories`);
     if (it.slot && !Object.values(data.rooms || {}).some(r => r.slots?.[it.slot])) problems.push(`${it.id}: chỗ cố định "${it.slot}" không có phòng nào`);
@@ -861,11 +873,13 @@ export function validateFurniture(data, cardData = null, models = null) {
     for (const id of st.items || []) { if (!ids.has(id)) problems.push(`bộ ${st.id}: món "${id}" không có`); if (inStyle.has(id)) problems.push(`món ${id} nằm ở hai bộ`); inStyle.add(id); }
     if (cardData && !(cardData.flagsBadges || []).includes(st.badge)) problems.push(`bộ ${st.id}: cờ "${st.badge}" chưa có trong flagsBadges của cards.json`);
   }
-  for (const k of ['start', 'weekly', 'kpiBonus']) { if (!(data.money?.[k] >= 0)) problems.push(`money.${k} thiếu`); if (!(data.money?.junior?.[k] >= 0)) problems.push(`money.junior.${k} thiếu`); }
+  for (const k of ['start', 'weekly', 'kpiBonus']) if (!(data.money?.[k] >= 0)) problems.push(`money.${k} thiếu`);
+  for (const k of ['start', 'kpiBonus']) if (!(data.money?.junior?.[k] >= 0)) problems.push(`money.junior.${k} thiếu`);   // weekly: floor 1's unless given
   for (const it of data.items || []) {
     if (it.room && !data.rooms?.[it.room]) problems.push(`${it.id}: phòng "${it.room}" không có trong rooms`);
     if (it.surface && (!['wall', 'floor'].includes(it.surface) || (it.colors || []).length !== 2)) problems.push(`${it.id}: surface cần "wall" hoặc "floor" và colors [2 màu]`);
     if (it.floor && it.floor !== 'junior') problems.push(`${it.id}: floor "${it.floor}" lạ (chỉ có "junior")`);
+    if (it.grantedBy && (it.price !== 0 || (data.styles || []).some(st => st.items.includes(it.id)))) problems.push(`${it.id}: quà tặng cần giá 0 và không nằm trong bộ nào`);
   }
   for (const [id, r] of Object.entries(data.rooms || {})) if (!Array.isArray(r.size) || r.size[0] < 9 || r.size[1] < 7) problems.push(`phòng ${id}: size tối thiểu [9, 7] (bếp, cửa, nhà vệ sinh cố định)`);
   const inv = data.unlock?.card;

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Nội thất phòng trọ (Lily chốt 17/11). Chỉ dùng ở phòng trọ; không món nào cộng chỉ số (perk = ngoại hình, câu thoại, chỗ mèo nằm). Tiền: quà mẹ 200 lúc bắt đầu ván mới, phụ cấp 350 mỗi tối thứ Sáu (ngày 5, 12, 19, 26, 33), thưởng KPI 50 mỗi tuần đạt; save cũ bắt đầu với 0 và phòng trống. Giá tính bằng nghìn đồng: người chăm chỉ (2.150) mua được bất kỳ 10 món. Thêm món mới = thêm một object vào `items` + một hàm dựng cùng tên `model` trong visual-design/noi-that.js. `size` = [rộng x, sâu z] tính bằng ô khi chưa xoay; mặt trước quay về +z (phía camera). `slot`: tên chỗ cố định trong `rooms.<id>.slots` (đồ không đặt tự do), hoặc null = người chơi tự đặt. `max`: số lần mua được (mặc định 1). Phòng là dữ liệu (`rooms`): sau này thêm phòng to hơn (sự kiện chuyển nhà) = thêm một phòng; đồ đã đặt lưu riêng theo phòng trong save: home = {room, owned: {id: số lượng}, placed: {<roomId>: [{id, x, z, rot}]}}. Thùng đồ (Lily 17/11, đổi 21h40): là một món bán trong shop, 40 nghìn, ghim đầu danh sách (`pinned`). Chưa mua thùng: món mới mua đặt ngay vào phòng, chỉ dời chỗ được, không cất được. Có thùng: món đã mua mà chưa đặt trong phòng hiện tại thì nằm trong thùng (= owned trừ placed), không cần lưu riêng; cất vào hay mang ra bao nhiêu lần cũng được, không mất tiền. Bàn học cũng cất được, khi đó laptop về lại sàn. Chuyển nhà sau này: phòng mới bắt đầu với mọi món trong thùng. Đợt 2 (chưa làm): thú cưng trong shop (mèo khác màu, dùng chung hành vi mèo Deadline, đặt tên khi mua); số thú tối đa là spec của từng phòng (`maxPets`, phòng hiện tại 2 tính cả mèo Deadline hay không thì chốt ở đợt 2). Cửa hàng (Lily 17/11): màn catalog tên `shop.name`, dòng hướng dẫn `shop.tagline`, hàng icon theo `shop.categories`; mỗi món có `category`. Thêm nhóm mới = thêm một object vào categories + một icon trong noi-that-xem-truoc.html (sau này là phong-tro.html). `desc`: mô tả hiện ở màn Chợ Trọ khi bấm vào món; `perk`: dòng tác dụng ngắn ngay dưới. Gắn vào game (Lily duyệt 17/11): `box` = id món thùng đồ; `lines` (không bắt buộc) = câu thoại khi bấm vào món đã đặt trong phòng; kệ sách thêm một câu về số huy hiệu. Lá `unlock.card` đã chép sang cards.json (sửa lá thì sửa ở cards.json). Phong cách (Lily 18/11, concept ở visual-design/phong-cach/): `styles` = các bộ đồ; mỗi món thuộc nhiều nhất một bộ. Mua đủ mọi món của bộ (mua, không cần đặt) thì được cờ `badge` một lần, là huy hiệu nhóm \"phong_cach\" trong danh-gia.json (hiện ở mục Phong cách phòng trọ của Bộ sưu tập, anh Tuấn không đọc ở buổi đánh giá). Thêm bộ = thêm một object vào styles + cờ vào flagsBadges của cards.json + huy hiệu, gợi ý ở danh-gia.json + biểu tượng ở bieu-tuong.js. `wall: true` = đồ treo tường: chỉ đặt sát tường (xoay 0 = tường trong, xoay 1 = tường trái), không vướng đồ dưới sàn, không chắn lối đi; chỉ vướng đồ treo tường khác, cửa sổ, cửa ra vào và nhà vệ sinh. Tầng Junior (Lily 22/11): vào tầng Junior thì ván Junior mang theo căn phòng (đồ, đồ đã đặt, tiền còn lại) của ván tầng 1 gần nhất đạt kết cục Junior (hồ sơ giữ, ho-so.js finish), cộng thưởng lên chức `money.junior.start`; không có thì chỉ giường, laptop và tiền thưởng. Lương Junior `money.junior.weekly` mỗi tối thứ Sáu, không có ngày cuối, thưởng KPI `money.junior.kpiBonus`. Chợ Trọ mở ngay từ ngày 1 của tầng Junior. Món có `floor: \"junior\"` hiện ở Chợ Trọ tầng 1 với nút \"Mở ở tầng Junior\", chỉ mua được ở tầng Junior. `surface` (\"wall\" | \"floor\") = giấy dán tường hoặc sàn: `colors` [tường trái, tường sau] hoặc [ván/ô A, B], `pattern` (tường: tron, soc, cham; sàn: van_go, gach, tham); mua là dán ngay cho phòng đang ở, món cũ vẫn giữ để đổi lại bằng nút Dùng trong Chợ Trọ, không vào thùng. `room` = món chuyển nhà: mua là chuyển ngay sang phòng đó, mọi đồ đã có nằm chờ trong thùng (chưa có thùng thì tự bày ra). Cân bằng: chuyển phòng rộng + 1 tường + 1 sàn + bộ đắt nhất (Trọ tiêu chuẩn 790) = 2.840; thưởng 500 + lương 400 x 6 tuần = 2.900 ở tối thứ Sáu ngày 40 kể cả không đạt KPI nào, và chưa đủ ở ngày 33 kể cả đạt mọi KPI (kiem-tra-noi-that.mjs kiểm). Phòng cần tối thiểu 9 x 7 ô vì nhà vệ sinh, cửa, bếp và giường đứng cố định ở góc trong; phòng to hơn thì ban công dời theo mép phải.",
+  "note": "Nội thất phòng trọ (Lily chốt 17/11). Chỉ dùng ở phòng trọ; không món nào cộng chỉ số (perk = ngoại hình, câu thoại, chỗ mèo nằm). Tiền: quà mẹ 200 lúc bắt đầu ván mới, phụ cấp 350 mỗi tối thứ Sáu (ngày 5, 12, 19, 26, 33), thưởng KPI 50 mỗi tuần đạt; save cũ bắt đầu với 0 và phòng trống. Giá tính bằng nghìn đồng: người chăm chỉ (2.150) mua được bất kỳ 10 món. Thêm món mới = thêm một object vào `items` + một hàm dựng cùng tên `model` trong visual-design/noi-that.js. `size` = [rộng x, sâu z] tính bằng ô khi chưa xoay; mặt trước quay về +z (phía camera). `slot`: tên chỗ cố định trong `rooms.<id>.slots` (đồ không đặt tự do), hoặc null = người chơi tự đặt. `max`: số lần mua được (mặc định 1). Phòng là dữ liệu (`rooms`): sau này thêm phòng to hơn (sự kiện chuyển nhà) = thêm một phòng; đồ đã đặt lưu riêng theo phòng trong save: home = {room, owned: {id: số lượng}, placed: {<roomId>: [{id, x, z, rot}]}}. Thùng đồ (Lily 17/11, đổi 21h40): là một món bán trong shop, 40 nghìn, ghim đầu danh sách (`pinned`). Chưa mua thùng: món mới mua đặt ngay vào phòng, chỉ dời chỗ được, không cất được. Có thùng: món đã mua mà chưa đặt trong phòng hiện tại thì nằm trong thùng (= owned trừ placed), không cần lưu riêng; cất vào hay mang ra bao nhiêu lần cũng được, không mất tiền. Bàn học cũng cất được, khi đó laptop về lại sàn. Chuyển nhà sau này: phòng mới bắt đầu với mọi món trong thùng. Đợt 2 (chưa làm): thú cưng trong shop (mèo khác màu, dùng chung hành vi mèo Deadline, đặt tên khi mua); số thú tối đa là spec của từng phòng (`maxPets`, phòng hiện tại 2 tính cả mèo Deadline hay không thì chốt ở đợt 2). Cửa hàng (Lily 17/11): màn catalog tên `shop.name`, dòng hướng dẫn `shop.tagline`, hàng icon theo `shop.categories`; mỗi món có `category`. Thêm nhóm mới = thêm một object vào categories + một icon trong noi-that-xem-truoc.html (sau này là phong-tro.html). `desc`: mô tả hiện ở màn Chợ Trọ khi bấm vào món; `perk`: dòng tác dụng ngắn ngay dưới. Gắn vào game (Lily duyệt 17/11): `box` = id món thùng đồ; `lines` (không bắt buộc) = câu thoại khi bấm vào món đã đặt trong phòng; kệ sách thêm một câu về số huy hiệu. Lá `unlock.card` đã chép sang cards.json (sửa lá thì sửa ở cards.json). Phong cách (Lily 18/11, concept ở visual-design/phong-cach/): `styles` = các bộ đồ; mỗi món thuộc nhiều nhất một bộ. Mua đủ mọi món của bộ (mua, không cần đặt) thì được cờ `badge` một lần, là huy hiệu nhóm \"phong_cach\" trong danh-gia.json (hiện ở mục Phong cách phòng trọ của Bộ sưu tập, anh Tuấn không đọc ở buổi đánh giá). Thêm bộ = thêm một object vào styles + cờ vào flagsBadges của cards.json + huy hiệu, gợi ý ở danh-gia.json + biểu tượng ở bieu-tuong.js. `wall: true` = đồ treo tường: chỉ đặt sát tường (xoay 0 = tường trong, xoay 1 = tường trái), không vướng đồ dưới sàn, không chắn lối đi; chỉ vướng đồ treo tường khác, cửa sổ, cửa ra vào và nhà vệ sinh. Tầng Junior (Lily 22/11, chốt lại 10/12): vào tầng Junior thì ván Junior mang theo căn phòng (đồ, đồ đã đặt, tiền còn lại) của ván tầng 1 gần nhất đạt kết cục Junior (hồ sơ giữ, ho-so.js finish), cộng thưởng lên chức `money.junior.start`; không có thì chỉ giường, laptop và tiền thưởng. Mỗi ván mới ở tầng 2 bắt đầu lại từ đúng căn phòng đó (đồ mua ở ván Junior trước không mang sang). Lương Junior bằng lương tầng 1 (`money.weekly`, đúng chuyện \"lương sau Tết\" của lá EO_LUONG) mỗi tối thứ Sáu, không có ngày cuối; thưởng KPI `money.junior.kpiBonus`. `grantedBy` (cờ) = quà tặng: giá 0, không bán, không thuộc bộ nào, có cờ thì tự vào thùng (bình giữ nhiệt của lá EO_GIAI, cốc của Na ở lá NA_DU_HOC, cards-junior.json). Chợ Trọ mở ngay từ ngày 1 của tầng Junior. Món có `floor: \"junior\"` hiện ở Chợ Trọ tầng 1 với nút \"Mở ở tầng Junior\", chỉ mua được ở tầng Junior. `surface` (\"wall\" | \"floor\") = giấy dán tường hoặc sàn: `colors` [tường trái, tường sau] hoặc [ván/ô A, B], `pattern` (tường: tron, soc, cham; sàn: van_go, gach, tham); mua là dán ngay cho phòng đang ở, món cũ vẫn giữ để đổi lại bằng nút Dùng trong Chợ Trọ, không vào thùng. `room` = món chuyển nhà: mua là chuyển ngay sang phòng đó, mọi đồ đã có nằm chờ trong thùng (chưa có thùng thì tự bày ra). Cân bằng: chuyển phòng rộng + 1 tường + 1 sàn + bộ đắt nhất (Trọ tiêu chuẩn 790) = 2.840; với người lên Junior bằng phòng trống: thưởng 750 + lương 350 x 6 tuần = 2.850 ở tối thứ Sáu ngày 40 kể cả không đạt KPI nào, và 2.820 ở ngày 33 kể cả đạt 4 KPI, chưa đủ (kiem-tra-noi-that.mjs kiểm). Người mang phòng và tiền từ tầng 1 lên thì đủ sớm hơn: phần thưởng cho việc tiết kiệm (Lily 10/12). Phòng cần tối thiểu 9 x 7 ô vì nhà vệ sinh, cửa, bếp và giường đứng cố định ở góc trong; phòng to hơn thì ban công dời theo mép phải.",
   "money": {
     "start": 200,
     "weekly": 350,
@@ -14,8 +14,7 @@
     "kpiBonus": 50,
     "unit": "nghìn",
     "junior": {
-      "start": 500,
-      "weekly": 400,
+      "start": 750,
       "kpiBonus": 80
     }
   },
@@ -566,6 +565,44 @@
       "lines": [
         "Mèo vẫy tay vẫn vẫy. Lương vẫn chưa về.",
         "Mèo Deadline nhìn mèo vẫy tay rất lâu. Chắc là ghen."
+      ]
+    },
+    {
+      "id": "binh_giu_nhiet",
+      "name": "Bình giữ nhiệt in logo công ty",
+      "price": 0,
+      "model": "binhGiuNhiet",
+      "size": [
+        0.3,
+        0.3
+      ],
+      "slot": null,
+      "category": "trang_tri",
+      "grantedBy": "binh_giu_nhiet",
+      "perk": "Quà tặng, không bán. Có từ buổi trao giải Nhân viên xuất sắc.",
+      "desc": "Cả tầng 2 mỗi người một cái, cùng ngày cháu giám đốc nhận 10 triệu. Giữ nóng rất tốt, nhất là cái đầu.",
+      "lines": [
+        "Bình giữ nhiệt vẫn nóng sau tám tiếng. Bạn thì không.",
+        "Bạn rót trà vào bình. Logo công ty nhìn bạn, bạn nhìn lại."
+      ]
+    },
+    {
+      "id": "coc_na",
+      "name": "Cốc \"Fresher nhưng không fresh\"",
+      "price": 0,
+      "model": "cocNa",
+      "size": [
+        0.25,
+        0.25
+      ],
+      "slot": null,
+      "category": "trang_tri",
+      "grantedBy": "na_di_du_hoc",
+      "perk": "Quà tặng, không bán. Na gửi bạn giữ hộ trước khi đi du học.",
+      "desc": "Cái cốc in chữ của Na. \"Em gửi giữ hộ. Bao giờ em về em lấy.\"",
+      "lines": [
+        "Bạn rửa cái cốc của Na, úp lên giá. Vẫn chưa ai đến lấy.",
+        "Cốc của Na đựng bút. Na chắc không phiền."
       ]
     },
     {
