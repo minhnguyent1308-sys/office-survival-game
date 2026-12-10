@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "note": "Sổ tay 10 nhiệm vụ tầng 2 (doc Plan story tầng Junior). Đủ 10 là một điều kiện của kết cục Senior. Phần thưởng từng ô chưa có trong doc.",
+  "missions": [
+    {
+      "id": 1,
+      "title": "Chào cả tầng 2",
+      "goal": {
+        "type": "talk_all_npcs",
+        "npcs": [
+          "vy",
+          "na",
+          "khoa",
+          "thao",
+          "tung"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "title": "Về thăm tầng 1",
+      "goal": {
+        "type": "talk_all_npcs",
+        "npcs": [
+          "tuan",
+          "hang",
+          "minh"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "title": "Dạy Na 5 lần",
+      "goal": {
+        "type": "action_count",
+        "action": "day_intern",
+        "count": 5
+      }
+    },
+    {
+      "id": 4,
+      "title": "Giao việc cho Na 5 lần",
+      "goal": {
+        "type": "action_count",
+        "action": "giao_viec",
+        "count": 5
+      }
+    },
+    {
+      "id": 5,
+      "title": "1:1 với chị Vy 4 lần",
+      "goal": {
+        "type": "action_count",
+        "action": "mot_mot",
+        "count": 4
+      }
+    },
+    {
+      "id": 6,
+      "title": "Không ai phải OT vì bạn",
+      "goal": {
+        "type": "flag",
+        "flag": "khong_ai_ot"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Nhận và đạt KPI 3 tuần",
+      "goal": {
+        "type": "kpi_done",
+        "count": 3
+      }
+    },
+    {
+      "id": 8,
+      "title": "Đạt mini-game một lần",
+      "goal": {
+        "type": "minigame_grade",
+        "grades": [
+          "dat",
+          "xuat_sac"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "id": 9,
+      "title": "Có một người thân ở tầng 2",
+      "goal": {
+        "type": "closeness_any",
+        "npcs": [
+          "vy",
+          "na",
+          "khoa",
+          "thao",
+          "tung",
+          "linh"
+        ],
+        "min": 40
+      }
+    },
+    {
+      "id": 10,
+      "title": "Vẫn xuống ăn cơm cô Ba 3 lần",
+      "goal": {
+        "type": "action_count",
+        "action": "an_trua_co_ba",
+        "count": 3
+      }
+    }
+  ]
+}
