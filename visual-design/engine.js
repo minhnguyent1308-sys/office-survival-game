@@ -630,6 +630,9 @@ export function playMinigame(s, result, extras = []) {
 
 // today's special-day rule for one afternoon action: {off: "why"} | {mult: {qh: 2, close: 2}} | {add: {ut: 2}}
 const ruleFor = (s, id) => (s.today.specialRules || {})[id] || {};
+// a place whose every afternoon action today's special day switches off (SD_MAT_DIEN: the desk). The page locks its hotspot that afternoon.
+export const placeOffToday = (s, place) => { const ids = placeActions()[place] || [];
+  return s.part === 'afternoon' && !s.today.action && ids.length > 0 && ids.every(id => ruleFor(s, id).off); };
 export function actionAvailable(s, id, ctx = {}) {
   if (ruleFor(s, id).replaceWith) return actionAvailable(s, ruleFor(s, id).replaceWith, ctx);
   const a = actionById(id); if (!a) return {ok: false, why: 'Không có việc này'};

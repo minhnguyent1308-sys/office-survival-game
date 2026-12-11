@@ -403,7 +403,7 @@ export const HOT_PLACE = {desk:'desk', chef:'canteen', boss:'boss', letan:'lobby
 export const TASK_TAG = {desk:'Làm việc', chef:'Ăn trưa · tám', boss:'Báo cáo sếp', letan:'Giúp chị Mai'};
 // afternoon hint: which places offer today's free action
 export const afternoonPlaces = (S, G) => G.floorOf(S) !== 'intern' ? 'Buổi chiều: ăn trưa với cô Ba ở căng tin, hoặc đi thang máy lên tầng 2 làm việc'   // a Junior run downstairs: the canteen is its only afternoon place here
-  : 'Buổi chiều: chọn một việc ở ' + ['bàn làm việc', G.roomOpen(S, 'canteen') && 'căng tin', 'phòng sếp', 'sảnh'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' hoặc $1');
+  : 'Buổi chiều: chọn một việc ở ' + [!G.placeOffToday(S, 'desk') && 'bàn làm việc', G.roomOpen(S, 'canteen') && 'căng tin', 'phòng sếp', 'sảnh'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' hoặc $1');
 
 
 /* ---------- Staged events (cards stage, Lily 15/11) ---------- */

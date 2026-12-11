@@ -147,7 +147,7 @@ export const HOME_ROOM = {vy:'vy', na:'junior', khoa:'junior', tung:'junior', li
 export const ROOM_SPOT = {junior:'desk', vy:'vy', pantry:'pantry', mot1:'mot1', cauthang:'cauthang'};                // a card with no person opens here
 export const HOT_PLACE = {desk:'junior', vy:'vy', na:'na'};                          // afternoon places (nhip-choi-junior.json actions[].place)
 export const TASK_TAG = {desk:'Làm việc', vy:'1:1 với chị Vy', na:'Kèm Na'};
-export const afternoonPlaces = (S, G) => 'Buổi chiều: chọn một việc ở ' + ['bàn làm việc', G.naHere(S) && 'bàn Na', 'phòng chị Vy', 'pantry (người đang ngồi)', 'căng tin tầng 1'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' hoặc $1');
+export const afternoonPlaces = (S, G) => 'Buổi chiều: chọn một việc ở ' + [!G.placeOffToday(S, 'junior') && 'bàn làm việc', G.naHere(S) && 'bàn Na', 'phòng chị Vy', 'pantry (người đang ngồi)', 'căng tin tầng 1'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' hoặc $1');
 
 /* ---------- Staged events: named spots (cards stage), see ban-do-intern.js ---------- */
 export const SPOTS = {

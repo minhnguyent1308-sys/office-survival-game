@@ -104,6 +104,7 @@ const shown = id => { const n = NPCS[id]; return !!n && (!n.runs || n.runs.inclu
 const hotActive = id => { if (id === 'client') return client.g.visible;
   if (HOT[id].runs && !HOT[id].runs.includes(RUN_FLOOR)) return false;   // e.g. the intern desk, for a Junior run downstairs
   if (NPCS[id] && !shown(id) && !NPCS[id].quest) return false;
+  if (!NPCS[id] && HOT_PLACE[id] && G.placeOffToday(S, HOT_PLACE[id])) return false;   // a place with nothing to do this afternoon (mất điện: the desk) is locked, not a box of greyed-out buttons
   if (HOT[id].lock) return !G.roomOpen(S, HOT[id].lock);
   if (HOT[id].look) return lookNow === HOT[id].look;                   // a thing that only exists on that day's look (the well)
   return G.roomOpen(S, roomAt(...HOT[id].at)?.id); }; // a closed room's people and things are out of reach
