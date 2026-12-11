@@ -1219,7 +1219,7 @@ function resumeRun(){
   else if (S.part === 'over') showFinale();
   else setupMorning();
 }
-if (DRAFT) resumeRun(); else if (FRESH && !UP) { history.replaceState(null, '', location.pathname); runOpening(); }   // the flag goes at once: a reload later must not start over else if (FRESH || (UP && !hadSave)) startUpperRun(); else if (UP && F.id === RUN_FLOOR && !fromHome && !fromShop && !fromLift) resumeRun(); else if (fromHome || fromShop || fromLift) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
+if (DRAFT) resumeRun(); else if (FRESH && !UP) { history.replaceState(null, '', location.pathname); runOpening(); }   /* the flag goes at once: a reload must not start over */ else if (FRESH || (UP && !hadSave)) startUpperRun(); else if (UP && F.id === RUN_FLOOR && !fromHome && !fromShop && !fromLift) resumeRun(); else if (fromHome || fromShop || fromLift) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
 afterChange();
 if (S.today.wake?.pin && !S.today.wakeShown) { S.today.wakeShown = true; notify(`Ngủ dậy: Pin +${S.today.wake.pin}`); save(); } // the room sent us here the morning after
 // arriving from the rented room: the room's "Sáng hôm sau" card (already on screen) fades out on the office
