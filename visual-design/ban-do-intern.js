@@ -5,6 +5,7 @@ import * as Wd from './world.js';
 
 const P = Wd.P;
 export const id = 'intern', floorNo = '1', label = 'Tầng 1';
+export const runs = ['intern', 'junior'];   // runs that walk this floor: the Intern run, and a Junior run riding down (lunch with cô Ba, chị Mai at the lobby)
 export const W = 28, D = 18; // floor size in tiles (x, z)
 export const ROOMS = [
   {id:'boss',   name:'Phòng sếp',    x0:0,  z0:0, x1:7,  z1:6,  tiles:[P.carpet, '#a64842']},
@@ -13,6 +14,8 @@ export const ROOMS = [
   {id:'canteen',name:'Căng tin',     x0:14, z0:8, x1:W,  z1:D,  tiles:[P.floorA, P.floorB]},
   {id:'meeting',name:'Phòng họp',    x0:18, z0:0, x1:W,  z1:6,  tiles:[P.floorA, P.floorB]},
 ];
+// rooms of tầng 2 that a Junior run's cards name (the elevator takes you there)
+export const OTHER_ROOMS = {junior:'khu Junior tầng 2', vy:'phòng chị Vy tầng 2', mot1:'buồng 1:1 tầng 2', pantry:'pantry tầng 2', cauthang:'cầu thang bộ tầng 2'};
 export const CENTER = [W/2, 8.5];   // where the camera looks when you stand in the middle
 export const ARRIVE = {x:11.3, z:1.6, rot:0};   // every new day starts just out of the elevator, facing the floor (Lily 15/11)
 export const ELEV = [11.3, .7];                 // where people step out of the elevator
@@ -128,9 +131,9 @@ export function build(k){
 export const NPCS = { // each person gets one signature look so the player can tell them apart without name tags
   boss:   {at:[2.8, 1.35],  rot:0,       look:Wd.NPC_LOOKS.tuan},
   hang:   {at:[2.0, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.hang},
-  linh:   {at:[5.4, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.linh},
+  linh:   {at:[5.4, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.linh, runs:['intern']},   // moved up to tầng 2 with you
   minh:   {at:[8.8, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.minh},
-  tung:   {at:[6.2, 11.95], rot:Math.PI, look:Wd.NPC_LOOKS.tung},
+  tung:   {at:[6.2, 11.95], rot:Math.PI, look:Wd.NPC_LOOKS.tung, runs:['intern']},
   chef:   {at:[20.0, 8.5],  rot:0,       look:{shirt:'#ffffff', pants:'#4a4a4a', chefHat:true, apron:true, style:'short', hair:'#6b6b6b', blush:true, scale:[1.08,1,1.08]}},
   letan:  {at:[15.75, 2.15], rot:0,      look:Wd.NPC_LOOKS.mai},
 };
@@ -375,8 +378,8 @@ export const GOSSIP = {
 /* ---------- Hotspots: where the player stands + what they read ---------- */
 export const WELL = [10.05, 2.35];   // Giếng thần well: lobby, back left corner between the plant and the sofa (shown on that day only, see dayLook)
 export const HOT = {
-  desk:     {at:[4.2,12.5],  tag:'Bàn của bạn', act:'Làm task', eyebrow:'Hoạt động: làm task', title:'Bàn intern', text:'Màn hình hiện 47 email chưa đọc. Tờ note vàng dán trên màn hình ghi: "Em ơi làm giúp chị file này nhé ❤".'},
-  copier:   {at:[1.3,11.8],  tag:'Máy photo', act:'Sửa máy photo', eyebrow:'Sự kiện ngẫu nhiên', title:'Máy photo kẹt giấy', text:'Máy báo kẹt giấy lần thứ ba trong ngày. Theo truyền thống của phòng, người sửa luôn là intern.'},
+  desk:     {at:[4.2,12.5],  runs:['intern'], tag:'Bàn của bạn', act:'Làm task', eyebrow:'Hoạt động: làm task', title:'Bàn intern', text:'Màn hình hiện 47 email chưa đọc. Tờ note vàng dán trên màn hình ghi: "Em ơi làm giúp chị file này nhé ❤".'},
+  copier:   {at:[1.3,11.8],  runs:['intern'], tag:'Máy photo', act:'Sửa máy photo', eyebrow:'Sự kiện ngẫu nhiên', title:'Máy photo kẹt giấy', text:'Máy báo kẹt giấy lần thứ ba trong ngày. Theo truyền thống của phòng, người sửa luôn là intern.'},
   hang:     {at:[2.7,16.6],  tag:'Chị Hằng', eyebrow:'Senior', title:'Chị Hằng, Senior', intro:'"Chị là Hằng, Senior. Chị ở phòng này lâu nhất, có gì cứ hỏi chị, trừ chuyện lương."'},
   linh:     {at:[6.1,16.6],  tag:'Chị Linh', eyebrow:'Senior', title:'Chị Linh, Senior', intro:'"Chị là Linh, Senior, kiêm lo sự kiện nội bộ. Nên sinh nhật ai em cũng sẽ phải góp quỹ nhé."'},
   minh:     {at:[9.5,16.6],  tag:'Anh Minh', eyebrow:'Senior', title:'Anh Minh, Senior', intro:'"Anh là Minh, Senior. Anh đeo tai nghe cả ngày, nhưng thật ra không bật nhạc đâu."'},
@@ -399,7 +402,8 @@ export const ROOM_SPOT = {canteen:'chef', lobby:'letan', boss:'boss', intern:'de
 export const HOT_PLACE = {desk:'desk', chef:'canteen', boss:'boss', letan:'lobby'};          // afternoon places in the 3D world
 export const TASK_TAG = {desk:'Làm việc', chef:'Ăn trưa · tám', boss:'Báo cáo sếp', letan:'Giúp chị Mai'};
 // afternoon hint: which places offer today's free action
-export const afternoonPlaces = (S, G) => 'Buổi chiều: chọn một việc ở ' + ['bàn làm việc', G.roomOpen(S, 'canteen') && 'căng tin', 'phòng sếp', 'sảnh'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' hoặc $1');
+export const afternoonPlaces = (S, G) => G.floorOf(S) !== 'intern' ? 'Buổi chiều: ăn trưa với cô Ba ở căng tin, hoặc đi thang máy lên tầng 2 làm việc'   // a Junior run downstairs: the canteen is its only afternoon place here
+  : 'Buổi chiều: chọn một việc ở ' + ['bàn làm việc', G.roomOpen(S, 'canteen') && 'căng tin', 'phòng sếp', 'sảnh'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' hoặc $1');
 
 
 /* ---------- Staged events (cards stage, Lily 15/11) ---------- */

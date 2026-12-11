@@ -600,20 +600,22 @@ const toastEl = document.getElementById('toast'); let toastT = 0;
 const toast = msg => { toastEl.textContent = msg; toastEl.hidden = false; toastT = 3.5; };
 
 /* ---------- Game: the evening at home. Rules live in engine.js, content in cards.json ---------- */
-const [CARD_DATA, HANDBOOK, MINIGAMES, RHYTHM, PLACEMENTS, OPENING, REVIEW, PERKS, EVENTS] = await Promise.all(['cards.json', 'handbook.json', 'minigames.json', 'nhip-choi.json', 'placements.json', 'mo-dau.json', 'danh-gia.json', 'than-thiet.json', 'su-kien.json'].map(u => fetch(u).then(r => r.json())));
+const RUN = G.filesOf(S), UP = G.floorOf(S) !== 'intern';   // the run's floor picks the data (engine FLOOR_FILES): tầng Junior has its own cards and rules
+const [CARD_DATA, HANDBOOK, MINIGAMES, RHYTHM, PLACEMENTS, OPENING, REVIEW, PERKS, EVENTS] = await Promise.all([RUN.cards, RUN.handbook, 'minigames.json', RUN.rhythm, 'placements.json', 'mo-dau.json', RUN.review, 'than-thiet.json', 'su-kien.json'].map(u => fetch(u).then(r => r.json())));
 const CARDS = CARD_DATA.cards;
 G.useMinigames(MINIGAMES); // the next morning may be a mini-game day (nextDay/endWeekend draw it)
 G.usePerks(PERKS);        // closeness perks (than-thiet.json): the evening cards and the next wake-up use them too
 G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'));   // live events (su-kien.json): the next morning may bring a shard
 G.useRhythm(RHYTHM);       // tonight's odds, and the next morning's special day / KPI / midday event (nhip-choi.json)
 Pl.usePlacements(PLACEMENTS);
-{ const bad = G.validateCards(CARD_DATA); if (bad.length) console.warn('cards.json:', bad); }
-{ const bad = G.validateFurniture(FURNITURE, CARD_DATA, Object.keys(NTm.MODELS)); if (bad.length) console.warn('noi-that.json:', bad); }
+if (UP) G.useReview(REVIEW, HANDBOOK);   // tầng Junior: the next morning's invitations, bé Na's trial, the dismissal chain
+{ const bad = UP ? [] : G.validateCards(CARD_DATA); if (bad.length) console.warn('cards.json:', bad); }   // tầng Junior's cards are checked on its office page
+{ const bad = G.validateFurniture(FURNITURE, UP ? null : CARD_DATA, Object.keys(NTm.MODELS)); if (bad.length) console.warn('noi-that.json:', bad); }
 // one save for the whole game: the office page wrote it just before "Về phòng trọ" (S is read at the top: the room's size needs it)
 const PROFILE = await Ho.open({badges: CARD_DATA.flagsBadges});
 const save = () => store.save(S);
 // leave for the office page behind the scene-change card; the run travels in storage, and in the URL as a fallback
-const OFFICE = 'index.html';
+const OFFICE = RUN.page;   // the morning starts on the run's own floor
 async function goTo(url){ await save(); location.href = url + '#from=home&s=' + encodeURIComponent(JSON.stringify(S)); }
 if (!S || !G.isAtHome(S)) { location.replace(OFFICE); await new Promise(() => {}); } // nothing to do here before 17:55
 G.catchUpWeek(S, CARDS);             // saves made before the weekly KPI existed (same as tầng Intern)
@@ -1007,7 +1009,7 @@ async function runStage(c){
 // what tonight holds once you are in: a staged event starts by itself, a message lights the laptop
 const nightStart = () => { const c = stagedTonight(); if (c) setTimeout(() => runStage(c), reduce ? 200 : 700); else laptopToast(); };
 const updateSlots = Pl.mountSlots({map:'home', anchorOf:id => SPOTS[id]?.anchor, layer:tagsEl, save, project:(e, [x, y, z]) => place(e, x, y, z)});
-{ const bad = [...G.validateRhythm(RHYTHM, CARD_DATA), ...Pl.validatePlacements(PLACEMENTS, 'home', Object.keys(SPOTS))]; if (bad.length) console.warn('nhip-choi.json / placements.json:', bad); }
+{ const bad = [...G.validateRhythm(RHYTHM, CARD_DATA), ...Pl.validatePlacements(PLACEMENTS, 'home', Object.keys(SPOTS))]; if (bad.length) console.warn(`${RUN.rhythm} / placements.json:`, bad); }
 
 /* ---------- Arrival: the scene-change card from the office fades out on the room ---------- */
 wearLook(G.lookOf(S));

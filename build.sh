@@ -4,8 +4,9 @@ set -e
 cd "$(dirname "$0")"
 rm -rf dist && mkdir dist
 cp visual-design/tang-intern.html dist/index.html
-cp visual-design/phong-tro.html visual-design/tra-sua.html visual-design/so-lieu.html \
+cp visual-design/tang-junior.html visual-design/phong-tro.html visual-design/tra-sua.html visual-design/so-lieu.html \
    visual-design/engine.js visual-design/world.js visual-design/minigames.js visual-design/placements.js visual-design/mo-dau.js visual-design/ho-so.js visual-design/bieu-tuong.js visual-design/the-ket-cuc.js visual-design/noi-that.js visual-design/so.css visual-design/gop-y.js \
-   visual-design/van-phong.js visual-design/van-phong.css visual-design/ban-do-intern.js dist/
-cp kich-ban/cards.json kich-ban/su-kien.json kich-ban/handbook.json kich-ban/minigames.json kich-ban/danh-gia.json kich-ban/nhip-choi.json kich-ban/placements.json kich-ban/mo-dau.json kich-ban/than-thiet.json kich-ban/do-luong.json kich-ban/noi-that.json dist/
+   visual-design/van-phong.js visual-design/van-phong.css visual-design/ban-do-intern.js visual-design/ban-do-junior.js dist/
+cp kich-ban/cards.json kich-ban/su-kien.json kich-ban/handbook.json kich-ban/minigames.json kich-ban/danh-gia.json kich-ban/nhip-choi.json kich-ban/placements.json kich-ban/mo-dau.json kich-ban/than-thiet.json kich-ban/do-luong.json kich-ban/noi-that.json \
+   kich-ban/cards-junior.json kich-ban/handbook-junior.json kich-ban/danh-gia-junior.json kich-ban/nhip-choi-junior.json kich-ban/cau-thoai-junior.json dist/
 echo "Xong: mở dist/ bằng một web server tĩnh (xem README)."

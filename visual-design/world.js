@@ -297,6 +297,12 @@ export const NPC_LOOKS = {
   linh: {shirt:'#cfe8d6', hair:'#1f1a17', pants:'#4a3b52', style:'ponytail', scarf:P.yellow, blush:true},
   minh: {shirt:'#fbe7b0', hair:'#2b1d16', pants:'#2f4a3a', style:'spiky', headphones:'#e8505b', scale:[1,1.08,1]},
   tung: {shirt:'#b9dcf2', hair:'#3b2a1e', pants:'#3a3f55', style:'curly', lanyard:true, glasses:'#222'},
+  // tầng Junior (cards-junior.json): same body, own signature each, none with the player's white shirt and lanyard (Na is the intern: lanyard, pink shirt)
+  vy:   {shirt:'#3d5a80', pants:'#2b2f3a', hair:'#1f1a17', style:'long', glasses:'#7a5cc2'},
+  na:   {shirt:'#ffe3ec', hair:'#3b2a1e', style:'ponytail', lanyard:true, clip:P.green, blush:true, scale:[.95,.92,.95]},
+  khoa: {shirt:'#dfe7ef', pants:'#2f3542', tie:P.blue, hair:'#2b1d16', style:'short', glasses:'#7e8895'},
+  thao: {shirt:'#c9e4de', pants:'#4a3b52', hair:'#5a3322', style:'bun', glasses:'#2f3542', scarf:P.red},
+  hien: {shirt:'#f7c8a0', pants:'#3a4660', hair:'#3a2418', style:'long', blush:true},
   // people who only appear in staged events (engine.js EXTRA_PEOPLE): same body, own colours (Lily 15/11)
   sep_tong: {shirt:'#2f3542', pants:'#2f3542', tie:'#e3b23c', hair:'#d9d9d9', style:'short', glasses:'#222', scale:[1.08,1.05,1.08]},
   chu_tro:  {shirt:'#e9a6a6', pants:'#6b4a3a', hair:'#6b6b6b', style:'bun', blush:true, scale:[1.05,.95,1.05]},

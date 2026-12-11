@@ -351,16 +351,17 @@ const toastEl = document.getElementById('toast'); let toastT = 0;
 const toast = msg => { toastEl.textContent = msg; toastEl.hidden = false; toastT = 3.5; };
 
 /* ---------- Game: rules in engine.js, the event cards in cards.json ---------- */
-const [CARD_DATA, HANDBOOK, MINIGAMES, PERKS] = await Promise.all(['cards.json', 'handbook.json', 'minigames.json', 'than-thiet.json'].map(u => fetch(u).then(r => r.json())));
+const fromHash = () => { try { const m = location.hash.match(/s=([^&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch { return null; } };
+const store = new G.BrowserSaveStore();
+let S = (await store.load()) || fromHash();
+const RUN = G.filesOf(S), UP = G.floorOf(S) !== 'intern';   // the run's floor picks the data (engine FLOOR_FILES)
+const [CARD_DATA, HANDBOOK, MINIGAMES, PERKS] = await Promise.all([RUN.cards, RUN.handbook, 'minigames.json', 'than-thiet.json'].map(u => fetch(u).then(r => r.json())));
 const CARDS = CARD_DATA.cards;
 G.useMinigames(MINIGAMES); G.usePerks(PERKS);
-{ const bad = G.validateCards(CARD_DATA); if (bad.length) console.warn('cards.json:', bad); }
-const store = new G.BrowserSaveStore();
+{ const bad = UP ? [] : G.validateCards(CARD_DATA); if (bad.length) console.warn('cards.json:', bad); }
 const PROFILE = await Ho.open({badges: CARD_DATA.flagsBadges});
-const fromHash = () => { try { const m = location.hash.match(/s=([^&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch { return null; } };
-let S = (await store.load()) || fromHash();
 const save = () => store.save(S);
-const OFFICE = 'index.html';
+const OFFICE = RUN.page;   // back to the run's own floor
 // today's card if it is the one that brought you here and is still waiting for your choice
 const eventCard = () => { if (!S || S.part !== 'morning' || S.today.cardDone) return null; const c = G.todaysCard(S, CARDS); return c?.sceneAt === 'trasua' ? c : null; };
 if (!S || !(eventCard() || G.teaOpen(S))) { location.replace(OFFICE); await new Promise(() => {}); } // nothing to do here right now
