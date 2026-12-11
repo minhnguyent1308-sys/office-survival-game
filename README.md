@@ -45,6 +45,7 @@ Mỗi nhánh khác `main` đẩy lên GitHub đều được Cloudflare build th
 - **Muốn thử nhiều thay đổi cùng lúc:** gộp các nhánh đó vào nhánh `test` (`git checkout test && git merge nhanh-a nhanh-b && git push`), rồi chơi ở link của nhánh `test`.
 - **Save tách riêng:** save nằm trong trình duyệt theo từng địa chỉ, nên save ở link test không lẫn với save ở bản thật.
 - **Số liệu không lẫn:** bản test đọc cấu hình trong khối `previews` của `wrangler.jsonc`, không dùng chung database `so-lieu`. Hiện khối này để trống nên bản test không ghi số liệu nào (hộp góp ý trên bản test báo "chưa gửi được", đó là đúng).
+- **Link theo tên nhánh** chỉ bật sau lần merge vào `main` đầu tiên có dòng `"preview_urls": true` trong `wrangler.jsonc`. Trước đó, dùng link "Preview" mà bot Cloudflare ghi trong PR (dạng `https://<mã>-song-sot-noi-cong-so.minhnguyen-t-1308.workers.dev`).
 - **Nhánh cũ** (tạo trước khi có khối `previews`) build test sẽ báo lỗi trên Cloudflare; không sao, bản thật không bị ảnh hưởng. Nhánh mới tách từ `main` thì chạy bình thường.
 
 Tùy chọn, nếu muốn thử cả bộ đếm, hộp góp ý và trang `/so-lieu` trên bản test:

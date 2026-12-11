@@ -8,6 +8,9 @@
   // Giữ các biến đặt trên trang Cloudflare (ví dụ KHOA_DASHBOARD kiểu Text) khi deploy. Thiếu dòng này, mỗi lần merge
   // `wrangler deploy` xóa mọi biến không có trong file này. Biến kiểu Secret thì không bao giờ bị xóa.
   "keep_vars": true,
+  // Bật link test dạng <tên-nhánh>-song-sot-noi-cong-so.<...>.workers.dev cho môi trường test (khối "previews" ở cuối file).
+  // Chỉ có hiệu lực sau lần deploy bản thật kế tiếp (merge vào main); không đổi gì với link chơi chính.
+  "preview_urls": true,
   "build": {
     "command": "sh build.sh"
   },
