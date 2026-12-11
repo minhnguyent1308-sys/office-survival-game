@@ -177,18 +177,18 @@ function css() {
   const st = document.createElement('style');
   st.textContent = `.book .page.more-tab{grid-template-rows:auto 1fr}
 .book .more{grid-column:1/-1;display:grid;gap:12px;align-content:start}
-.book .more .track{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer}
+.book .more .track{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-14);line-height:1.4;cursor:pointer}
 .book .more .track input{margin:2px 0 0;width:18px;height:18px;flex:none}
 .book .more .gy{margin-top:0}
 .gift{background:#fce6b6;display:grid;place-items:center;padding:24px 16px}
 .gift .box{width:min(520px,100%);display:grid;gap:14px;justify-items:start}
 .gift h1{font-size:clamp(30px,6vw,44px)}
-.gift .lead{font-size:16px;line-height:1.5}
+.gift .lead{font-size:var(--fs-16);line-height:1.5}
 .gift .g-card{width:100%;box-sizing:border-box;background:var(--paper);border:2px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:12px 14px;display:grid;gap:8px;justify-items:start}
-.gift .g-card b{font:800 20px var(--font-display)}
-.gift .g-card span{font-size:14px;line-height:1.45}
+.gift .g-card b{font:800 var(--fs-20) var(--font-display)}
+.gift .g-card span{font-size:var(--fs-14);line-height:1.45}
 .gift .g-card select{font:600 14px var(--font-body);padding:3px 6px;border:2px solid var(--ink);border-radius:8px;background:var(--paper)}
-.gift .g-card .op-big{min-height:44px;font-size:16px;padding:2px 20px}`;
+.gift .g-card .op-big{min-height:44px;font-size:var(--fs-16);padding:2px 20px}`;
   document.head.appendChild(st);
 }
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

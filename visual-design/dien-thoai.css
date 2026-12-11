@@ -1,0 +1,66 @@
+/* Bản điện thoại (Lily 11/12): một thang cỡ chữ và một breakpoint cho mọi trang chơi (tầng Intern, tầng Junior, phòng trọ, quán trà sữa).
+   Thang cỡ chữ: mỗi cỡ chữ cũ là một token --fs-N (N = số px trên máy tính, nên bản máy tính giữ nguyên từng pixel).
+   Trên điện thoại chỉ đổi một số: --chu. Chữ từ 12px trở xuống là sàn dễ đọc, không đổi; chữ to hơn co lại theo --chu
+   (cỡ mới = 12 + (N - 12) × --chu), nên tiêu đề co nhiều, chữ thân bài co ít. Ô nhập chữ (input, textarea) giữ cỡ riêng để iPhone không tự phóng to.
+   Breakpoint điện thoại: (max-width:640px) cho màn dọc, (max-height:500px) cho màn ngang. File này nạp sau CSS của trang. */
+:root{
+  --chu:1;
+  --fs-13:calc(12px + 1px*var(--chu));
+  --fs-14:calc(12px + 2px*var(--chu));
+  --fs-15:calc(12px + 3px*var(--chu));
+  --fs-16:calc(12px + 4px*var(--chu));
+  --fs-17:calc(12px + 5px*var(--chu));
+  --fs-18:calc(12px + 6px*var(--chu));
+  --fs-20:calc(12px + 8px*var(--chu));
+  --fs-21:calc(12px + 9px*var(--chu));
+  --fs-23:calc(12px + 11px*var(--chu));
+  --fs-24:calc(12px + 12px*var(--chu));
+  --fs-26:calc(12px + 14px*var(--chu));
+  --fs-28:calc(12px + 16px*var(--chu));
+  --fs-30:calc(12px + 18px*var(--chu));
+  --fs-32:calc(12px + 20px*var(--chu));
+  --fs-34:calc(12px + 22px*var(--chu));
+  --fs-40:calc(12px + 28px*var(--chu));
+  --fs-44:calc(12px + 32px*var(--chu));
+  --fs-72:calc(12px + 60px*var(--chu));
+}
+
+/* Mọi cỡ màn: trình duyệt điện thoại có thanh địa chỉ, 100vh cao hơn phần nhìn thấy (iPhone), nên chiều cao tối đa đo bằng dvh */
+.modal{max-height:calc(100dvh - 32px)}
+.book{height:min(680px,calc(100dvh - 32px))}
+
+/* Điện thoại: chữ co lại, khung HUD và hộp thoại gọn hơn, hộp thoại dài thì cuộn bên trong thay vì tràn khỏi màn */
+@media (max-width:640px),(max-height:500px){
+  :root{--chu:.7}
+  .hud.tl{gap:6px}
+  .hud.tr{gap:6px}
+  .hud.tr > *,.hud.br > *{height:34px}
+  .tool{padding:0 10px}
+  .seg button{padding:5px 10px}
+  .where{padding:6px 10px}
+  .where .goal,.where .kpi,.where .event,.where .today{max-width:min(290px,calc(100vw - 56px));line-height:1.3}
+  .stats{padding:6px 10px;grid-template-columns:auto 64px 24px;gap:3px 6px}
+  .stats .bar{height:7px}
+  .sheet{padding:12px 14px 10px;gap:6px;max-height:calc(100dvh - 150px);overflow:auto;box-sizing:border-box}
+  .sheet .eyebrow,.modal .eyebrow{font-size:10.5px}
+  .btn{padding:7px 14px}
+  .choices{gap:6px}
+  .choice{padding:7px 10px}
+  .modal-wrap{padding:10px}
+  .modal{padding:14px;gap:8px;max-height:calc(100dvh - 20px)}
+  .floors{gap:4px}
+  .floor{padding:4px 10px;grid-template-columns:32px 1fr auto}
+  .cat-wrap{padding:10px}
+  .book{height:calc(100dvh - 20px)}
+  .book .page{padding:12px 14px 10px;gap:8px}
+  .book .grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+  .book .x{width:30px;height:30px}
+}
+/* Điện thoại xoay ngang: màn thấp, hộp thoại đứng bên phải để không đè cột HUD bên trái */
+@media (max-height:500px) and (orientation:landscape){
+  .sheet{left:auto;right:max(12px,env(safe-area-inset-right,0px));transform:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 250px));max-height:calc(100dvh - 64px)}
+  .book{height:calc(100dvh - 20px);width:min(640px,100%)}
+  .book .tabs{padding-top:40px}
+  .book .tab{padding:10px 6px}
+  .book .page header{padding-bottom:6px}
+}
