@@ -10,18 +10,18 @@ function css() {
   if (cssDone) return; cssDone = true;
   const st = document.createElement('style');
   st.textContent = `.gy{border:2px solid var(--ink);border-radius:12px;background:var(--paper);margin-top:12px}
-.gy summary{cursor:pointer;padding:10px 14px;font:700 15px var(--font-display);list-style-position:inside}
+.gy summary{cursor:pointer;padding:10px 14px;font:700 var(--fs-15) var(--font-display);list-style-position:inside}
 .gy form{display:grid;gap:10px;padding:0 14px 14px}
 .gy .stars{display:flex;gap:2px}
-.gy .stars button{font-size:26px;line-height:1;background:none;border:0;padding:4px;cursor:pointer;color:var(--lock);min-width:40px;min-height:40px}
+.gy .stars button{font-size:var(--fs-26);line-height:1;background:none;border:0;padding:4px;cursor:pointer;color:var(--lock);min-width:40px;min-height:40px}
 .gy .stars button[aria-pressed=true]{color:var(--ut)}
 .gy .tags{display:flex;flex-wrap:wrap;gap:6px}
-.gy .tags button{font:600 13px var(--font-body);border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);padding:5px 12px;cursor:pointer;min-height:36px}
+.gy .tags button{font:600 var(--fs-13) var(--font-body);border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);padding:5px 12px;cursor:pointer;min-height:36px}
 .gy .tags button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .gy textarea{font:14px/1.4 var(--font-body);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;min-height:84px;resize:vertical;width:100%;box-sizing:border-box}
 .gy small{color:var(--muted);font-size:12px;line-height:1.35}
 .gy .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.gy .send{font:700 14px var(--font-body);background:var(--accent);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:8px 18px;cursor:pointer;min-height:40px}
+.gy .send{font:700 var(--fs-14) var(--font-body);background:var(--accent);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:8px 18px;cursor:pointer;min-height:40px}
 .gy .send:disabled{opacity:.6;cursor:default}
 .gy .web{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .gy .done{padding:0 14px 14px;margin:0}`;
