@@ -150,6 +150,81 @@ export function makeKit(scene){
   return {mat, box, textTex, faceMats, sign, plant, makeChar, tagHot, blockers, hotMeshes};
 }
 
+/* ---------- Office kit: the pieces every office floor is built from (tầng Intern, tầng Junior). Same desk, same chair, same wall on every floor ---------- */
+// Pages: const office = Wd.makeOffice(scene, kit); office.floorSlabs({W, D, rooms, slabs}); office.desk(...); ...
+export function makeOffice(scene, {mat, box, sign, faceMats, blockers}){
+  const roomIn = rooms => (x, z) => rooms.find(r => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1);
+  // Floor: one texture, each room its own tiles. The slab is cut into pieces (slabs: [x0, z0, x1, z1]) along the rooms that open later,
+  // so a closed room keeps its floor in grey: same checker, no colour (the room is there, just not yet yours)
+  function floorSlabs({W, D, rooms, slabs}){
+    const roomAt = roomIn(rooms);
+    const c = document.createElement('canvas'); c.width = W; c.height = D; const x = c.getContext('2d');
+    for (let i=0;i<W;i++) for (let j=0;j<D;j++){ const r = roomAt(i+.5, j+.5); const t = r ? r.tiles : [P.hallA, P.hallB]; x.fillStyle = t[(i+j)%2]; x.fillRect(i,j,1,1); }
+    const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.colorSpace = T.SRGBColorSpace;
+    const g = document.createElement('canvas'); g.width = W; g.height = D; const gx = g.getContext('2d');
+    for (let i=0;i<W;i++) for (let j=0;j<D;j++){ gx.fillStyle = ['#d6d6d3', '#cbcbc8'][(i+j)%2]; gx.fillRect(i,j,1,1); }
+    const gt = new T.CanvasTexture(g); gt.magFilter = T.NearestFilter; gt.colorSpace = T.SRGBColorSpace;
+    const part = (tex, x0, z0, x1, z1) => { const c = tex.clone(); c.repeat.set((x1-x0)/W, (z1-z0)/D); c.offset.set(x0/W, 1 - z1/D); c.needsUpdate = true; return new T.MeshStandardMaterial({map:c, roughness:.9}); };
+    for (const [x0, z0, x1, z1] of slabs) { const top = part(t, x0, z0, x1, z1);
+      const m = box(x0, z0, -.2, x1-x0, z1-z0, .2, P.floorB, {round:0, cast:false, shell:true, faces:[mat('#d8c39e'),mat(P.floorB),top,mat(P.floorB),mat('#e2cfab'),mat(P.floorB)]});
+      m.userData.floor = {open:top, closed:part(gt, x0, z0, x1, z1)}; }
+  }
+  // Room dividers: low walls keep every room visible from above; glass for closed rooms (the boss, meetings)
+  const halfWall = (x0, z0, x1, z1) => { box(x0, z0, 0, x1-x0, z1-z0, 1.05, P.half, {round:0, block:true, shell:true}); box(x0-.02, z0-.02, 1.05, x1-x0+.04, z1-z0+.04, .06, P.trim, {round:0, shell:true}); };
+  const glass = new T.MeshStandardMaterial({color:P.glass, transparent:true, opacity:.28, roughness:.1, depthWrite:false});
+  const glassWall = (x0, z0, x1, z1) => { const w = x1-x0, d = z1-z0;
+    box(x0, z0, 0, w, d, 2.3, P.glass, {round:0, material:glass, cast:false, block:true, shell:true});
+    box(x0, z0, 2.3, w, d, .08, P.metalDark, {round:0, shell:true}); box(x0, z0, 0, w, d, .08, P.metalDark, {round:0, cast:false, shell:true}); };
+  // rooms that open later (cards rooms + 'unlock' cards): a striped barrier blocks each door until then; gates[room] = [{meshes, rect}]
+  const gates = {};
+  function gate(room, x0, z0, x1, z1, face){
+    const along = x1 - x0 > z1 - z0, len = along ? x1 - x0 : z1 - z0, meshes = [];
+    const post = (x, z) => meshes.push(box(x - .07, z - .07, 0, .14, .14, 1.05, P.dark, {round:.03}));
+    if (along) { post(x0 + .12, (z0 + z1) / 2); post(x1 - .12, (z0 + z1) / 2); meshes.push(sign(x0 + .05, z0, .45, len - .1, z1 - z0, .42, 'TẠM ĐÓNG', P.yellow, P.dark, face, 70, 512, 96)); }
+    else { post((x0 + x1) / 2, z0 + .12); post((x0 + x1) / 2, z1 - .12); meshes.push(sign(x0, z0 + .05, .45, x1 - x0, len - .1, .42, 'TẠM ĐÓNG', P.yellow, P.dark, face, 70, 512, 96)); }
+    const rect = {x0, z0, x1, z1}; blockers.push(rect); (gates[room] ||= []).push({meshes, rect});
+  }
+  const desk = (x, z, facing, {mine=false, chair=true, hot}={}) => { // facing +1: screen faces +z
+    if (mine) hot = 'desk';
+    box(x, z, .86, 2, 1, .06, P.wood, {round:0, cast:false});
+    box(x, z, 0, .08, 1, .86, P.woodDark, {round:0}); box(x + 1.92, z, 0, .08, 1, .86, P.woodDark, {round:0});
+    blockers.push({x0:x, z0:z, x1:x+2, z1:z+1});
+    const mz = facing > 0 ? z + .12 : z + .8;
+    box(x + .55, mz, .92, .9, .08, .58, P.dark, {round:.02, hot, faces: facing > 0 ? faceMats(P.dark, 4, mat(P.screen,{emissive:P.screen, emissiveIntensity:.45})) : undefined});
+    box(x + .6, facing > 0 ? z + .45 : z + .3, .92, .7, .22, .03, P.metal, {round:.01});
+    if (mine){
+      for (let k=0;k<9;k++) box(x + .1 + (k%2)*.04, z + .25, .95 + k*.085, .38, .48, .075, P.paper, {round:.01, hot});
+      box(x + 1.55, z + .6, .95, .14, .14, .18, P.paper, {round:.04});
+      box(x + 1.38, mz + .085, 1.25, .13, .01, .13, P.yellow, {round:0, cast:false});
+    }
+    if (chair) officeChair(x + 1, facing > 0 ? z + 1.43 : z - .48, facing);
+  };
+  function officeChair(cx, cz, facing, axis = 'z'){ // seat + back + gas lift + 4-star base with casters; facing = side the backrest is on
+    box(cx - .3, cz - .28, .45, .6, .55, .08, P.blue);
+    if (axis === 'z') box(cx - .3, facing > 0 ? cz + .22 : cz - .28, .5, .6, .07, .6, P.blue);
+    else box(facing > 0 ? cx + .23 : cx - .3, cz - .28, .5, .07, .55, .6, P.blue);
+    box(cx - .04, cz - .04, .1, .08, .08, .36, P.metalDark, {round:.02});
+    box(cx - .3, cz - .03, .07, .6, .06, .04, P.dark, {round:.01}); box(cx - .03, cz - .3, .07, .06, .6, .04, P.dark, {round:.01});
+    [[-.3,0],[.3,0],[0,-.3],[0,.3]].forEach(([dx,dz]) => { const w = new T.Mesh(new T.SphereGeometry(.045, 10, 8), mat(P.ink)); w.position.set(cx + dx, .045, cz + dz); scene.add(w); });
+  }
+  // a round table with three stools; seats get [seat x, z, facing, approach x, z] (people sit there to gossip)
+  function roundTable(cx, cz, seats){
+    const t = new T.Mesh(new T.CylinderGeometry(.7,.7,.06,28), mat(P.wood)); t.position.set(cx,.76,cz); t.castShadow = t.receiveShadow = true; scene.add(t);
+    const l = new T.Mesh(new T.CylinderGeometry(.08,.12,.74,12), mat(P.dark)); l.position.set(cx,.37,cz); l.castShadow = true; scene.add(l);
+    const f = new T.Mesh(new T.CylinderGeometry(.35,.35,.04,20), mat(P.dark)); f.position.set(cx,.02,cz); scene.add(f);
+    box(cx - .15, cz - .15, .79, .3, .3, .1, P.paper, {round:.05});
+    blockers.push({x0:cx-.7, z0:cz-.7, x1:cx+.7, z1:cz+.7});
+    [Math.PI/2, Math.PI*7/6, Math.PI*11/6].forEach(a => {
+      const sx = cx + Math.cos(a)*1.05, sz = cz + Math.sin(a)*1.05;
+      const st = new T.Mesh(new T.CylinderGeometry(.24,.24,.06,18), mat(P.red)); st.position.set(sx,.45,sz); st.castShadow = true; scene.add(st);
+      const sl = new T.Mesh(new T.CylinderGeometry(.05,.07,.42,10), mat(P.metalDark)); sl.position.set(sx,.21,sz); sl.castShadow = true; scene.add(sl);
+      blockers.push({x0:sx-.24, z0:sz-.24, x1:sx+.24, z1:sz+.24});
+      seats.push([sx, sz, Math.atan2(cx - sx, cz - sz), cx + Math.cos(a)*1.75, cz + Math.sin(a)*1.75]);
+    });
+  }
+  return {roomIn, floorSlabs, halfWall, glassWall, gate, gates, desk, officeChair, roundTable};
+}
+
 /* ---------- Walk grid (0.5 tile cells) + A*; walkable(x, z) leaves out ground that is not part of the map ---------- */
 export function makeWalkGrid({W, D, blockers, walkable = () => true}){
   const CELL = .5, GW = Math.round(W/CELL), GD = Math.round(D/CELL), R = .22;

@@ -1,0 +1,1159 @@
+// Khung trang văn phòng: HUD, hộp thoại, vòng một ngày, cảnh dàn dựng, đi lại, camera. Dùng chung cho mọi tầng.
+// Mỗi trang tầng chỉ gọi startOffice(F), với F là bản đồ của tầng đó (ban-do-*.js): phòng, đồ đạc, người, điểm bấm, câu thoại.
+import * as T from 'three';
+import * as G from './engine.js'; // rules of the 40-day loop (no 3D inside)
+import * as Wd from './world.js';
+import * as Op from './mo-dau.js';      // opening screens, Day-1 tutorial, first-time tips (text: mo-dau.json)
+import * as Card from './the-ket-cuc.js'; // the shareable end card (canvas picture)
+import * as Ho from './ho-so.js';      // player profile across runs: collection, gifts, share card, counters
+import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
+import {runMinigame, validateMinigames} from './minigames.js'; // mini-game screens; content in minigames.json  // palette, builders, characters, walk grid shared with the rented room
+
+export async function startOffice(F){
+
+const P = Wd.P; // one palette for every map
+const {W, D, ROOMS} = F; // floor size in tiles (x, z) and its rooms
+const roomAt = (x, z) => ROOMS.find(r => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1);
+// wait briefly for the display font so wall signs render in it
+await Promise.race([document.fonts?.load('800 60px "Baloo 2"').catch(()=>{}), new Promise(r => setTimeout(r, 1500))]);
+
+/* ---------- Renderer, scene, camera ---------- */
+const stage = document.getElementById('stage');
+const renderer = new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.outputColorSpace = T.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+const scene = new T.Scene(); scene.background = new T.Color(getComputedStyle(document.documentElement).getPropertyValue('--ground').trim()); // one source: the CSS token
+const cam = new T.OrthographicCamera(-1,1,1,-1,0.1,200);
+const camOffset = new T.Vector3(20, 19, 20);
+const CENTER = new T.Vector3(F.CENTER[0], 0, F.CENTER[1]);
+const camTarget = CENTER.clone();
+const hemi = new T.HemisphereLight('#ffffff', '#c9b89b', 1.6); scene.add(hemi);
+const sun = new T.DirectionalLight('#fff5e3', 2.15);
+sun.position.set(W/2 + 8, 18, D/2 - 6); sun.target.position.set(W/2, 0, D/2); scene.add(sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006;
+Object.assign(sun.shadow.camera, {left:-21, right:21, top:21, bottom:-21, near:1, far:80}); scene.add(sun);
+
+/* ---------- Builders: one helper for every prop, shared with every map (world.js) ---------- */
+const kit = Wd.makeKit(scene), {mat, makeChar, tagHot, blockers, hotMeshes} = kit;
+
+/* ---------- The map: walls, rooms, furniture (the floor's module), built from the shared office kit (world.js) ---------- */
+const office = Wd.makeOffice(scene, kit);
+const {doors:[doorL, doorR], seats:SEATS} = F.build({...kit, ...office});
+const GATES = office.gates;           // rooms that open later: their barriers
+const doorX = [doorL.position.x, doorR.position.x];
+
+/* ---------- Characters: one builder for player and every NPC ---------- */
+// makeChar + tagHot come from world.js
+let player = makeChar(Wd.playerLook(G.DEFAULT_LOOK));
+// the look from "Ảnh thẻ hồ sơ" (or an old save's Nam/Nữ): rebuild the character in place
+function wearLook(look){
+  const old = player; player = makeChar(Wd.playerLook(look));
+  player.g.position.copy(old.g.position); player.g.rotation.copy(old.g.rotation); player.path = old.path; scene.remove(old.g);
+}
+// every new day and every new run starts here: just out of the elevator, facing the floor (Lily 15/11).
+// Also clears a scene pose (fainted, seated) so nothing from the last scene follows you.
+const ARRIVE = F.ARRIVE;
+function arriveByElevator(){ player.path = []; player.g.rotation.set(0, ARRIVE.rot, 0); player.g.position.set(ARRIVE.x, 0, ARRIVE.z); }
+arriveByElevator();
+const NPCS = F.NPCS; // each person: {at, rot, look}; the page adds c (the character), wander, quest
+for (const [id, n] of Object.entries(NPCS)) {
+  n.c = makeChar(n.look); n.c.g.position.set(n.at[0], 0, n.at[1]); n.c.g.rotation.y = n.rot; tagHot(n.c, id);
+  blockers.push({x0:n.at[0]-.45, z0:n.at[1]-.4, x1:n.at[0]+.45, z1:n.at[1]+.4});   // room for the big voxel head: walking up to someone never pushes into their face
+}
+const client = makeChar(F.CLIENT.look);
+client.g.visible = false; tagHot(client, 'client');
+
+/* ---------- Hotspots: where the player stands + what they read ---------- */
+// what each person says when you talk to them; one line per click, no repeats until all have been heard
+const LINES = F.LINES;
+let lookNow = null;          // today's look (rules.look), set by dayLook
+const HOT = F.HOT;
+const ANCHOR = F.ANCHOR;
+const anchorOf = id => { if (ANCHOR[id]) return ANCHOR[id]; const g = (id === 'client' ? client : NPCS[id].c).g; return [g.position.x, (isGossip(id) ? Wd.TAG_Y - .15 : Wd.TAG_Y) + g.position.y, g.position.z]; }; // gossip bubble tail touches the head
+const hotActive = id => { if (id === 'client') return client.g.visible;
+  if (HOT[id].lock) return !G.roomOpen(S, HOT[id].lock);
+  if (HOT[id].look) return lookNow === HOT[id].look;                   // a thing that only exists on that day's look (the well)
+  return G.roomOpen(S, roomAt(...HOT[id].at)?.id); }; // a closed room's people and things are out of reach
+const hotAt = id => { if (id === 'client') return [client.g.position.x + .7, client.g.position.z + .75];
+  const n = NPCS[id]; if (n?.quest) { const p = n.c.g.position; return [p.x + .7, p.z + .75]; }
+  if (n?.wander && n.wander.phase !== 'desk') { const p = n.c.g.position, s = n.wander.seat; return s && n.wander.phase === 'sitting' ? [s[3], s[4]] : [p.x + .7, p.z + .75]; }
+  return HOT[id].at; };
+const ICON = Wd.ICON;
+const PEOPLE = new Set(F.PEOPLE); // no name tags over people
+const met = new Set();
+const isGossip = id => NPCS[id]?.wander?.phase === 'sitting';
+
+/* ---------- Walk grid + movement (world.js) ---------- */
+const {buildGrid, free, planPath} = Wd.makeWalkGrid({W, D, blockers});
+const reduce = Wd.reduceMotion, stepChar = Wd.stepChar, animateWalk = Wd.animateWalk;
+
+/* ---------- Input ---------- */
+let pendingHot = null; const keys = new Set();
+const ray = new T.Raycaster(), ndc = new T.Vector2(), floorPlane = new T.Plane(new T.Vector3(0,1,0), 0);
+let cutscene = false; // day 40 gathering: the player is walked to their spot, input waits
+function walkTo(x, z, hot=null){ if (cutscene) return; if (planPath(player, x, z)) { pendingHot = hot; closeSheet();
+  if (hot && !player.path.length) { pendingHot = null; openSheet(hot); } } } // already standing there: open it right away
+const goHot = id => walkTo(...hotAt(id), id);
+renderer.domElement.addEventListener('pointerdown', e => {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
+  ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObjects(hotMeshes, false).find(h => h.object.visible && hotActive(h.object.userData.hot));
+  if (hit) { goHot(hit.object.userData.hot); return; }
+  const p = new T.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) walkTo(p.x, p.z);
+});
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button')) return;
+  const k = e.key.toLowerCase();
+  if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) { keys.add(k); player.path = []; pendingHot = null; e.preventDefault(); }
+  if (k === 'e' || k === 'enter') { if (nearId) openSheet(nearId); }
+  if (k === 'escape' && !cutscene) closeSheet();
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+
+
+/* ---------- Tags, room labels, dialog ---------- */
+const tagsEl = document.getElementById('tags'), tagEls = {};
+for (const [id, h] of Object.entries(HOT)) {
+  const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-label', h.tag); b.textContent = h.tag; b.onclick = () => goHot(id);
+  tagsEl.appendChild(b); tagEls[id] = b;
+}
+const sheet = document.getElementById('sheet');
+const FLOORS = [
+  ['7','Giám đốc bộ phận','Bể cá, cây kim tiền, ghế massage'],['6','Trưởng bộ phận',''],['5','Lead',''],['4','Senior',''],['3','Middle',''],['2','Junior','Mở khi qua thử việc'],
+  ['1','Sảnh · Căng tin · Intern','Bạn đang ở đây']];
+let talkId = null;
+const nextLine = Wd.makeLineBag(); // shuffle bag (world.js)
+// a character you clicked (or are talking to) stops what they are doing and turns to you
+const engaged = id => pendingHot === id || (!sheet.hidden && talkId === id);
+const faceP = c => { const p = player.g.position, q = c.g.position; c.g.rotation.y = Math.atan2(p.x - q.x, p.z - q.z); };
+// the well (event Giếng thần, Lily 19/11): a wooden sign on its rim says how to get back to 2026; steps already done today get a tick
+const WELL_GUIDE = {
+  intro: 'Lòng giếng sáng xanh. Trên thành giếng có tấm biển gỗ, nét chữ run run: "CÁCH VỀ LẠI HIỆN TẠI".',
+  steps: [
+    ['Xong chuyện buổi sáng với người đang chờ bạn (người có dấu ! trên đầu).', s => s.today.cardDone],
+    ['Buổi chiều làm một việc như mọi ngày: làm task, hỏi senior, ăn trưa, tám chuyện, báo cáo hay giúp chị Mai.', s => !!s.today.action],
+    ['17:55 bấm "Tan làm". Bước qua cửa là bạn về lại năm 2026, ngay phòng trọ của mình. Hôm nay không tính vào 40 ngày thực tập: sáng mai vẫn là đúng ngày bạn rơi xuống giếng.', s => s.part === 'evening'],
+  ],
+  back: 'Bản báo cáo còn thiếu mảnh, nên sáng mai giếng sẽ kéo bạn về 2005 thêm một ngày nữa. Đủ mảnh thì giếng mới để bạn ở lại 2026.',
+  warn: 'Ghi chú bên dưới, chữ nhỏ hơn: "Đừng nhảy xuống giếng lần nữa. Lần trước có người về nhầm năm 1998, giờ vẫn đang làm kế toán ở đó."',
+};
+function wellGuide(body){
+  const list = el('div', 'choices');
+  WELL_GUIDE.steps.forEach(([text, done], i) => { const row = el('div', 'mission'); const ok = done(S);
+    row.innerHTML = `<i class="tick">${ok ? '✓' : i + 1}</i><span></span><small></small>`; row.querySelector('span').textContent = text; if (ok) row.classList.add('done'); list.appendChild(row); });
+  body.append(el('p', null, WELL_GUIDE.intro), list, ...(G.wellReturns(S, CARDS) ? [el('p', 'note', WELL_GUIDE.back)] : []), el('p', 'note', WELL_GUIDE.warn));
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  sheet.hidden = false; document.getElementById('hint').hidden = true;
+}
+function openSheet(id){
+  if (gameTalk(id)) return; // today's card takes over the conversation
+  talkId = id; sheetAction(null);
+  const h = HOT[id]; document.getElementById('sheet-eyebrow').textContent = h.eyebrow; document.getElementById('sheet-title').textContent = h.title;
+  const body = document.getElementById('sheet-body'); body.replaceChildren();
+  if (h.guide) return wellGuide(body);
+  if (h.elevator){
+    const list = document.createElement('div'); list.className = 'floors';
+    for (const [n, name, note] of FLOORS){
+      const row = document.createElement('div'); row.className = 'floor' + (n === '1' ? ' here' : '');
+      row.innerHTML = `<span class="n">${n}</span><span>${name}${note ? `<br><small>${note}</small>` : ''}</span><span>${n === '1' ? '●' : 'Khóa'}</span>`;
+      list.appendChild(row);
+    }
+    body.appendChild(list);
+    // ground floor: the milk tea shop, known once a colleague has taken you there (cards with sceneAt "trasua")
+    const known = !!S.rooms?.includes('trasua'), open = known && G.teaOpen(S);
+    const row = document.createElement('div'); row.className = 'floor' + (open ? ' go' : '');
+    row.innerHTML = `<span class="n">T</span><span>Tầng trệt · Quán trà sữa<br><small>${!known ? 'Chưa ai rủ bạn xuống' : open ? (S.today.tea ? 'Hôm nay bạn mua rồi, vẫn xuống được' : 'Mua cho mình hoặc cho đồng nghiệp') : G.isLastDay(S) ? 'Hôm nay không phải lúc' : 'Xong chuyện buổi sáng rồi hẵng xuống'}</small></span><span>${open ? '▼' : 'Khóa'}</span>`;
+    list.appendChild(row);
+    if (open) sheetAction('Xuống quán trà sữa', () => goShop());
+  } else {
+    const p = document.createElement('p');
+    const line = isGossip(id) ? nextLine('gossip:' + id, GOSSIP[id]) : LINES[id] ? nextLine(id, LINES[id]) : h.text;
+    if (h.intro) { // first meeting: they introduce themselves once; after that the player has to remember
+      const first = !met.has(id); met.add(id);
+      document.getElementById('sheet-eyebrow').textContent = first ? 'Lần đầu gặp mặt' : (h.later || '');
+      document.getElementById('sheet-title').textContent = h.title; // speaker name always shows in the dialog box
+      p.textContent = G.fillName(first ? h.intro + ' ' + line : line, S);
+    } else p.textContent = line;
+    body.appendChild(p);
+    if (isGossip(id)) { document.getElementById('sheet-eyebrow').textContent = 'Chế độ tám chuyện'; NPCS[id].wander.timer = Math.max(NPCS[id].wander.timer, 6); }
+    else if (NPCS[id]?.wander && NPCS[id].wander.phase !== 'desk') NPCS[id].wander.hold = 4;
+    if (id === 'client') clientState.wait = Math.max(clientState.wait, 6); // stays while you talk
+  }
+  if (!h.elevator) appendGameExtras(id, body);
+  for (const k of ['sheet-eyebrow','sheet-title']) { const e = document.getElementById(k); e.hidden = !e.textContent; }
+  sheet.hidden = false; document.getElementById('hint').hidden = true;
+  const a = anchorOf(id); player.g.rotation.y = Math.atan2(a[0] - player.g.position.x, a[2] - player.g.position.z);
+}
+function closeSheet(){ sheet.hidden = true; document.getElementById('hint').hidden = false; sheetAction(null); }
+// One main button beside "Đóng" in the sheet's bottom row (Đóng turns secondary while it is there); null removes it.
+function sheetAction(label, onClick){
+  const close = document.getElementById('sheet-close'); close.parentElement.querySelector('.sheet-main')?.remove();
+  close.classList.toggle('ghost', !!label); if (!label) return;
+  const b = el('button', 'btn sheet-main', label); b.onclick = onClick; close.after(b);
+}
+document.getElementById('sheet-close').onclick = closeSheet;
+const toastEl = document.getElementById('toast'); let toastT = 0;
+const toast = msg => { toastEl.textContent = msg; toastEl.hidden = false; toastT = 3.5; };
+
+/* ---------- Random client: arrives by elevator, signs in, waits, leaves ---------- */
+const ELEV = F.ELEV;
+const clientState = {phase:'away', timer:6, wait:0};
+let doorOpen = 0, doorTarget = 0;
+const rand = (a, b) => a + Math.random()*(b - a);
+function updateClient(dt){
+  const s = clientState; let moving = false;
+  if (client.g.visible && engaged('client')) faceP(client);
+  else if (s.phase === 'questTo') { moving = stepChar(client, dt, 2.2); if (doorOpen > .9 && client.g.position.z > 1.8) doorTarget = 0; if (!moving) s.phase = 'questWait'; }
+  else if (s.phase === 'questWait') faceP(client);
+  else if (s.phase === 'away') { if (cutscene) return; s.timer -= dt; if (s.timer <= 0) { s.phase = 'arrive'; s.timer = .7; doorTarget = 1; } }
+  else if (s.phase === 'arrive') { s.timer -= dt; if (s.timer <= 0) {
+      client.g.position.set(ELEV[0], 0, ELEV[1]); client.g.rotation.y = 0; client.g.visible = true;
+      planPath(client, ...F.CLIENT.desk); s.phase = 'toDesk'; toast('Có khách hàng vừa tới sảnh'); } }
+  else if (s.phase === 'toDesk') { moving = stepChar(client, dt, 2.2); if (doorOpen > .9 && client.g.position.z > 1.8) doorTarget = 0;
+      if (!moving) { s.phase = 'sign'; s.wait = 3; client.g.rotation.y = Math.PI; } }
+  else if (s.phase === 'sign') { s.wait -= dt; if (s.wait <= 0) { planPath(client, ...F.CLIENT.sofa); s.phase = 'toSofa'; } }
+  else if (s.phase === 'toSofa') { moving = stepChar(client, dt, 2.2); if (!moving) { s.phase = 'waiting'; s.wait = rand(12, 20); client.g.rotation.y = Math.PI/2; } }
+  else if (s.phase === 'waiting') { s.wait -= dt; if (s.wait <= 0) { planPath(client, ELEV[0], ELEV[1] + .3); s.phase = 'leave'; } }
+  else if (s.phase === 'leave') { moving = stepChar(client, dt, 2.4);
+      if (client.g.position.distanceTo(new T.Vector3(ELEV[0], 0, ELEV[1] + .3)) < 1.6) doorTarget = 1;
+      if (!moving) { client.g.visible = false; met.delete('client'); doorTarget = 0; s.phase = 'away'; s.timer = rand(20, 45); if (nearId === 'client') closeSheet(); } }
+  animateWalk(client, moving, dt);
+  doorOpen += (doorTarget - doorOpen) * Math.min(1, dt*4);
+  doorL.position.x = doorX[0] - doorOpen*.95; doorR.position.x = doorX[1] + doorOpen*.95;
+}
+
+/* ---------- Seniors wander: sometimes sit in the canteen for 10 s (that opens gossip mode) ---------- */
+// canteen gossip: off-topic company scandals, each person has their own stories, picked at random
+const GOSSIP = F.GOSSIP;
+const taken = new Set();
+F.WANDER.ids.forEach((id, i) => NPCS[id].wander = {phase:'desk', timer:3 + i*5, seat:null, hold:0});
+// seat = height of the seat under the hips (canteen stool .45, office and meeting chairs .53)
+function sitPose(c, on, seat = .45){ if (!on) return; c.parts.legL.rotation.x = c.parts.legR.rotation.x = -Math.PI/2; c.parts.armL.rotation.x = c.parts.armR.rotation.x = -.5; c.g.position.y = seat - c.hip; }
+// Afternoon (before the free action): the engine's roll decides who sits in the canteen; they stay until the action is used.
+const canteenPlan = () => S.part === 'afternoon' && !S.today.action && G.roomOpen(S, F.WANDER.room) ? S.today.canteen : null;
+function updateSeniors(dt){
+  for (const [id, n] of Object.entries(NPCS)) {
+    const w = n.wander; if (!w || n.quest) continue; const c = n.c; let moving = false;
+    if (engaged(id)) { if (w.phase !== 'sitting') faceP(c); }
+    else if (w.hold > 0) w.hold -= dt;
+    else if (w.phase === 'desk') { const plan = canteenPlan(); if (plan?.includes(id)) w.timer = Math.min(w.timer, 1); w.timer -= dt;
+      if (w.timer <= 0 && !G.roomOpen(S, F.WANDER.room)) w.timer = rand(8, 18);          // canteen (and its water cooler) still closed: stay at the desk
+      if (w.timer <= 0) {
+        const open = SEATS.map((s, k) => k).filter(k => !taken.has(k));
+        if (open.length && (plan ? plan.includes(id) : Math.random() < .75)) { w.seatK = open[Math.floor(Math.random()*open.length)]; taken.add(w.seatK); w.seat = SEATS[w.seatK];
+          planPath(c, w.seat[3], w.seat[4]); }
+        else { w.seat = null; planPath(c, ...F.WANDER.stand); }
+        w.phase = 'going'; } }
+    else if (w.phase === 'going') { moving = stepChar(c, dt, 2.4); if (!moving) {
+        if (w.seat) { c.g.position.set(w.seat[0], 0, w.seat[1]); c.g.rotation.y = w.seat[2]; w.phase = 'sitting'; w.timer = 10; w.sitAge = 0; }
+        else { w.phase = 'standing'; w.timer = rand(2, 3); } } }
+    else if (w.phase === 'sitting' || w.phase === 'standing') { if (w.phase === 'sitting' && canteenPlan()?.includes(id)) w.timer = Math.max(w.timer, 5); w.timer -= dt; if (w.timer <= 0) {
+        if (w.seat) { taken.delete(w.seatK); c.g.position.set(w.seat[3], 0, w.seat[4]); } w.seat = null;
+        planPath(c, n.at[0], n.at[1]); w.phase = 'back'; } }
+    else if (w.phase === 'back') { moving = stepChar(c, dt, 2.4); if (!moving) { c.g.position.set(n.at[0], 0, n.at[1]); c.g.rotation.y = n.rot; w.phase = 'desk'; w.timer = rand(8, 18); } }
+    animateWalk(c, moving, dt);
+    if (w.phase === 'sitting') w.sitAge += dt;
+    sitPose(c, w.phase === 'sitting');
+    sitPose(c, w.phase === 'desk' && w.hold <= 0, .53); // seated at their own office chair
+  }
+}
+
+/* ---------- Game: the 40-day loop. Rules live in engine.js, content in cards.json + handbook.json ---------- */
+const [CARD_DATA, HANDBOOK, MINIGAMES, REVIEW, RHYTHM, PLACEMENTS, OPENING, PERKS, EVENTS] = await Promise.all(['cards.json', 'handbook.json', 'minigames.json', 'danh-gia.json', 'nhip-choi.json', 'placements.json', 'mo-dau.json', 'than-thiet.json', 'su-kien.json'].map(u => fetch(u).then(r => r.json())));
+const CARDS = CARD_DATA.cards;
+G.useMinigames(MINIGAMES); G.useRhythm(RHYTHM); G.usePerks(PERKS); Pl.usePlacements(PLACEMENTS);
+G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'));   // live events on real dates (su-kien.json); ?ngay=2026-12-02 tries another date
+{ const bad = [...G.validateCards(CARD_DATA), ...validateMinigames(MINIGAMES), ...G.validateRhythm(RHYTHM, CARD_DATA), ...G.validateEvents(EVENTS, CARD_DATA, MINIGAMES)]; if (bad.length) console.warn('cards.json / minigames.json / nhip-choi.json / su-kien.json:', bad); }
+// cards.json names people by their story id; the 3D scene uses its own ids for three of them
+const TO_3D = F.TO_3D || {}, FROM_3D = Object.fromEntries(Object.entries(TO_3D).map(([k, v]) => [v, k]));
+const id3d = n => TO_3D[n] || n, storyId = id => FROM_3D[id] || id;
+const ROOM_NAME = Object.fromEntries(ROOMS.map(r => [r.id, r.name.toLowerCase()]));
+const WAIT = F.WAIT;
+const HOME_ROOM = F.HOME_ROOM;
+const ROOM_SPOT = F.ROOM_SPOT;
+const HOT_PLACE = F.HOT_PLACE;
+const TASK_TAG = F.TASK_TAG;
+const TIME = {morning:'08:29', afternoon:'13:30', evening:'17:55', weekend:'Cuối tuần', over:'17:55'};
+// ?thu=gieng_than (an event id): a draft run on the morning of that event's special day. Nothing is saved, nothing goes to the collection (Lily 19/11)
+const DRAFT = (() => { const id = new URLSearchParams(location.search).get('thu'); return id && G.eventById(id) ? CARDS.find(c => G.isSpecialDay(c) && c.event === id) || null : null; })();
+const realStore = new G.BrowserSaveStore(), store = DRAFT ? {load: () => realStore.load(), save: async () => {}, clear: async () => {}} : realStore;
+const PROFILE = await Ho.open({badges: CARD_DATA.flagsBadges});   // survives "Chơi lại"; filled from whatever save is in hand
+// the run comes back from the rented room in storage; the URL carries a copy for browsers that block storage
+const fromHash = () => { try { const m = location.hash.match(/s=([^&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch { return null; } };
+let S = (await store.load()) || fromHash();
+const fromHome = location.hash.includes('from=home'), fromShop = location.hash.includes('from=trasua');
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+if (DRAFT) S = G.tryDay(CARDS, DRAFT.id, {name: S?.name || '', look: S?.look || null});   // the real save's name and look, on a copy of nothing else
+const hadSave = !!S;
+// no save yet: a stand-in run keeps the floor alive behind the welcome screen; it is never saved (the opening starts the real one)
+let standIn = !S;
+if (!S) { S = G.newGame({startRooms: CARD_DATA.rooms?.start}); G.startMorning(S, CARDS); }
+S.today.canteen ||= G.rollCanteen(); // saves made before the canteen roll existed
+G.catchUpWeek(S, CARDS);             // saves made before the weekly KPI existed
+const save = () => standIn ? null : store.save(S);
+let staging = false, stageTime = null; // a staged event is playing (runStage); the clock shows the event's time
+let questId = null; // hotspot that carries today's "!" (a person, or a place for cards with no person)
+
+/* -- people walking to the room their card names, then back home -- */
+function summon(id, spot){
+  const n = NPCS[id], w = n.wander;
+  if (w) { if (w.seat) taken.delete(w.seatK); w.seat = null; w.phase = 'desk'; w.hold = 0; }
+  n.c.g.position.y = 0; n.quest = {phase:'going'}; planPath(n.c, ...spot);
+}
+function release(id){
+  const n = NPCS[id];
+  if (id === 'client') { if (client.g.visible) { planPath(client, ELEV[0], ELEV[1] + .3); clientState.phase = 'leave'; } return; }
+  if (n?.quest) { n.quest.phase = 'returning'; planPath(n.c, n.at[0], n.at[1]); }
+}
+function updateQuests(dt){
+  for (const [id, n] of Object.entries(NPCS)) {
+    const q = n.quest; if (!q) continue; let moving = false;
+    if (q.phase === 'going') { moving = stepChar(n.c, dt, 2.4);
+      if (!moving && q.spot) { n.c.g.position.set(q.spot.x, 0, q.spot.z); n.c.g.rotation.y = q.spot.rot; q.phase = q.spot.sit ? 'seated' : 'standing'; }
+      else if (!moving) q.phase = 'waiting'; }
+    else if (q.phase === 'waiting') faceP(n.c);
+    else if (q.phase === 'returning') { moving = stepChar(n.c, dt, 2.4);
+      if (!moving) { n.c.g.position.set(n.at[0], 0, n.at[1]); n.c.g.rotation.y = n.rot; delete n.quest; if (n.wander) { n.wander.phase = 'desk'; n.wander.timer = rand(8, 18); } } }
+    animateWalk(n.c, moving, dt);
+    if (q.phase === 'seated') sitPose(n.c, true, q.spot?.y ?? .53);                  // on a meeting-room chair
+  }
+}
+function summonClient(spot){
+  const s = clientState;
+  if (!client.g.visible) { client.g.position.set(ELEV[0], 0, ELEV[1]); client.g.rotation.y = 0; client.g.visible = true; doorTarget = 1; toast('Có khách hàng vừa tới sảnh'); }
+  planPath(client, ...spot); s.phase = 'questTo';
+}
+
+/* -- HUD -- */
+const statsEl = document.getElementById('stats'), goalEl = document.getElementById('goal');
+const hbBtn = document.getElementById('open-handbook');
+function renderHUD(){
+  document.getElementById('day-line').textContent = `${G.dayLine(S)} · ${G.weekdayName(S.day)}, ${stageTime || TIME[S.part]}`;
+  const row = (k, max, extra = '') => { const v = S.stats[k], warn = k === 'pin' && v < 20;
+    const on = statsEl.dataset.focus === k ? ' on' : '';                                  // tutorial points at one bar
+    return `<span class="${warn ? 'warn' : ''}${on}">${G.STAT_NAME[k]}</span><span class="bar${on}" style="--c:var(--${k})"><i style="width:${v / max * 100}%"></i>${extra}</span><span class="val ${warn ? 'warn' : ''}${on}">${v}</span>`; };
+  statsEl.innerHTML = row('xp', 150, `<s style="left:${G.JUNIOR_XP / 150 * 100}%"></s>`) + row('pin', 100) + row('ut', 100) + row('qh', 100);
+  document.getElementById('who-line').textContent = 'Intern · ' + G.playerName(S) + (DRAFT ? ' · Ván nháp, không lưu' : '');
+  hbBtn.hidden = !G.hasFlag(S, 'co_so_tay');
+  hbBtn.textContent = `Sổ tay ${S.missionsDone.length}/${HANDBOOK.missions.length}`;
+  hbBtn.classList.toggle('flash', S.day >= 30 && S.missionsDone.length < HANDBOOK.missions.length);
+  goalEl.textContent = goalText();
+  const k = G.kpiStatus(S), kEl = document.getElementById('kpi-line');
+  kEl.hidden = !k || S.part === 'over'; if (k) { kEl.textContent = G.kpiLine(S); kEl.classList.toggle('done', k.done); }
+  const note = G.todaysSpecial(S, CARDS) ? null : G.cardById(CARDS, S.today.specialId)?.note, nEl = document.getElementById('day-note');
+  nEl.hidden = !note; nEl.textContent = note || '';
+  const ev = standIn || S.part === 'over' ? [] : G.eventLines(S), eEl = document.getElementById('event-line');
+  eEl.hidden = !ev.length; eEl.textContent = ev.join(' · ');
+}
+function goalText(){
+  if (S.part === 'morning' && !S.today.cardDone) {
+    const c = G.todaysCard(S, CARDS); if (!c) return '';
+    if (c.npc && c.room) return `${G.NPC_NAME[c.npc]} đang đợi bạn ở ${ROOM_NAME[c.room]}`;
+    if (c.room) return `Có chuyện đang chờ bạn ở ${ROOM_NAME[c.room]}`;
+    return '';
+  }
+  if (S.part === 'afternoon' && G.todaysEvent(S, CARDS)) return 'Có chuyện vừa xảy ra…';
+  if (S.part === 'afternoon') return S.today.action ? '' : afternoonPlaces();
+  if (S.part === 'evening') return 'Xong việc hôm nay. Bấm "Tan làm" để sang ngày mới';
+  return '';
+}
+const deltaChips = got => { const d = document.createElement('div'); d.className = 'deltas';
+  for (const k of G.STATS) if (got[k]) d.insertAdjacentHTML('beforeend', `<span class="delta ${got[k] < 0 ? 'down' : ''}">${G.STAT_NAME[k]} ${got[k] > 0 ? '+' : '−'}${Math.abs(got[k])}</span>`);
+  for (const [n, v] of Object.entries(got.close || {})) d.insertAdjacentHTML('beforeend', `<span class="delta ${v < 0 ? 'down' : ''}">Thân với ${G.NPC_NAME[n]} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`);
+  return d; };
+const effectText = e => G.STATS.filter(k => e[k]).map(k => `${G.STAT_NAME[k]} ${e[k] > 0 ? '+' : '−'}${Math.abs(e[k])}`).join(' · ');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = G.fillName(text, S); return e; };
+let toastQueue = [];
+const notify = msg => { toastQueue.push(msg); };
+function afterChange(){ for (const f of G.checkMissions(S, HANDBOOK)) notify(`Xong nhiệm vụ: ${f.mission.title}`); renderHUD(); if (!standIn) for (const m of G.perkNews(S, CARDS)) notify(m); save(); if (!standIn && !DRAFT) PROFILE.sync(S); }
+
+/* -- modal (17:55, weekend, mini-game, handbook, closeness, end) -- */
+const modalWrap = document.getElementById('modal-wrap'), modalEl = document.getElementById('modal');
+function modal({eyebrow = '', title, nodes = [], actions = []}){
+  modalEl.replaceChildren();
+  if (eyebrow) modalEl.appendChild(el('div', 'eyebrow', eyebrow));
+  const h = el('h2', null, title); h.id = 'modal-title'; modalEl.appendChild(h);
+  nodes.forEach(n => modalEl.appendChild(typeof n === 'string' ? el('p', null, n) : n));
+  if (actions.length) { const row = el('div', 'row'); for (const a of actions) { const b = el('button', 'btn' + (a.ghost ? ' ghost' : ''), a.label); b.onclick = a.onClick; row.appendChild(b); } modalEl.appendChild(row); }
+  modalWrap.hidden = false; closeSheet(); modalEl.querySelector('.choice,.btn')?.focus();
+}
+const closeModal = () => { modalWrap.hidden = true; };
+// one choice list for cards, wherever they show (sheet or modal)
+function choiceList(c, onPick){
+  const box = el('div', 'choices');
+  if (G.autoResolves(S, c)) { const b = el('button', 'choice', 'Tiếp'); b.onclick = () => onPick(0); box.appendChild(b); return box; }
+  c.choices.forEach((ch, i) => { const b = el('button', 'choice'); b.innerHTML = `<b>${'ABC'[i]}</b>`; b.append(ch.label); b.onclick = () => onPick(i); box.appendChild(b); });
+  return box;
+}
+function resultNodes(res){
+  const out = [];
+  if (res.label) out.push(el('p', 'quote', 'Bạn chọn: ' + res.label));
+  if (res.comment) out.push(el('p', 'comment', res.comment));
+  out.push(deltaChips(res.got));
+  return out;
+}
+
+/* -- morning: today's card -- */
+function setupMorning(){
+  questId = null; renderHUD(); dressForToday();
+  if (S.part !== 'morning' || S.today.cardDone) return;
+  const u = G.todaysUnlock(S, CARDS); if (u) return showUnlock(u);
+  const sp = G.todaysSpecial(S, CARDS); if (sp) return showSpecial(sp);
+  const k = G.kpiToAnnounce(S); if (k) return showKpi(k);
+  const eg = G.eventGameToPlay(S); if (eg) return showEventGame(eg);
+  if (G.isLastDay(S) && !S.today.dossierSeen) return showDossier();
+  if (S.today.minigame) return showMinigame();
+  const c = G.todaysCard(S, CARDS);
+  if (!c) { S.part = 'afternoon'; afterChange(); return; }
+  if (!c.room) return showPhoneCard(c);
+  if (c.npc === 'client') { questId = 'client'; summonClient(WAIT[c.room]); }
+  else if (!c.npc) questId = ROOM_SPOT[c.room];
+  else { questId = id3d(c.npc); const n = NPCS[questId];
+    if (HOME_ROOM[questId] !== c.room) summon(questId, WAIT[c.room]);
+    else if (n.wander) summon(questId, n.at); }                                   // a wanderer waits at their own desk
+}
+// 08:29 special day (cards.json type special_day): the news, one choice, today's rules in a note; then the normal morning
+function showSpecial(c){
+  const eyebrow = `${G.dayName(S)} · 08:29 · ${c.event ? 'Event ' + (G.eventById(c.event)?.name || '') : 'Ngày đặc biệt'}`;
+  const note = [c.note, G.isExtraDay(S) && `Ngày ngoài lịch: không tính vào ${G.TOTAL_DAYS} ngày thực tập. ${G.wellReturns(S, CARDS) ? `Báo cáo còn thiếu mảnh: tan làm hôm nay, sáng mai giếng sẽ kéo bạn về 2005 thêm một ngày, ngày ${S.day} chờ đến khi bạn tìm đủ.` : `Tan làm hôm nay, sáng mai bạn quay lại đúng ngày ${S.day} như cũ.`}`].filter(Boolean).map(x => el('p', 'note', x));
+  const intro = S.today.again && G.eventById(c.event)?.shards?.again || c.intro;   // the well again (shards still missing): it says so
+  modal({eyebrow, title:c.title, nodes:[el('p', null, intro), ...note, choiceList(c, i => {
+    const res = G.chooseOption(S, c, i); S.today.specialPick = i; if (c.event && !DRAFT) PROFILE.markEvent(c.event, S.runId); afterChange(); dressForToday();
+    modal({eyebrow, title:c.title, nodes:[...resultNodes(res), ...note], actions:[{label:'Vào làm', onClick:() => { closeModal(); setupMorning(); }}]});
+  })]});
+}
+// Monday of a KPI week (nhip-choi.json): anh Tuấn's sticky note. Nhận: missing it costs nothing. Làm lơ: no KPI this week,
+// and a random 2-5 off Pin, Uy tín or Quan hệ right away (Lily 15/11)
+function showKpi(k){
+  const reward = effectText(k.reward), [lo, hi] = G.KPI_IGNORE_COST, eyebrow = `${G.dayName(S)} · KPI tuần ${S.week.n}`;
+  modal({eyebrow, title:k.title, nodes:[el('p', null, RHYTHM.kpi.intro), el('p', 'quote', `"${k.title}. Hạn: 17:55 thứ Sáu."`),
+      el('p', 'note', `Nhận việc · Đạt: ${reward}. Chưa đạt: không sao, tuần sau làm tiếp.`),
+      el('p', 'note', `Làm lơ · Tuần này không có KPI, nhưng mất ngay ${lo}–${hi} điểm của một chỉ số ngẫu nhiên (${G.KPI_IGNORE_STATS.map(x => G.STAT_NAME[x]).join(', ')}).`)],
+    actions:[{label:'Nhận việc', onClick:() => { G.kpiSeen(S); save(); closeModal(); setupMorning(); }},
+             {label:'Làm lơ', ghost:true, onClick:() => {
+               const r = G.kpiIgnore(S); afterChange(); if (!r) { closeModal(); return setupMorning(); }
+               const lost = -(r.got[r.stat] || 0);
+               modal({eyebrow, title:'Bạn làm lơ KPI tuần', nodes:[el('p', 'comment', RHYTHM.kpi.ignoreLine || ''),
+                   el('p', 'note', `Bị trừ: ${G.STAT_NAME[r.stat]} −${lost}${lost < r.amount ? ` (mức trừ ${r.amount}, nhưng chỉ số đã chạm đáy)` : ''}. Tuần này không có KPI, tối thứ Sáu anh Tuấn không chấm.`),
+                   deltaChips(r.got)],
+                 actions:[{label:'Vào làm', onClick:() => { closeModal(); setupMorning(); }}]});
+             }}]});
+}
+// "Thứ Sáu áo cam": colleagues (and you, if you said yes) wear the day's shirt colour; any other day, back to their own.
+// rules.look dresses the whole floor for the day (dayLook below)
+function dressForToday(){
+  dayLook(G.rulesToday(S, CARDS).look);
+  const color = G.rulesToday(S, CARDS).shirt || null, who = [...F.PEOPLE.filter(id => NPCS[id]).map(id => [id, NPCS[id].c]), ['player', player]];   // colleagues dress for the day, the cook keeps her apron
+  for (const [id, c] of who) {
+    const own = (id === 'player' ? P.shirt : NPCS[id].look.shirt) || P.shirt, wear = color && (id !== 'player' || S.today.specialPick === 0) ? color : own;
+    c.g.traverse(m => { if (m.isMesh && m.userData.shirt) m.material = mat(wear); });   // makeChar marks the shirt meshes
+  }
+}
+// rules.look "gieng_than" (event Giếng thần, Lily 19/11): the floor of 2005 seen through an old legend. Dusk indigo sky, warm lantern
+// light, crimson uniforms (rules.shirt), paper lanterns over the corridor, the stone well in the lobby with glowing shards (decor only, nothing to click) above it.
+// Inspired by the mood only: no names, characters or logos from any existing work. Built once, shown only on that day.
+const LOOKS3D = F.LOOKS || {};
+const DEFAULT_LOOK = {bg:scene.background.clone(), sky:hemi.color.clone(), ground:hemi.groundColor.clone(), hemi:hemi.intensity, sun:sun.color.clone(), sunI:sun.intensity};
+const lookProps = {};
+function dayLook(id){
+  const L = LOOKS3D[id] || null; if ((L ? id : null) === lookNow) return; lookNow = L ? id : null;
+  const v = L || DEFAULT_LOOK;
+  scene.background.set(v.bg); hemi.color.set(v.sky); hemi.groundColor.set(v.ground); hemi.intensity = v.hemi; sun.color.set(v.sun); sun.intensity = v.sunI;
+  for (const [k, g] of Object.entries(lookProps)) g.visible = k === lookNow;
+  if (L && !lookProps[id]) { lookProps[id] = L.build(kit); scene.add(lookProps[id]); }
+  for (const k of Object.keys(LOOKS3D)) document.body.classList.toggle('look-' + k, k === lookNow);   // page tokens follow (CSS body.look-…)
+}
+function animateLook(t){ if (!reduce) LOOKS3D[lookNow]?.animate?.(t); }
+// 08:29 room opening (MO_CANTEEN, MO_MEETING): a modal announcement, then the normal morning
+function showUnlock(u){
+  if (u.stage || u.openScene) return showUnlockScene(u);
+  modal({eyebrow:`${G.dayName(S)} · 08:29 · ${ROOM_NAME[u.unlocks]} mở cửa`, title:u.title, nodes:[el('p', null, u.intro), choiceList(u, i => {
+    const res = G.chooseOption(S, u, i); applyRooms(); afterChange();
+    const sc = u.choices[i]?.scene;
+    modal({eyebrow:`${ROOM_NAME[u.unlocks]} đã mở`, title:u.title, nodes:resultNodes(res), actions:[{label: sc ? sc.open || 'Xem cảnh' : 'Vào làm', onClick:() => { closeModal(); if (sc) showCanteenScene(sc); else setupMorning(); }}]});
+  })]});
+}
+// what the save says is open: remove those barriers, bring cô Ba in once the canteen opens
+// every static mesh whose centre sits in a room that opens later (outer walls just outside the floor count too)
+let ROOM_MESH = null;
+function roomMeshes(){
+  const gateParts = new Set(Object.values(GATES).flat().flatMap(g => g.meshes)), out = {}, box3 = new T.Box3(), v = new T.Vector3(), e = .07;
+  for (const room of Object.keys(GATES)) { const r = ROOMS.find(q => q.id === room);
+    const x0 = r.x0 - (r.x0 === 0 ? .6 : 0), z0 = r.z0 - (r.z0 === 0 ? .6 : 0), x1 = r.x1 + (r.x1 === W ? .6 : e), z1 = r.z1 + (r.z1 === D ? .6 : e);
+    out[room] = scene.children.filter(m => m.isMesh && !gateParts.has(m) && (box3.setFromObject(m).getCenter(v), v.x >= x0 && v.x <= x1 && v.z >= z0 && v.z <= z1)); }
+  return out;
+}
+function applyRooms(){
+  let changed = false;
+  ROOM_MESH ||= roomMeshes();
+  for (const [room, list] of Object.entries(ROOM_MESH)) { const open = G.roomOpen(S, room);   // closed: grey floor and bare walls, nothing inside
+    list.forEach(m => { if (m.userData.floor) m.material[2] = open ? m.userData.floor.open : m.userData.floor.closed; else if (!m.userData.shell) m.visible = open; }); }
+  for (const [room, gates] of Object.entries(GATES)) {
+    const open = G.roomOpen(S, room);
+    for (const g of gates) { const i = blockers.indexOf(g.rect), shown = i >= 0;
+      if (open === !shown) continue; changed = true;
+      g.meshes.forEach(m => m.visible = !open);
+      if (open) blockers.splice(i, 1); else blockers.push(g.rect); }
+  }
+  for (const [id, n] of Object.entries(NPCS)) if (HOME_ROOM[id]) n.c.g.visible = G.roomOpen(S, HOME_ROOM[id]);   // nobody waits in a room that is still closed
+  if (changed) buildGrid();
+}
+const afternoonPlaces = () => F.afternoonPlaces(S, G);
+function openCard(id){
+  const c = G.todaysCard(S, CARDS);
+  talkId = id; sheetAction(null);
+  document.getElementById('sheet-eyebrow').textContent = `${G.dayName(S)} · ${c.npc ? (HOT[id3d(c.npc)]?.title || G.NPC_NAME[c.npc]) : 'Kịch bản hôm nay'}`;
+  document.getElementById('sheet-title').textContent = c.title;
+  const body = document.getElementById('sheet-body');
+  if (c.sceneAt === 'trasua') { body.replaceChildren(el('p', null, c.intro)); sheetAction(`Xuống quán cùng ${withWhom(c.npc)}`, () => goShop(c));
+    for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+    sheet.hidden = false; document.getElementById('hint').hidden = true; return; }
+  body.replaceChildren(el('p', null, c.intro), choiceList(c, i => {
+    const res = G.chooseOption(S, c, i); release(id); questId = null; afterChange();
+    body.replaceChildren(...resultNodes(res), el('p', 'note', afternoonPlaces() + '.')); // "Đóng" closes it
+  }));
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  sheet.hidden = false; document.getElementById('hint').hidden = true;
+}
+function showPhoneCard(c){
+  modal({eyebrow:`${G.dayName(S)} · Điện thoại rung`, title:c.title, nodes:[c.intro, choiceList(c, i => {
+    const res = G.chooseOption(S, c, i); afterChange();
+    modal({eyebrow:G.dayName(S), title:c.title, nodes:resultNodes(res), actions:[{label:'Đi làm thôi', onClick:closeModal}]});
+  })]});
+}
+// milestone morning: today's game from the library (minigames.json), played full screen, graded by the engine
+let mgRunning = false;
+const badgeName = f => REVIEW.badges[f]?.name || f;
+async function showMinigame(){
+  const game = G.todaysMinigame(S); if (!game || mgRunning) return;
+  mgRunning = true; closeSheet();
+  const eyebrow = `${G.dayName(S)} · Mini-game`;
+  const res = await runMinigame(G.perkGame(S, game), {eyebrow, hasFlag: f => G.hasFlag(S, f), badgeName});   // anh Tuấn's perk: more time
+  mgRunning = false;
+  const {grade} = G.gradeFor(S, game, res.score), gradeName = Object.fromEntries(G.minigameGrades())[grade];
+  const got = G.playMinigame(S, grade, res.extras || []); afterChange();
+  modal({eyebrow, title:`${game.name}: ${gradeName}`, nodes:[el('p', null, res.detail), el('p', 'comment', game.lines?.[grade] || ''), deltaChips(got),
+      el('p', 'note', S.part === 'evening' ? 'Tiếp theo: phán quyết của anh Tuấn.' : afternoonPlaces() + '.')],
+    actions:[{label:'Tiếp tục', onClick:() => { closeModal(); if (S.part === 'evening') showEvening(); else renderHUD(); }}]});
+}
+// live event (su-kien.json): every shard found, so this morning the pieces get put together. Once per run; no perks (they belong to milestone games)
+async function showEventGame({event, game}){
+  if (mgRunning) return; mgRunning = true; closeSheet();
+  const eyebrow = `${G.dayName(S)} · Event ${event.name}`;
+  const res = await runMinigame(game, {eyebrow, hasFlag: f => G.hasFlag(S, f), badgeName});
+  mgRunning = false;
+  const grade = G.gradeOf(game, res.score), gradeName = Object.fromEntries(G.minigameGrades())[grade];
+  const got = G.playEventGame(S, event.id, grade, res.extras || []); afterChange();
+  const won = G.hasFlag(S, event.shards.badge) ? [el('p', 'note', `Huy hiệu mới: ${badgeName(event.shards.badge)}. Xem trong Bộ sưu tập.`)] : [];
+  modal({eyebrow, title:`${game.name}: ${gradeName}`, nodes:[el('p', null, res.detail), el('p', 'comment', game.lines?.[grade] || ''), deltaChips(got), ...won],
+    actions:[{label:'Vào làm', onClick:() => { closeModal(); setupMorning(); }}]});
+}
+// day 40, part 1: anh Tuấn reads three badges from your file (danh-gia.json)
+function showDossier(){
+  const picks = G.dossier(S, REVIEW); save();
+  const nodes = [el('p', null, REVIEW.dossier.intro)];
+  if (picks.length < REVIEW.dossier.pick) nodes.push(el('p', 'comment', REVIEW.dossier.thin));
+  for (const f of picks) { const row = el('div', 'mission'); row.innerHTML = '<i class="tick">★</i><span></span><small></small>';
+    row.querySelector('span').append(el('b', null, REVIEW.badges[f].name), el('br'), el('span', 'comment', REVIEW.badges[f].line)); nodes.push(row); }
+  modal({eyebrow:`${G.dayName(S)} · 09:00 · Phòng sếp`, title:'Anh Tuấn lật hồ sơ', nodes,
+    actions:[{label: S.today.minigame ? 'Vào phần hỏi đáp' : 'Tiếp', onClick:() => { S.today.dossierSeen = true; save(); closeModal(); setupMorning(); }}]});
+}
+
+/* -- afternoon: one free action, offered at four places -- */
+const sittingNow = () => G.SENIORS.filter(n => NPCS[n].wander?.phase === 'sitting' && !NPCS[n].quest);
+function pickSenior(){ const free = G.SENIORS.filter(n => !NPCS[n].quest && NPCS[n].wander?.phase === 'desk'); const list = free.length ? free : G.SENIORS; return list[Math.floor(Math.random() * list.length)]; }
+function actionsFor(id){
+  if (isGossip(id)) return ['tam_chuyen'];
+  return (G.PLACE_ACTIONS[HOT_PLACE[id]] || []).filter(a => a !== 'tam_chuyen'); // gossip only by clicking the person sitting there, never from Cô Ba's counter
+}
+function appendGameExtras(id, body){
+  const ids = actionsFor(id); if (!ids.length) return;
+  if (S.part === 'morning' && !S.today.cardDone) { body.appendChild(el('p', 'note', 'Xong chuyện buổi sáng rồi mới đến lượt chiều.')); return; }
+  if (S.part !== 'afternoon' || S.today.action) return;
+  const box = el('div', 'choices'), ctx = {sitting:sittingNow()};
+  for (const a of ids) {
+    const av = G.actionAvailable(S, a, ctx), b = el('button', 'choice');
+    const extra = a === 'tam_chuyen' ? ` với ${G.NPC_NAME[storyId(id)]}` : '';
+    b.innerHTML = `<b>Chiều</b>`; b.append(G.ACTIONS[a].label + extra); b.appendChild(el('small', null, av.ok ? effectText(G.ACTIONS[a].effects) || 'Không tốn gì' : av.why));
+    b.disabled = !av.ok; b.onclick = () => doAfternoon(a, body, id); box.appendChild(b);
+  }
+  body.appendChild(box);
+}
+function doAfternoon(a, body, id){
+  const res = G.doAction(S, a, {sitting:sittingNow(), partner:id, senior:pickSenior()}); afterChange();
+  body.replaceChildren(el('p', 'comment', res.line), deltaChips(res.got));
+  sheetAction('Tan làm', () => { closeSheet(); showEvening(); });
+}
+
+/* -- 17:55, weekend, end -- */
+// Day's work done (card + afternoon action) but the summary was closed: keep a way to end the day on screen.
+const leaveBtn = document.getElementById('leave-work');
+leaveBtn.onclick = () => { closeSheet(); showEvening(); };
+function showEvening(){
+  S.part = 'evening'; renderHUD(); save();
+  if (G.endOfDay(S)) { save(); return showFinale(); }
+  const d = S.today.delta;
+  modal({eyebrow:`${G.dayName(S)} · 17:55`, title:'Tan làm', nodes:[
+    ...(S.today.notes.length ? S.today.notes.slice(-3).map(n => el('p', 'comment', n)) : [el('p', 'comment', 'Một ngày bình thường. Đáng ngờ.')]),
+    deltaChips(d), S.stats.pin < 20 ? el('p', 'note', 'Pin dưới 20. Về 0 là burnout, nên chiều mai ghé cô Ba nhé.') : el('span')],
+    actions:[{label:'Về phòng trọ', onClick:() => { closeModal(); G.goHome(S); goHome(); }}]});
+}
+// 17:55 -> the rented room (phong-tro.html): night messages, the bed, the weekend. It sends the player back here in the morning.
+const fadeEl = document.getElementById('fade');
+// the draft ends at 17:55: no rented room, no shop (both would carry the draft into the real save)
+function endDraft(){
+  modal({eyebrow:'Ván nháp · không lưu', title:'Về lại năm 2026', nodes:['Ngày thử Giếng thần kết thúc ở đây. Ván nháp không được lưu, ván thật của bạn vẫn nguyên như cũ.'],
+    actions:[{label:'Về ván thật', onClick:() => { location.href = location.pathname; }}, {label:'Thử lại từ đầu', ghost:true, onClick:() => location.reload()}]});
+}
+async function goHome(){
+  if (DRAFT) return endDraft();
+  const card = Wd.homeCard(G.weekdayName(S.day), S.day);
+  Wd.paintFade(card); Wd.carryFade(card); fadeEl.classList.add('on'); await store.save(S); await new Promise(r => setTimeout(r, 600));
+  location.href = 'phong-tro.html#s=' + encodeURIComponent(JSON.stringify(S));
+}
+// the milk tea shop downstairs (tra-sua.html): with today's card (its choices play there), or a free visit once it is known
+const withWhom = n => n === 'tuan' ? 'sếp' : G.NPC_NAME[n].replace(/^./, ch => ch.toLowerCase()); // "chị Hằng", "anh Tùng", "sếp"
+async function goShop(c = null){
+  if (DRAFT) return endDraft();
+  const card = c ? {eyebrow:`${G.weekdayName(S.day)} · 10:15`, title:'Quán trà sữa', sub:`Xuống tầng trệt cùng ${withWhom(c.npc)}.`}
+                 : {eyebrow:`${G.weekdayName(S.day)} · ${S.part === 'afternoon' ? '15:00' : '17:30'}`, title:'Quán trà sữa', sub:'Thang máy xuống tầng trệt. Mùi trân châu lên tận cửa.'};
+  closeSheet(); Wd.paintFade(card); Wd.carryFade(card); fadeEl.classList.add('on'); await store.save(S); await new Promise(r => setTimeout(r, 600));
+  location.href = 'tra-sua.html#s=' + encodeURIComponent(JSON.stringify(S));
+}
+// day 40, part 3a: everyone in danh-gia.json gather.people walks to the meeting room (chị Mai stays at the lobby);
+// anh Tuấn and the player stand at the head of the room by the screen; the camera zooms in, then the verdict
+
+let camFocus = null, focusHalf = [6, 5.6];
+const focusZoom = () => Math.max(1, Math.min(cam.right / focusHalf[0], cam.top / focusHalf[1])); // the meeting room fills the view, on a phone too
+
+// shared by the verdict and the canteen opening: walk a group to their spots (or place them at once), then resolve
+// assign: [[3D id, {x, z, rot, sit?, y?}]]; ps: the player's spot {x, z, rot, sit?, teleport?}
+let sceneSit = null; // player sits on a chair/stool during a scene (value = seat height, see sitPose)
+function sceneGroup(assign, ps, instant){
+  return new Promise(resolve => {
+    for (const [id, spot] of assign) {
+      const n = NPCS[id]; if (!n) continue;
+      const w = n.wander; if (w) { if (w.seat) taken.delete(w.seatK); w.seat = null; w.phase = 'desk'; w.hold = 0; }
+      n.c.g.visible = true; n.c.g.position.y = 0; n.quest = {phase:'going', spot};
+      if (instant || !planPath(n.c, spot.x, spot.z)) n.c.path = [];            // no route (or a reload): appear in place
+    }
+    pendingHot = null;
+    if (instant || ps.teleport) { player.path = []; player.g.position.set(ps.x, 0, ps.z); }
+    else if (!planPath(player, ps.x, ps.z)) player.path = [];
+    const t0 = performance.now();
+    const done = () => {
+      const late = performance.now() - t0 > 9000;                                // nobody waits more than 9 s for a slow walker
+      const all = Object.values(NPCS).every(n => !n.quest || n.quest.phase !== 'going') && !player.path.length;
+      if (!all && !late) return setTimeout(done, 200);
+      for (const n of Object.values(NPCS)) if (n.quest?.phase === 'going') n.c.path = [];
+      player.path = []; player.g.position.set(ps.x, 0, ps.z); player.g.rotation.y = ps.rot; sceneSit = ps.sit ? (ps.y ?? .45) : null;
+      setTimeout(resolve, instant ? 50 : 700);
+    };
+    done();
+  });
+}
+// the meeting room, used for the verdict (day 40) and the room's opening (day 10): anh Tuấn at the head, the others seated, you beside anh Tuấn
+function meetingScene(people, instant){
+  closeSheet(); closeModal(); questId = null; cutscene = true;
+  const sp = SPOTS.meeting; focusOn(sp);
+  const {assign, ps} = stageAssign(sp, people);
+  return sceneGroup(assign, ps, instant).then(() => assign);
+}
+/* -- staged events (cards.json stage, Lily 15/11): "!" over you, a scene change, everyone in place, then the story -- */
+// Named spots on this map (stage.spot). Each says where you stand and where the people listed in stage.people go:
+// people: one place per person in order · lead: anh Tuấn's place · seats: chairs, in order · crowd: a ring around you · keep: stays where they are.
+const SPOTS = F.SPOTS; // named spots on this map (stage.spot): see the map module
+const seatSpot = q => q.seat == null ? q : (t => ({x:t[0], z:t[1], rot:t[2], sit:true, y:q.y}))(SEATS[q.seat]);
+function focusOn(sp){
+  focusHalf = sp.half; const c = new T.Vector3(sp.focus[0], 0, sp.focus[1]);
+  camFocus = innerHeight > innerWidth ? c.add(new T.Vector3(sp.phoneShift ?? 1.2, 0, sp.phoneShift ?? 1.2)) : c; // phone: lift the scene above the dialog
+}
+// people (story ids) -> [[3D id, spot]] + your own spot; ids not in NPCS (client, extras) come back in `others`
+function stageAssign(sp, people){
+  const ps = seatSpot(sp.player), assign = [], others = [];
+  let k = 0, seat = 0;
+  const ring = sp.crowd ? ringAround(ps, people.length) : null;
+  for (const story of people) {
+    const id = id3d(story), place = sp.crowd ? ring[k] : id === 'boss' && sp.lead ? sp.lead : sp.seats ? sp.seats[seat++] : sp.people?.[Math.min(k, sp.people.length - 1)];
+    k++; if (!place) continue;
+    if (place.keep) continue;
+    if (NPCS[id]) assign.push([id, seatSpot(place)]); else others.push([story, seatSpot(place)]);
+  }
+  return {assign, ps:{...ps, teleport:true}, others};
+}
+// spots in a ring around a point, walkable and not on top of each other (the faint scene and the fire alarm)
+function ringAround(P, n){
+  const spots = [];
+  for (const r of [1.5, 2.2, 2.9, 3.6]) for (let k = 0; k < 16 && spots.length < n; k++) {   // voxel heads are ~.95 wide: keep 1.05 between people so heads never touch
+    const a = k * Math.PI / 8 + .4, x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r;
+    if (free(x, z) && !spots.some(q => Math.hypot(q.x - x, q.z - z) < 1.05)) spots.push({x, z, rot: Math.atan2(P.x - x, P.z - z)});
+  }
+  return spots;
+}
+// people who only appear in events (sếp tổng…): built once from world.js NPC_LOOKS, hidden when the scene ends
+const EXTRA = {};
+function extraChar(id){ if (!EXTRA[id]) { EXTRA[id] = makeChar(Wd.NPC_LOOKS[id] || {}); } EXTRA[id].g.visible = true; return EXTRA[id]; }
+let meBubble = 0; const meBubbleEl = document.createElement('div'); meBubbleEl.className = 'chip quest'; meBubbleEl.innerHTML = ICON.alert; meBubbleEl.hidden = true; meBubbleEl.setAttribute('aria-hidden', 'true');
+document.getElementById('tags').appendChild(meBubbleEl);
+async function runStage(c){
+  const st = c.stage, sp = SPOTS[st.spot]; if (!sp || staging) return;
+  staging = true; closeSheet(); questId = null; cutscene = true; player.path = []; pendingHot = null;
+  meBubble = 99; await wait(reduce ? 600 : 1300); meBubble = 0;                // 1. "!" over your head
+  const card = {eyebrow:`${G.weekdayName(S.day)} · ${st.time}`, title:c.title, sub:sp.name};
+  Wd.paintFade(card); fadeEl.classList.add('on'); await wait(600);               // 2. scene change
+  stageTime = st.time; renderHUD();
+  const {assign, ps, others} = stageAssign(sp, st.people || []);               // 3. everyone in place
+  await sceneGroup(assign, ps, true);
+  const shown = others.map(([story, q]) => { const ch = story === 'client' ? (clientState.phase = 'questWait', client) : extraChar(story);
+    ch.path = []; ch.g.visible = true; ch.g.position.set(q.x, 0, q.z); ch.g.rotation.y = q.rot; return [story, ch]; });
+  focusOn(sp); camTarget.copy(camFocus); cam.zoom = focusZoom(); cam.updateProjectionMatrix();
+  await wait(700); fadeEl.classList.remove('on'); await wait(450);
+  const close = document.getElementById('sheet-close'), body = document.getElementById('sheet-body');   // 4. the story
+  document.getElementById('sheet-eyebrow').textContent = `${G.dayName(S)} · ${st.time} · ${sp.name}`; document.getElementById('sheet-title').textContent = c.title;
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  body.replaceChildren(el('p', null, c.intro), choiceList(c, i => {
+    const res = G.chooseOption(S, c, i); afterChange();
+    body.replaceChildren(...resultNodes(res), el('p', 'note', afternoonPlaces() + '.'));
+    sheetAction(st.button || 'Tiếp tục', () => {                                   // everyone back to their own place
+      close.hidden = false; closeSheet(); cutscene = false; camFocus = null; sceneSit = null; staging = false; stageTime = null;
+      if (sp.player.seat != null) { const t = SEATS[sp.player.seat]; player.g.position.set(t[3], 0, t[4]); }   // off the stool, beside it
+      for (const [id] of assign) release(id);
+      for (const [story, ch] of shown) { if (story === 'client') release('client'); else ch.g.visible = false; }
+      renderHUD();
+    });
+  }));
+  close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
+}
+const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 300) : ms));
+{ const bad = Pl.validatePlacements(PLACEMENTS, 'office', Object.keys(SPOTS)); if (bad.length) console.warn('placements.json:', bad); }
+const updateSlots = Pl.mountSlots({map:'office', anchorOf:id => SPOTS[id]?.anchor, layer:document.getElementById('tags'), save:() => store.save(S), project:(el, [x, y, z]) => place(el, x, y, z)});
+const gatherForVerdict = instant => meetingScene(REVIEW.gather.people, instant);
+// day 10, 08:29: the room opens on a scene (cards.json MO_MEETING.openScene): everyone already sits inside, the story and your choice happen there, then each goes back to their own place
+async function showUnlockScene(u){
+  const os = u.stage || u.openScene;                                               // cards.json stage (spot "meeting"); openScene = saves/data from before 15/11
+  if (!G.roomOpen(S, u.unlocks)) { S.rooms.push(u.unlocks); applyRooms(); save(); }   // the room must exist to be shown; chooseOption confirms it
+  const assign = await meetingScene(os.people, false), close = document.getElementById('sheet-close');
+  document.getElementById('sheet-eyebrow').textContent = os.eyebrow; document.getElementById('sheet-title').textContent = u.title;
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  const body = document.getElementById('sheet-body');
+  body.replaceChildren(el('p', null, u.intro), choiceList(u, i => {
+    const res = G.chooseOption(S, u, i); applyRooms(); afterChange();
+    body.replaceChildren(...resultNodes(res));
+    sheetAction(os.button || 'Về chỗ', () => {
+      close.hidden = false; closeSheet(); cutscene = false; camFocus = null; sceneSit = null;
+      player.g.position.set(SPOTS.meeting.exit[0], 0, SPOTS.meeting.exit[1]); player.path = [];   // back in the corridor by the door
+      for (const [id] of assign) release(id);                                          // everyone walks back to their own place
+      setupMorning();
+    });
+  }));
+  close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
+}
+// day 5, canteen opening (a scene on the MO_CANTEEN choice, data in cards.json): the whole room sits to eat, or you stand by cô Ba while 2-3 queue
+const CANTEEN = F.CANTEEN_SCENE; // the canteen opening scene: where the queue stands, where you stand, the centre
+async function showCanteenScene(sc){
+  if (!sc || !G.roomOpen(S, 'canteen')) return setupMorning();
+  closeSheet(); closeModal(); questId = null; cutscene = true; focusHalf = [8.2, 6.4];
+  const center = new T.Vector3(CANTEEN.center[0], 0, CANTEEN.center[1]);
+  camFocus = innerHeight > innerWidth ? center.clone().add(new T.Vector3(1.2, 0, 1.2)) : center;
+  let assign, ps;
+  if (sc.kind === 'sitAll') {
+    ({assign, ps} = stageAssign(SPOTS.canteen_tables, ['hang', 'linh', 'minh', 'tung']));   // stools: three at one table, one beside the player
+  } else {                                                                         // queue: 2-3 colleagues in a straight line in front of the counter
+    const crew = G.SENIORS.slice().sort(() => Math.random() - .5).slice(0, 2 + Math.floor(Math.random() * 2));
+    assign = crew.map((id, i) => [id, {x:CANTEEN.queue[0], z:CANTEEN.queue[1] + i * .85, rot:Math.PI}]);   // facing the counter
+    ps = {...CANTEEN.behind, teleport:true};                                        // behind the counter, next to cô Ba
+  }
+  await sceneGroup(assign, ps, false);
+  const close = document.getElementById('sheet-close');
+  document.getElementById('sheet-eyebrow').textContent = sc.eyebrow; document.getElementById('sheet-title').textContent = sc.title;
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  document.getElementById('sheet-body').replaceChildren(el('p', null, sc.line));
+  close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
+  sheetAction(sc.button || 'Vào làm thôi', () => {
+    close.hidden = false; closeSheet(); cutscene = false; camFocus = null; sceneSit = null; focusHalf = [6, 5.6];
+    player.g.position.set(CANTEEN.after[0], 0, CANTEEN.after[1]); player.path = [];   // back on the customer side of the counter
+    for (const [id] of assign) release(id);
+    setupMorning();
+  });
+}
+async function showVerdictScene(){
+  if (!G.roomOpen(S, 'meeting')) return showEnd();
+  await gatherForVerdict(!!S.verdictSeen);
+  if (S.verdictSeen) return showEnd();
+  const g = REVIEW.gather, close = document.getElementById('sheet-close');
+  document.getElementById('sheet-eyebrow').textContent = g.eyebrow; document.getElementById('sheet-title').textContent = g.title;
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  document.getElementById('sheet-body').replaceChildren(el('p', null, g.line));
+  close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
+  sheetAction(g.button, () => { close.hidden = false; S.verdictSeen = true; save(); showEnd(); });
+}
+// which ending screen: the review gathers in the meeting room first; burnout starts with you fainting at your spot; being let go goes straight to the card
+const showFinale = () => S.ending === 'review' ? showVerdictScene() : S.ending === 'burnout' && REVIEW.early.burnout.faint ? showFaintScene() : showEnd();
+let fainted = false;
+async function showFaintScene(){
+  const f = REVIEW.early.burnout.faint, wait = ms => new Promise(r => setTimeout(r, ms));
+  closeSheet(); closeModal(); questId = null; cutscene = true; player.path = []; sceneSit = null;
+  focusHalf = [4.5, 3.6]; camFocus = new T.Vector3(player.g.position.x, 0, player.g.position.z);
+  await wait(reduce ? 200 : 1000);
+  player.g.rotation.order = 'YXZ'; fainted = true;                              // keep the heading, fall backwards onto the floor
+  if (reduce) player.g.rotation.x = -Math.PI / 2;
+  else await new Promise(res => { const t0 = performance.now(), step = now => { const k = Math.min(1, (now - t0) / 700); player.g.rotation.x = -Math.PI / 2 * k * k; k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+  await wait(reduce ? 200 : 700);
+  // the others run over and stop in a ring around where you fell (spots must be walkable; wider ring if the room is crowded)
+  const P = player.g.position, spots = ringAround(P, f.people.length);
+  focusHalf = [6.5, 5];
+  const crowd = f.people.map(id3d).filter(id => NPCS[id]).map((id, i) => [id, spots[i] || spots[0]]).filter(([, sp]) => sp);
+  await sceneGroup(crowd, {x: P.x, z: P.z, rot: player.g.rotation.y, teleport: true}, false);
+  await wait(reduce ? 100 : 500);
+  const close = document.getElementById('sheet-close');
+  document.getElementById('sheet-eyebrow').textContent = f.eyebrow; document.getElementById('sheet-title').textContent = f.title;
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  document.getElementById('sheet-body').replaceChildren(el('p', null, f.line));
+  close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
+  sheetAction(f.button || 'Tiếp', () => { close.hidden = false; closeSheet(); showEnd(); });
+}
+// day 40, part 3 (or an early ending): the verdict, the closing scene, then the run's collection and fun numbers
+function showEnd(){
+  const early = REVIEW.early[S.ending], r = early ? null : G.review(S, HANDBOOK, REVIEW); save(); renderHUD();
+  const end = early || r.ending, nodes = []; PROFILE.finish(S, early ? S.ending : r.ending.id);
+  if (r?.bonusLine) nodes.push(el('p', 'note', r.bonusLine), deltaChips(r.bonus));
+  nodes.push(el('p', null, early ? end.verdict : r.verdict), el('p', 'comment', end.scene));
+  const stats = el('div', 'deltas'); for (const k of G.STATS) stats.insertAdjacentHTML('beforeend', `<span class="delta">${G.STAT_NAME[k]} ${S.stats[k]}</span>`);
+  const badges = Object.keys(REVIEW.badges).filter(f => G.hasFlag(S, f)).map(badgeName);
+  const closest = G.NPC_IDS.reduce((a, b) => (S.close[b] > S.close[a] ? b : a));
+  const mg = Object.entries(S.counters.minigames).map(([id, g]) => `${G.minigameById(id)?.name || id}: ${Object.fromEntries(G.minigameGrades())[g]}`);
+  nodes.push(stats,
+    el('p', 'note', `Huy hiệu (${badges.length}): ${badges.join(', ') || 'chưa có'}`),
+    el('p', 'note', `Sổ tay: ${S.missionsDone.length}/${HANDBOOK.missions.length} nhiệm vụ · Mini-game: ${mg.join(' · ') || 'chưa chơi'}`),
+    el('p', 'note', Ho.summaryLine(PROFILE.p, REVIEW, CARDS, S) + (S.gift ? ` Quà mang theo: ${G.giftById(S.gift.id)?.name}${S.gift.npc ? ' (' + G.NPC_NAME[S.gift.npc] + ')' : ''}.` : '')),
+    el('p', 'note', `${S.counters.actions.an_trua_co_ba || 0} bữa cơm cô Ba · ${S.counters.gossipWith.length} người cùng tám chuyện · thân nhất: ${G.NPC_NAME[closest]} (${S.close[closest]})` + (early ? ` · dừng ở ngày ${S.day}` : '')));
+  const cardData = () => { const cat = Ho.catalogue(REVIEW, CARDS), e = Ho.counts(PROFILE.p, cat)[0], bd = Ho.badgeCount(PROFILE.p, cat);
+    return {name: S.name, title: end.title, verdict: early ? end.verdict : r.verdict, scene: end.scene, secret: !!end.secret, early: !!early, endDay: S.day, totalDays: G.TOTAL_DAYS, stats: S.stats, dayLog: S.dayLog,
+      closest: {name: G.NPC_NAME[closest], value: S.close[closest]}, got: {badges: bd[0], badgesTotal: bd[1], endings: e[0], endingsTotal: e[1]},
+      gift: S.gift ? G.giftById(S.gift.id)?.name : null, url: REVIEW.share?.url || ''}; };
+  const text = `${G.playerName(S)} vừa chơi "Sống sót nơi công sở": ${end.title}. ${early ? end.verdict : r.verdict}` + (REVIEW.share?.url ? ' ' + REVIEW.share.url : '');
+  let cardBlob = null;
+  const preview = el('div'); Card.drawCard(cardData()).then(async cv => { cv.style.cssText = 'width:100%;border-radius:12px;border:2px solid var(--ink)'; preview.replaceChildren(cv); cardBlob = await Card.toBlob(cv); }).catch(() => {});
+  const file = () => cardBlob && new File([cardBlob], 'ket-cuc-song-sot-noi-cong-so.png', {type: 'image/png'});
+  const download = () => { const u = URL.createObjectURL(cardBlob), a = document.createElement('a'); a.href = u; a.download = 'ket-cuc-song-sot-noi-cong-so.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+  const saveImg = e => { if (!cardBlob) return; download(); PROFILE.track('share'); e.target.textContent = 'Đã lưu ảnh'; };
+  const share = async e => { if (!cardBlob) return; PROFILE.track('share');
+    try { const f = file(); if (navigator.canShare?.({files: [f]})) await navigator.share({files: [f], text}); else { download(); await navigator.clipboard?.writeText(text); e.target.textContent = 'Đã lưu ảnh và chép lời, dán cho bạn bè nhé'; } } catch { /* the player closed the share sheet */ } };
+  nodes.push(preview);
+  const fb = PROFILE.feedback(() => ({day: S.day, ket_cuc: early ? S.ending : r.ending.id, trang: location.pathname})); if (fb) nodes.push(fb);
+  modal({eyebrow: early ? 'Kết thúc sớm' : `Ngày ${G.TOTAL_DAYS} · Phán quyết` + (end.secret ? ' · Kết cục bí mật' : ''), title:end.title, nodes,
+    actions:[{label:'Lưu ảnh', ghost:true, onClick:saveImg}, {label:'Chia sẻ', ghost:true, onClick:share}, {label:'Chơi lại', onClick:restart}]});
+}
+// "Chơi lại" (end screen, Sổ tay): Ảnh thẻ and Phiếu keep the last choices, then the story (Bỏ qua on every card)
+const restart = () => { closeModal(); closeSheet(); return runOpening(); };
+async function newRun({look, name, gender, gift = null}){
+  cutscene = false; camFocus = null; fainted = false; sceneSit = null; pendingHot = null; focusHalf = [6, 5.6]; document.getElementById('sheet-close').hidden = false;
+  arriveByElevator();                          // the old run may have ended in a room the new run starts with closed (the meeting room)
+  standIn = false; PROFILE.track('run_start'); await store.clear(); S = G.newGame({look, name, gender, startRooms: CARD_DATA.rooms?.start}); if (gift) G.applyGift(S, gift.id, gift.npc); G.startMorning(S, CARDS); applyRooms(); wearLook(look);
+  eventDayCheck();                             // a live event's day waits for day 2 (day 1 is chị Mai's tutorial)
+  for (const id of Object.keys(NPCS)) if (NPCS[id].quest) release(id);
+  if (questId === 'client') release('client');
+  met.clear(); elapsed = 0; tut.reset();       // everyone introduces themselves again; the desk label bounces again
+  closeModal(); afterChange(); setupMorning();
+}
+
+/* -- opening (mo-dau.js): welcome -> Ảnh thẻ hồ sơ -> Phiếu nhân viên mới -> 4 story cards -> Day 1 by the elevator -- */
+let opening = null;                                 // 'welcome' | 'look' | null: an opening screen covers the page, the 3D floor waits
+function openingMode(mode){
+  opening = mode; document.body.classList.toggle('opening', !!mode); cutscene = !!mode;
+  if (mode) { closeSheet(); coach.hide(); }
+  camFocus = null; focusHalf = [6, 5.6];
+}
+// the elevator mirror on "Ảnh thẻ hồ sơ": its own small view with only you in it (no floor behind), drag to turn,
+// then you ease back to face the mirror. shoot(): head and shoulders on the photo backdrop, for the form.
+function makeMirror(host){
+  const r = new T.WebGLRenderer({antialias:true, alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = T.SRGBColorSpace;
+  const sc = new T.Scene(), kit = Wd.makeKit(sc), cm = new T.PerspectiveCamera(26, 1, .1, 50);
+  sc.add(new T.HemisphereLight('#ffffff', '#c9b89b', 1.6));
+  const key = new T.DirectionalLight('#fff5e3', 1.8); key.position.set(3, 6, 8); sc.add(key);
+  const fit = () => { const w = host.clientWidth || 1, h = host.clientHeight || 1; r.setSize(w, h, false); cm.aspect = w / h; cm.updateProjectionMatrix(); };
+  const frame = () => { const k = Wd.BODY_SCALE; cm.position.set(0, 1.2 * k, 6.6 * k); cm.lookAt(0, .95 * k, 0); };   // voxel body: whole person in view, the big head clear of the arch, feet not cut on phones
+  host.prepend(r.domElement); frame(); fit();
+  const ro = new ResizeObserver(fit); ro.observe(host);
+  let me = null, dragX = null, hold = 0, raf = 0, t0 = performance.now();
+  const wrapPi = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  const loop = now => {
+    const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
+    if (me && dragX == null && (hold -= dt) <= 0) { const want = reduce ? 0 : Math.sin(now / 1400) * .35, ry = me.g.rotation;
+      ry.y = want + wrapPi(ry.y - want); ry.y += (want - ry.y) * Math.min(1, dt * 3); }   // the shortest way back to the front
+    r.render(sc, cm); raf = requestAnimationFrame(loop);
+  };
+  const cv = r.domElement;
+  cv.addEventListener('pointerdown', e => { dragX = e.clientX; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (dragX == null || !me) return; me.g.rotation.y += (e.clientX - dragX) * .012; dragX = e.clientX; hold = 1.5; });
+  const up = () => { dragX = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  raf = requestAnimationFrame(loop);
+  return {
+    wear(look){ const ry = me ? me.g.rotation.y : 0; if (me) sc.remove(me.g); me = kit.makeChar(Wd.playerLook(look)); me.g.rotation.y = ry; },
+    shoot(){
+      if (!me) return null;
+      try {
+        me.g.rotation.y = 0; sc.background = new T.Color('#fff2c4');
+        r.setPixelRatio(1); r.setSize(320, 400, false); cm.aspect = .8; cm.updateProjectionMatrix();
+        const k = Wd.BODY_SCALE; cm.position.set(0, 1.3 * k, 4.1 * k); cm.lookAt(0, 1.15 * k, 0); r.render(sc, cm);   // head and shoulders
+        return cv.toDataURL('image/jpeg', .85);
+      } catch { return null; }
+    },
+    close(){ cancelAnimationFrame(raf); ro.disconnect(); r.dispose(); r.forceContextLoss(); cv.remove(); },
+  };
+}
+async function runOpening(){
+  openingMode('look');
+  const {look, photo} = await Op.lookPicker(OPENING, G.lookOf(S), makeMirror);
+  const {name, gender} = await Op.nameForm(OPENING, {name: S?.name || '', gender: S?.gender, photo});
+  const have = Ho.unlockedGifts(PROFILE.p, PERKS.gifts.list), gift = have.length ? await Ho.giftScreen(PERKS.gifts.screen, have, G.NPC_NAME) : null;   // from the second run on: one gift to carry
+  const close = await Op.prologue(OPENING, name);
+  await newRun({look, name, gender, gift}); openingMode(null);
+  await close();
+}
+// a fresh page (not back from the rented room or the shop): the welcome screen first
+async function welcomeScreen(){
+  openingMode('welcome');
+  const resume = hadSave ? `${G.dayName(S)} · ${G.weekdayName(S.day)}${S.name ? ' · ' + S.name : ''}` : null;
+  if (await Op.welcome(OPENING, resume) === 'new') { if (hadSave) PROFILE.forgetEvents(); return runOpening(); }   // "Ván mới" twice = delete the run: its events come back
+  await fillPhieu();
+  openingMode(null); resumeRun();
+}
+// saves from before the opening have no name, saves from before 10/12 no gender: back to the Phiếu (name kept) before playing
+async function fillPhieu(){
+  if (S.name && S.gender) return;
+  openingMode('name');
+  const r = await Op.nameForm(OPENING, {name: S.name || '', gender: S.gender, back: !!S.name}); S.name = r.name; S.gender = r.gender; save();
+  openingMode(null);
+}
+
+/* -- Day-1 tutorial (chị Mai) and first-time tips: one coach bubble, shown only while nothing else is open -- */
+const coach = Op.makeCoach(), TUT = OPENING.tutorial;
+const tut = {done:new Set(), stat:0, ringed:[], reset(){ this.done.clear(); this.stat = 0; }};
+const hideCoach = () => { coach.hide(); ring([]); };
+function ring(els, stat = null){
+  for (const e of tut.ringed) e.classList.remove('coach-ring'); tut.ringed = els; for (const e of els) e.classList.add('coach-ring');
+  if ((statsEl.dataset.focus || null) !== stat) { if (stat) statsEl.dataset.focus = stat; else delete statsEl.dataset.focus; renderHUD(); }
+}
+const say = line => G.fillName(line, S);
+const offBtn = {label:TUT.off, ghost:true, onClick:() => { Op.setGuide({off:true}); hideCoach(); }};
+function tutorialStep(){
+  const st = TUT.steps, d = tut.done;
+  if (S.today.cardId === 'D1' && !S.today.cardDone)
+    return nearId === 'letan' ? {key:'talk', text:say(st.talk), buttons:[offBtn]} : {key:'walk', text:say(st.walk), ring:[goalEl], buttons:[offBtn]};
+  if (G.hasFlag(S, 'co_so_tay') && !d.has('stats')) { const s = st.stats[tut.stat], last = tut.stat === st.stats.length - 1;
+    return {key:'stats' + tut.stat, text:say(s.line), ring:[statsEl], stat:s.stat, buttons:[{label:TUT.next, onClick:() => { if (last) d.add('stats'); else tut.stat++; }}]}; }
+  if (G.hasFlag(S, 'co_so_tay') && !d.has('handbook')) return {key:'handbook', text:say(st.handbook), ring:[hbBtn]};
+  if (nearId && PEOPLE.has(nearId) && nearId !== 'letan' && !met.has(nearId) && !d.has('meet')) return {key:'meet', text:say(st.meet)};
+  if (S.part === 'afternoon' && !S.today.action) return {key:'afternoon', text:say(st.afternoon)};
+  if (S.part === 'evening') return {key:'evening', text:say(st.evening), ring:[leaveBtn]};
+  return null;
+}
+const TIPS = [
+  ['canteen', () => G.roomOpen(S, 'canteen') && S.day > 1],
+  ['trasua', () => S.rooms?.includes('trasua')],
+  ['kpi', () => S.week?.kpi && S.week.kpiSeen],
+  ['special', () => !!S.today.specialId && S.today.specialDone],
+  ['lowPin', () => S.stats.pin < 20],
+  ['close', () => G.NPC_IDS.some(n => S.close[n] >= G.CLOSE_UNLOCK)],
+];
+function tipStep(){
+  if (Op.guide().off) return null;
+  const seen = Op.guide().tips || [], hit = TIPS.find(([id, when]) => !seen.includes(id) && when());
+  if (!hit) return null;
+  const id = hit[0], t = OPENING.tips[id], n = id === 'close' ? G.NPC_IDS.find(x => S.close[x] >= G.CLOSE_UNLOCK) : null;
+  const who = n ? G.NPC_NAME[n] : t.who, text = n ? t.line.replace('{toi}', G.NPC_NAME[n].split(' ')[0].toLowerCase()) : t.line;
+  return {key:'tip:' + id, who, text:say(text), buttons:[{label:TUT.ok, onClick:() => { Op.tipOnce(id); hideCoach(); }}]};
+}
+function updateCoach(){
+  const busy = opening || cutscene || staging || mgRunning || !sheet.hidden || !modalWrap.hidden || !collEl.hidden || fadeEl.classList.contains('on');
+  if (busy) { if (coach.shown) hideCoach(); return; }
+  if (S.day > 1 && Op.guide().started && !Op.guide().done) Op.setGuide({done:true});   // the first day is behind you
+  const on = Op.tutorialOn(S), step = on ? tutorialStep() : tipStep();
+  if (!step) { if (coach.shown) hideCoach(); return; }
+  if (on && !Op.guide().started) Op.setGuide({started:true});
+  if (coach.key !== step.key) { coach.show({key:step.key, who:step.who || TUT.who, text:step.text, buttons:step.buttons}); ring(step.ring || [], step.stat || null); }
+}
+
+
+/* -- handbook + closeness panels -- */
+hbBtn.onclick = () => {
+  tut.done.add('handbook');
+  const list = el('div');
+  for (const m of HANDBOOK.missions) {
+    const done = S.missionsDone.includes(m.id), [a, b] = G.missionProgress(S, m.goal);
+    const row = el('div', 'mission' + (done ? ' done' : ''));
+    row.innerHTML = `<i class="tick">${done ? '✓' : ''}</i><span></span><small>${done ? effectText(m.reward) : b > 1 ? `${a}/${b}` : ''}</small>`;
+    row.querySelector('span').textContent = m.title; list.appendChild(row);
+  }
+  let armed = false;
+  modal({eyebrow:'Xong cả 10 mới được lên Junior', title:'Sổ tay nhân viên mới', nodes:[list], actions:[
+    {label:'Chơi lại từ đầu', ghost:true, onClick:e => { if (armed) { PROFILE.forgetEvents(); return restart(); } armed = true; e.target.textContent = 'Bấm lần nữa để xóa ván này'; }},
+    {label:'Đóng', onClick:closeModal}]});
+};
+document.getElementById('open-friends').onclick = () => {
+  const list = el('div'), tiers = G.perkData().tiers;
+  for (const n of G.NPC_IDS) { const v = S.close[n], row = el('div', 'friend');
+    row.innerHTML = `<span></span><span class="bar"><i style="width:${v}%"></i>${tiers.map(x => `<s style="left:${x}%"></s>`).join('')}</span><span class="val">${v}</span>`; row.querySelector('span').textContent = G.NPC_NAME[n]; list.appendChild(row);
+    for (const p of G.perksFor(n)) { const on = v >= p.at, line = el('div', 'perk' + (on ? ' on' : ''));   // two perks per person: faint until closeness reaches it
+      line.append(el('b', null, `${p.at} · ${p.name}`), el('span', null, on ? (p.effect.once && G.perkUsed(S, p.id) ? ' Đã dùng trong ván này.' : ' ' + p.line) : ' Mở ở ' + p.at + ' điểm.')); list.appendChild(line); }
+    if (v >= tiers.at(-1)) list.appendChild(el('div', 'perk on', `${tiers.at(-1)} · ${G.perkData().title80}`)); }
+  modal({eyebrow:'Thân 40 mở chuyện riêng, 40 và 60 mở đặc quyền', title:'Thân thiết', nodes:[list], actions:[{label:'Đóng', onClick:closeModal}]});
+};
+const collEl = document.getElementById('collection');   // Bộ sưu tập: the so.css book, drawn by ho-so.js
+document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname})); };
+modalWrap.addEventListener('keydown', e => { if (e.key === 'Escape' && modalEl.querySelector('.row .btn:last-child')?.textContent === 'Đóng') closeModal(); });
+
+// talking: today's card first; every talk counts for "Chào hỏi cả công ty"
+function gameTalk(id){
+  if (PEOPLE.has(id) && id !== 'letan') tut.done.add('meet');
+  if (PEOPLE.has(id) || id === 'chef') { G.recordTalk(S, storyId(id)); afterChange(); }
+  if (id === questId && S.part === 'morning' && !S.today.cardDone) { openCard(id); return true; }
+  return false;
+}
+wearLook(G.lookOf(S));
+for (const id of Object.keys(HOT).filter(k => HOT[k].lock)) HOT[id].text = CARD_DATA.rooms?.lockedSigns?.[HOT[id].lock] || 'Phòng này chưa mở.';
+applyRooms(); dressForToday();
+// resume exactly where the save left off
+// live event with firstOpen (su-kien.json, Lily 19/11): each player meets its special day once, on this morning if the story has not
+// started yet, otherwise on the next ordinary working morning. The profile remembers it once played; a draft (?thu=) never counts.
+function eventDayCheck(){
+  if (standIn || DRAFT) return;
+  for (const e of G.liveEvents()) {
+    if (!e.firstOpen || PROFILE.eventDone(e.id)) continue;
+    const r = G.queueEventDay(S, CARDS, e.firstOpen);
+    if (r === 'done') PROFILE.markEvent(e.id, S.runId);
+    if (r === 'later' && S.part !== 'over' && S.day > 1 && !S.today.eventSoonTold) { S.today.eventSoonTold = true; notify(e.soon); }
+    save();
+  }
+}
+function resumeRun(){
+  eventDayCheck();
+  if (G.isAtHome(S)) goHome();                  // evening after 17:55 or the weekend: that happens in the rented room
+  else if (S.part === 'evening' && !fromShop) showEvening(); // back from the shop after the afternoon: "Tan làm" waits on its button
+  else if (S.part === 'over') showFinale();
+  else setupMorning();
+}
+if (DRAFT) resumeRun(); else if (fromHome || fromShop) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
+afterChange();
+if (S.today.wake?.pin && !S.today.wakeShown) { S.today.wakeShown = true; notify(`Ngủ dậy: Pin +${S.today.wake.pin}`); save(); } // the room sent us here the morning after
+// arriving from the rented room: the room's "Sáng hôm sau" card (already on screen) fades out on the office
+if (fromHome && !G.isAtHome(S)) {
+  Wd.paintFade(Wd.morningCard(G.weekdayName(S.day), S.day));
+  fadeEl.style.transition = 'none'; fadeEl.classList.add('on'); fadeEl.offsetWidth; fadeEl.style.transition = '';
+  setTimeout(() => fadeEl.classList.remove('on'), 700);
+} else if (fromShop) {                         // back from the milk tea shop: out of the elevator, the shop's card fades out
+  fadeEl.style.transition = 'none'; fadeEl.classList.add('on'); fadeEl.offsetWidth; fadeEl.style.transition = '';
+  setTimeout(() => fadeEl.classList.remove('on'), 700);
+} else fadeEl.classList.remove('on');
+
+/* ---------- Loop ---------- */
+let followK = 1;
+function resize(){
+  const w = innerWidth, h = innerHeight, a = w/h; renderer.setSize(w, h, false);
+  const f = a >= 1 ? Math.max(18 / a, 10.8) : 7.5 / a; followK = a >= 1 ? .25 : 1;
+  Object.assign(cam, {left:-f*a, right:f*a, top:f, bottom:-f}); cam.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+let nearId = null, t0 = performance.now(), lastRoom = null, elapsed = 0, evIdle = 0;
+const INTRO_S = 10; // the desk label shows (bouncing) for the first 10 s, then behaves like every other spot
+const v3 = new T.Vector3();
+const place = (el, x, y, z) => { v3.set(x, y, z).project(cam);
+  el.style.left = ((v3.x+1)/2*innerWidth) + 'px'; el.style.top = ((1-v3.y)/2*innerHeight) + 'px';
+  return Math.abs(v3.x) <= 1 && v3.y <= .97 && v3.y >= -1; };
+function tick(now){
+  const dt = Math.min(.05, (now - t0)/1000); t0 = now; elapsed += dt; const speed = 3.4; let moving = false;
+  const pos = player.g.position;
+  let kx = 0, kz = 0;
+  if (cutscene) keys.clear();
+  if (keys.has('w')||keys.has('arrowup')) { kx -= 1; kz -= 1; }
+  if (keys.has('s')||keys.has('arrowdown')) { kx += 1; kz += 1; }
+  if (keys.has('a')||keys.has('arrowleft')) { kx -= 1; kz += 1; }
+  if (keys.has('d')||keys.has('arrowright')) { kx += 1; kz -= 1; }
+  if (kx || kz) {
+    const l = Math.hypot(kx, kz), dx = kx/l*speed*dt, dz = kz/l*speed*dt;
+    if (free(pos.x + dx, pos.z)) pos.x += dx; if (free(pos.x, pos.z + dz)) pos.z += dz;
+    player.g.rotation.y = Math.atan2(kx, kz); moving = true; closeSheet();
+  } else if (player.path.length) {
+    moving = stepChar(player, dt, speed);
+    if (!player.path.length && pendingHot) { const id = pendingHot; pendingHot = null; if (hotActive(id)) openSheet(id); }
+  }
+  animateWalk(player, moving, dt);
+  if (sceneSit != null) sitPose(player, true, sceneSit);
+  if (fainted) player.g.position.y = player.lie;                                        // lying on the floor, not through it
+  updateClient(dt);
+  updateSeniors(dt);
+  updateQuests(dt);
+  for (const [id, n] of Object.entries(NPCS)) if (!n.wander && !n.quest) { if (engaged(id)) faceP(n.c); else n.c.g.rotation.y = n.rot; }
+  const br = reduce ? 0 : Math.sin(now/600)*.015;
+  Object.values(NPCS).forEach((n, i) => n.c.parts.head.position.y = n.c.headY + (i%2 ? br : -br));
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.hidden = true; }
+  else if (toastQueue.length) toast(toastQueue.shift());
+  // staged midday event (cards.json when "midday"): once the morning is over and nothing is on screen, it starts by itself
+  const ev = !staging && !cutscene && !mgRunning && sheet.hidden && modalWrap.hidden && collEl.hidden && !fadeEl.classList.contains('on') ? G.todaysEvent(S, CARDS) : null;
+  if (ev) { evIdle += dt; if (evIdle > 1.2) { evIdle = 0; runStage(ev); } } else evIdle = 0;
+  updateSlots();
+  updateCoach();
+  if (meBubble > 0) { meBubble -= dt; meBubbleEl.hidden = !place(meBubbleEl, pos.x, Wd.TAG_Y + pos.y, pos.z); } else meBubbleEl.hidden = true;
+  // HUD room name
+  const room = roomAt(pos.x, pos.z), rn = room ? room.name : 'Hành lang';
+  if (rn !== lastRoom) { lastRoom = rn; document.getElementById('room-name').textContent = F.label + ' · ' + rn; if (room) { G.recordRoom(S, room.id); afterChange(); } }
+  // camera follow
+  if (camFocus) v3.copy(camFocus); else v3.set(CENTER.x + (pos.x - CENTER.x)*followK, 0, CENTER.z + (pos.z - CENTER.z)*followK);
+  camTarget.lerp(v3, reduce ? 1 : Math.min(1, dt*3));
+  const zoomTo = camFocus ? focusZoom() : 1;                                   // verdict scene: the meeting room fills the screen
+  if (Math.abs(cam.zoom - zoomTo) > .002) { cam.zoom += (zoomTo - cam.zoom) * (reduce ? 1 : Math.min(1, dt*2)); cam.updateProjectionMatrix(); }
+  cam.position.copy(camTarget).add(camOffset); cam.lookAt(camTarget);
+  // nearest hotspot
+  nearId = null; let best = 1.4;
+  for (const id of Object.keys(HOT)) { if (!hotActive(id)) continue; const a = hotAt(id), d = Math.hypot(a[0]-pos.x, a[1]-pos.z); if (d < best) { best = d; nearId = id; } }
+  for (const [id, el] of Object.entries(tagEls)) {
+    const on = place(el, ...anchorOf(id)) && hotActive(id); el.hidden = !on;
+    const near = id === nearId;
+    const intro = id === 'desk' && elapsed < INTRO_S && !near && S.day === 1;
+    const quest = id === questId && S.part === 'morning' && !S.today.cardDone;                    // today's card: bouncing "!"
+    const task = !quest && S.part === 'afternoon' && !S.today.action && !!TASK_TAG[id];        // afternoon places light up
+    const gos = !quest && isGossip(id) && (near || NPCS[id].wander.sitAge < 3), state = [near, gos, intro, quest, task].join('|'); // bubble shows 3 s after sitting down, then hides (back when you walk up)
+    if (el.dataset.state !== state) { el.dataset.state = state; el.classList.toggle('near', near); el.classList.toggle('gossip', gos); el.classList.toggle('intro', intro); el.classList.toggle('quest', quest); el.classList.toggle('task', task);
+      const label = quest ? ICON.alert : task ? TASK_TAG[id] : PEOPLE.has(id) ? (gos ? ICON.dots : 'Nói chuyện') : intro ? HOT[id].tag : HOT[id].act || HOT[id].tag;
+      el.innerHTML = label + (near && !gos && !quest ? '<kbd> · E / chạm</kbd>' : ''); }
+    if ((PEOPLE.has(id) || HOT[id].act) && !near && !gos && !intro && !quest && !task) el.hidden = true; // no floating label; prompt only when close
+    if (cutscene) el.hidden = true;                                                     // verdict scene: no prompts over the meeting
+  }
+  leaveBtn.hidden = !(S.part === 'evening' && sheet.hidden && modalWrap.hidden && collEl.hidden);
+  animateLook(performance.now() / 1000);
+  if (!opening) renderer.render(scene, cam);                                  // an opening screen covers the floor
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+// Practice: every mini-game on its own, nothing is saved. Opened by the "Mini-game" button, or by a link ?thu=<id>[&flags=a,b] (ids: minigames.json)
+const practiceFlags = game => [...new Set((game.questions || []).flatMap(q => q.answers.map(a => a.needFlag)).filter(Boolean))]; // every badge answer is playable
+async function practice(game, flags = practiceFlags(game)){
+  if (mgRunning) return; mgRunning = true; closeModal(); closeSheet();
+  const res = await runMinigame(game, {eyebrow: 'Chơi thử · ' + game.name, hasFlag: f => flags.includes(f), badgeName});
+  mgRunning = false;
+  const grade = G.gradeOf(game, res.score), gradeName = Object.fromEntries(G.minigameGrades())[grade];
+  modal({eyebrow: 'Chơi thử · không lưu vào ván', title: `${game.name}: ${gradeName}`,
+    nodes: [el('p', null, res.detail), el('p', 'comment', game.lines?.[grade] || '')],
+    actions: [{label: 'Chơi lại', onClick: () => practice(game, flags)}, {label: 'Danh sách', ghost: true, onClick: openMinigameMenu}, {label: 'Đóng', ghost: true, onClick: closeModal}]});
+}
+const KIND_NAME = {sort: 'Phân loại', schedule: 'Xếp lịch', quiz: 'Hỏi đáp'};
+function openMinigameMenu(){
+  const list = el('div', 'choices');
+  for (const g of G.minigameList()) {
+    const b = el('button', 'choice'); b.innerHTML = '<b>' + (KIND_NAME[g.kind] || g.kind) + '</b>'; b.append(g.name);
+    b.appendChild(el('small', null, `Ngày mốc ${(g.days || []).join(', ')} · ${g.howto ? g.howto.split('. ')[0] : ''}`));
+    b.onclick = () => practice(g); list.appendChild(b);
+  }
+  modal({eyebrow: 'Chơi thử, không ảnh hưởng ván đang chơi', title: 'Kho mini-game', nodes: [list], actions: [{label: 'Đóng', onClick: closeModal}]});
+}
+document.getElementById('open-minigames').onclick = openMinigameMenu;
+{ const q = new URLSearchParams(location.search), g = G.minigameById(q.get('thu') || window.__THU);
+  if (g) setTimeout(() => practice(g, q.has('flags') ? q.get('flags').split(',').filter(Boolean) : window.__THUFLAGS ? window.__THUFLAGS.split(',') : undefined), 600); }
+window.__ready = true;
+}

@@ -59,7 +59,7 @@ Giới hạn gói miễn phí D1: 100.000 dòng ghi và 5 triệu dòng đọc m
 
 | Thư mục | Nội dung |
 |---|---|
-| `visual-design/` | Mã game: `tang-intern.html` (màn chính), `phong-tro.html`, `tra-sua.html`, `engine.js` (luật chơi), `world.js` (dựng thế giới 3D), `minigames.js`, `noi-that.js` (đồ trong phòng trọ), `so.css` (khung "cuốn sổ" dùng chung cho Chợ Trọ và Bộ sưu tập), `gop-y.js` (hộp góp ý), `so-lieu.html` (dashboard); cùng ảnh mẫu thiết kế và câu thoại NPC |
+| `visual-design/` | Mã game: `tang-intern.html` (màn chính, chỉ gọi khung trang với bản đồ tầng 1), `van-phong.js` + `van-phong.css` (khung trang văn phòng dùng chung cho mọi tầng: HUD, hộp thoại, vòng một ngày, cảnh dàn dựng), `ban-do-intern.js` (bản đồ tầng 1: phòng, đồ đạc, người, điểm bấm, câu thoại), `phong-tro.html`, `tra-sua.html`, `engine.js` (luật chơi), `world.js` (dựng thế giới 3D), `minigames.js`, `noi-that.js` (đồ trong phòng trọ), `so.css` (khung "cuốn sổ" dùng chung cho Chợ Trọ và Bộ sưu tập), `gop-y.js` (hộp góp ý), `so-lieu.html` (dashboard); cùng ảnh mẫu thiết kế và câu thoại NPC |
 | `kich-ban/` | Dữ liệu kịch bản: `cards.json` (lá kịch bản), `handbook.json`, `minigames.json`, `danh-gia.json`, `su-kien.json` (event theo ngày thật, tự bật/tắt), tài liệu cấu trúc |
 | `kich-ban/mo-phong/` | Bot chơi thử để cân bằng game: `node kich-ban/mo-phong/mo-phong.mjs` (cần Node 18+) |
 | `build.sh` | Tạo thư mục `dist/` chơi được |
