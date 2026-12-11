@@ -107,7 +107,8 @@ const hotActive = id => { if (id === 'client') return client.g.visible;
   if (!NPCS[id] && HOT_PLACE[id] && G.placeOffToday(S, HOT_PLACE[id])) return false;   // a place with nothing to do this afternoon (mất điện: the desk) is locked, not a box of greyed-out buttons
   if (HOT[id].lock) return !G.roomOpen(S, HOT[id].lock);
   if (HOT[id].look) return lookNow === HOT[id].look;                   // a thing that only exists on that day's look (the well)
-  return G.roomOpen(S, roomAt(...HOT[id].at)?.id); }; // a closed room's people and things are out of reach
+  const q = NPCS[id]?.quest && NPCS[id].c.g.position;                // someone called to today's card: the room they stand in now, not their desk's (chị Linh, Junior run downstairs: her desk is in the closed Phòng Intern)
+  return G.roomOpen(S, roomAt(...(q ? [q.x, q.z] : HOT[id].at))?.id); }; // a closed room's people and things are out of reach
 const hotAt = id => { if (id === 'client') return [client.g.position.x + .7, client.g.position.z + .75];
   const n = NPCS[id]; if (n?.quest) { const p = n.c.g.position; return [p.x + .7, p.z + .75]; }
   if (n?.wander && n.wander.phase !== 'desk') { const p = n.c.g.position, s = n.wander.seat; return s && n.wander.phase === 'sitting' ? [s[3], s[4]] : [p.x + .7, p.z + .75]; }
@@ -355,7 +356,7 @@ function summon(id, spot){
 function release(id){
   const n = NPCS[id];
   if (id === 'client') { if (client.g.visible) { planPath(client, ELEV[0], ELEV[1] + .3); clientState.phase = 'leave'; } return; }
-  if (n?.quest) { n.quest.phase = 'returning'; planPath(n.c, n.at[0], n.at[1]); }
+  if (n?.quest) { n.quest.phase = 'returning'; planPath(n.c, ...(n.quest.guest ? [ELEV[0], ELEV[1] + .3] : n.at)); }
 }
 function updateQuests(dt){
   for (const [id, n] of Object.entries(NPCS)) {
@@ -365,7 +366,7 @@ function updateQuests(dt){
       else if (!moving) q.phase = 'waiting'; }
     else if (q.phase === 'waiting') faceP(n.c);
     else if (q.phase === 'returning') { moving = stepChar(n.c, dt, 2.4);
-      if (!moving) { n.c.g.position.set(n.at[0], 0, n.at[1]); n.c.g.rotation.y = n.rot; delete n.quest; if (n.wander) { n.wander.phase = 'desk'; n.wander.timer = rand(8, 18); } } }
+      if (!moving) { n.c.g.position.set(n.at[0], 0, n.at[1]); n.c.g.rotation.y = n.rot; if (q.guest) n.c.g.visible = false; delete n.quest; if (n.wander) { n.wander.phase = 'desk'; n.wander.timer = rand(8, 18); } } }   // a guest is gone, back up in the elevator
     animateWalk(n.c, moving, dt);
     if (q.phase === 'seated') sitPose(n.c, true, q.spot?.y ?? .53);                  // on a meeting-room chair
   }
@@ -472,8 +473,11 @@ function waitFor(npc, room){
   if (!onMap(room)) return;
   if (npc === 'client' && F.CLIENT) { questId = 'client'; summonClient(WAIT[room]); }
   else if (!npc || !NPCS[id3d(npc)]) questId = ROOM_SPOT[room];                  // nobody of this map (sếp tổng, chị Hiền): the card opens at the room's spot
-  else { questId = id3d(npc); const n = NPCS[questId]; n.c.g.visible = true;
-    if (HOME_ROOM[questId] !== room) summon(questId, WAIT[room]);
+  else { questId = id3d(npc); const n = NPCS[questId];
+    const guest = n.runs && !n.runs.includes(RUN_FLOOR);                           // works on another floor this run (chị Linh, anh Tùng moved up): comes down by elevator, like the client
+    if (guest && !n.quest) { n.c.g.position.set(ELEV[0], 0, ELEV[1]); n.c.g.rotation.y = 0; }
+    n.c.g.visible = true;
+    if (HOME_ROOM[questId] !== room || guest) { summon(questId, WAIT[room]); n.quest.guest = guest; }
     else if (n.wander) summon(questId, n.at); }                                   // a wanderer waits at their own desk
 }
 // 08:29 special day (cards.json type special_day): the news, one choice, today's rules in a note; then the normal morning
