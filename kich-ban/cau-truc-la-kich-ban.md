@@ -168,3 +168,10 @@ Một engine cho cả hai tầng (Plan story: "xây thêm tầng trên cùng m�
 - Sổ tay thêm kiểu `flag`, `kpi_done`, `minigame_grade`, `closeness_any` có `npcs`.
 - Kiểm tra: `node mo-phong/kiem-tra-junior.mjs` (71 mục). Bot bằng engine thật: `N=2000 node mo-phong/choi-thu-junior.mjs`.
 - Còn trống, chờ doc: câu chị Vy giao KPI và câu khen/nhắc (8 KPI chưa có `lineOk`/`lineFail`), câu kết quả cho 1:1, Dạy intern, Giao việc, Học dùng AI, nội dung mini-game tầng 2, màn 360 độ, đặc quyền E_VY, E_KHOA, E_TUNG, E_LINH (bot mô phỏng cũng chưa tính).
+
+## Tầng Junior: hồ sơ, màn chào, màn kết thúc (11/12/2026)
+- Hồ sơ (`ho-so.js`): những gì ván Junior mở được ghi kèm tên tầng (`junior.ky_cuu`, `junior.giu_nu_cuoi`, `junior.<id lá>`), vì hai tầng có vài id trùng mà không cùng nghĩa (burnout, fired, than_voi_tung, than_voi_linh, EO_THANG_MAY). Tầng 1 giữ id trần nên hồ sơ cũ đọc như trước. Quà cho ván tầng 1 sau (`than-thiet.json`) chỉ nhìn các ván tầng 1.
+- Bộ sưu tập hiện bộ của tầng đang chơi: ván Junior thấy 9 kết cục (7 tự nhận và 2 bắt buộc), 13 huy hiệu, lá của `cards-junior.json`; ô chưa mở dùng `hint` của từng kết cục.
+- Màn kết thúc Junior theo `danh-gia-junior.json` `text.after`: "Đã phá giải x/7 kết cục tầng Junior. Còn y." (đủ 7 thì câu bảng lương), thẻ chia sẻ (nhãn "TẦNG 2 · JUNIOR", ô ngày bằng số ngày của ván), nút "Ván mới ở tầng 2". Hộp xác nhận nhận lời mời theo `text.confirm` ("Nhận và kết thúc" bấm hai lần, "Chơi tiếp").
+- Màn chào: người chơi đã lên Junior (kết cục `junior` ở tầng 1, hoặc đã mở gì đó ở tầng 2) có thêm nút "Ván mới ở tầng 2", và nút "Ván mới" đổi thành "Ván mới ở tầng 1". Ván Junior đang chơi hiện "Tầng Junior · Ngày n" dưới "Đi làm tiếp" và đưa thẳng lên tầng 2. Kết cục `junior` ở tầng 1 có nút "Lên tầng 2" (giữ tên, ngoại hình, phòng trọ).
+- Ván Junior xuống tầng 1 chỉ thấy nhãn việc chiều ở chỗ ván đó có việc (căng tin).

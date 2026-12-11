@@ -1,7 +1,7 @@
 // Hồ sơ người chơi (profile): what the player has collected across runs. Kept apart from the save of one run:
 // "Chơi lại" clears the run, never this. Same three-op store as the save (load / save / clear), so a server can replace it later.
 // Pure logic first (emptyProfile, sync, finish, newThisRun), then the browser store, then the collection screen.
-import {hasFlag} from './engine.js';
+import {hasFlag, floorOf, FLOOR_FILES} from './engine.js';
 import {iconSvg} from './bieu-tuong.js';   // one picture per collection item; an item with none falls back to a generic one of its group
 import {feedbackNode} from './gop-y.js';
 
@@ -18,27 +18,34 @@ export const emptyProfile = () => ({
 });
 
 const keyOf = (kind, id) => kind + ':' + id;
+// what a run of an upper floor collects is kept under its floor's name ('junior.ky_cuu'): the two floors share a few ids (burnout,
+// fired, than_voi_tung, EO_THANG_MAY) that are not the same thing. Floor 1 keeps bare ids, so older profiles read as before.
+export const floorPrefix = floor => (floor && floor !== 'intern' ? floor + '.' : '');
+// an upper floor this player has reached: the ending named after it on the floor below (danh-gia.json "junior"), or anything collected there
+export const reachedFloor = (p, floor) => (p.endings[floor] || 0) > 0 || Object.keys(p.seen).some(k => k.slice(2).startsWith(floorPrefix(floor)));
 function mark(p, kind, id, runId) { const k = keyOf(kind, id); if (!(k in p.seen)) { p.seen[k] = runId; return true; } return false; }
 
 // Union what this run shows into the profile. s.played (cards answered) falls back to s.used for saves made before it existed.
 export function sync(p, s, {badges = []} = {}) {
   let changed = false;
   s.runId ||= 'old' + (s.day || 0) + (s.name || '');
-  for (const f of badges) if (hasFlag(s, f) && !p.badges.includes(f)) { p.badges.push(f); mark(p, 'b', f, s.runId); changed = true; }
-  for (const id of s.played || s.used || []) if (!p.played.includes(id)) { p.played.push(id); mark(p, 'p', id, s.runId); changed = true; }
+  const ns = floorPrefix(floorOf(s));
+  for (const f of badges) if (hasFlag(s, f) && !p.badges.includes(ns + f)) { p.badges.push(ns + f); mark(p, 'b', ns + f, s.runId); changed = true; }
+  for (const id of s.played || s.used || []) if (!p.played.includes(ns + id)) { p.played.push(ns + id); mark(p, 'p', ns + id, s.runId); changed = true; }
   for (const [n, v] of Object.entries(s.close || {})) if (v > (p.best[n] || 0)) { p.best[n] = v; changed = true; }
   const low = Object.values(s.dayLog || {}).filter(d => d.r).length;
   if (low >= 5 && !p.ever.lowPin) { p.ever.lowPin = true; changed = true; }
-  if (s.day > p.counters.lastDay) { p.counters.lastDay = s.day; changed = true; }
+  if (!ns && s.day > p.counters.lastDay) { p.counters.lastDay = s.day; changed = true; }   // the furthest day of floor 1's 40
   return changed;
 }
 
-// A run reached its end screen: counted once per runId.
+// A run reached its end screen: counted once per runId. endingId is the floor's own id (danh-gia*.json); an upper floor's is kept under its name.
 export function finish(p, s, endingId) {
   if (p.runs.some(r => r.id === s.runId)) return false;
   sync(p, s, {badges: []});
+  const ns = floorPrefix(floorOf(s)); endingId = ns + endingId;
   p.endings[endingId] = (p.endings[endingId] || 0) + 1; mark(p, 'e', endingId, s.runId);
-  if (endingId === 'burnout') p.ever.burnout = true;
+  if (endingId === 'burnout') p.ever.burnout = true;   // the gifts for floor 1's next run (than-thiet.json) look at floor 1's own runs
   if (endingId === 'junior' && s.home) p.home = JSON.parse(JSON.stringify(s.home));   // the room the Junior floor starts from (engine.js startJuniorHome, Lily 22/11)
   p.counters.runsFinished++;
   p.runs.push({id: s.runId, day: s.day, ending: endingId, stats: {...s.stats}, meals: s.counters?.actions?.an_trua_co_ba || 0, gift: s.gift || null});
@@ -135,28 +142,34 @@ export async function open({badges = [], store = new BrowserProfileStore()} = {}
 }
 
 /* ---------- Collection screen: the book of so.css with tabs Kết cục / Huy hiệu / Câu chuyện; what is not found yet is a "?" tile with one hint ---------- */
-// Every list: [{id, name, line?}] built from the game data, in the order the data has them.
-export function catalogue(rv, cards) {
-  const item = c => ({id: c.id, name: c.title, line: c.intro});
+// Every list: [{id, key, name, line?}] built from the game data of one floor, in the order the data has them. id: the data's own id
+// (its picture, its hint); key: the id in the profile (floorPrefix). Floor 1: danh-gia.json endings + early; tầng Junior:
+// danh-gia-junior.json endings (the 7 an invitation brings) + forced (burnout, fired).
+export function catalogue(rv, cards, floor = null) {
+  const ns = floorPrefix(floor), it = (id, name, line) => ({id, key: ns + id, name, line});
+  const item = c => it(c.id, c.title, c.intro);
   const byType = t => cards.filter(c => c.type === t && !c.event).map(item);   // event cards have their own list
   const ofEvent = cards.filter(c => c.event).map(item);
+  const others = rv.early ? Object.entries(rv.early).map(([id, e]) => ({...e, id})) : rv.forced || [];
   return [
-    {kind: 'e', name: 'Kết cục', items: [...rv.endings.map(e => ({id: e.id, name: e.title, line: e.verdict})), ...Object.entries(rv.early).map(([id, e]) => ({id, name: e.title, line: e.verdict}))]},
-    {kind: 'b', name: 'Huy hiệu', short: 'Ở công ty', items: badgeList(rv, null)},
+    {kind: 'e', name: 'Kết cục', items: [...rv.endings, ...others].map(e => it(e.id, e.title, e.verdict))},
+    {kind: 'b', name: 'Huy hiệu', short: 'Ở công ty', items: badgeList(rv, null, ns)},
     {kind: 'p', name: 'Chuyện ở trọ và ở công ty', items: byType('event'), short: 'Ở trọ, ở công ty', note: 'Sự kiện bất ngờ buổi tối ở phòng trọ và giữa buổi ở công ty'},
     {kind: 'p', name: 'Ngày đặc biệt', items: byType('special_day')},
     {kind: 'p', name: 'Chuyện riêng của mỗi người', short: 'Chuyện riêng', items: byType('character_event')},
-    {kind: 'b', name: 'Phong cách phòng trọ', short: 'Phòng trọ', items: badgeList(rv, 'phong_cach')},   // Lily 18/11: a whole room style bought in Chợ Trọ
+    {kind: 'b', name: 'Phong cách phòng trọ', short: 'Phòng trọ', items: badgeList(rv, 'phong_cach', ns)},   // Lily 18/11: a whole room style bought in Chợ Trọ
     {kind: 'p', name: 'Chuyện trong event', short: 'Event', items: ofEvent, note: 'Chỉ gặp khi event đang diễn ra (su-kien.json)'},   // Lily 19/11: Giếng thần
-    {kind: 'b', name: 'Huy hiệu event', short: 'Event', items: badgeList(rv, 'su_kien')},
+    {kind: 'b', name: 'Huy hiệu event', short: 'Event', items: badgeList(rv, 'su_kien', ns)},
   ];
 }
 // badges of one group (danh-gia.json badges[].group; null = the work badges anh Tuấn reads)
-const badgeList = (rv, group) => Object.entries(rv.badges).filter(([, b]) => (b.group || null) === group).map(([id, b]) => ({id, name: b.name, line: b.line}));
+const badgeList = (rv, group, ns = '') => Object.entries(rv.badges).filter(([, b]) => (b.group || null) === group).map(([id, b]) => ({id, key: ns + id, name: b.name, line: b.line}));
 // [got, total] over every badge list, for the end screen and the share card
 export const badgeCount = (p, cat) => counts(p, cat.filter(sec => sec.kind === 'b')).reduce((a, [g, t]) => [a[0] + g, a[1] + t], [0, 0]);
-const has = (p, kind, id) => kind === 'e' ? (p.endings[id] || 0) > 0 : kind === 'b' ? p.badges.includes(id) : p.played.includes(id);
-export const counts = (p, cat) => cat.map(sec => [sec.items.filter(i => has(p, sec.kind, i.id)).length, sec.items.length]);
+const has = (p, kind, key) => kind === 'e' ? (p.endings[key] || 0) > 0 : kind === 'b' ? p.badges.includes(key) : p.played.includes(key);
+export const counts = (p, cat) => cat.map(sec => [sec.items.filter(i => has(p, sec.kind, i.key)).length, sec.items.length]);
+// [got, total] of the endings an invitation brings on an upper floor (danh-gia-junior.json endings): "Đã phá giải 3/7"
+export const offerEndingsGot = (p, rv, floor) => [rv.endings.filter(e => has(p, 'e', floorPrefix(floor) + e.id)).length, rv.endings.length];
 
 let cssDone = false;
 function css() {
@@ -193,17 +206,19 @@ function moreNode(p, h, context) {
   return more;
 }
 // wrap: the page's empty, hidden <div class="cat-wrap">. The book closes with × or Escape; the page reads wrap.hidden to pause the game meanwhile.
-export function openCollection(wrap, p, rv, cards, runId = null, h = null, context) {
+// floor: the run's floor; the book shows that floor's collection (an upper floor names itself in the title).
+export function openCollection(wrap, p, rv, cards, runId = null, h = null, context, floor = null) {
   css();
   const tabList = h ? [...TABS, {name: 'Góp ý', more: true}] : TABS;
   let more = null;   // built once, so a half-written note survives switching tabs
-  const cat = catalogue(rv, cards), hints = rv.collection?.hints || {}, isNew = (k, id) => runId && p.seen[keyOf(k, id)] === runId;
+  const cat = catalogue(rv, cards, floor), isNew = (k, key) => runId && p.seen[keyOf(k, key)] === runId;
+  const hints = {...Object.fromEntries(rv.endings.filter(e => e.hint).map(e => [e.id, e.hint])), ...rv.collection?.hints};   // tầng Junior: each ending carries its hint
   const st = {tab: 0, sec: -1, sel: null};   // sec -1 = every list of the tab
   const book = mk('div', 'book'), tabs = mk('nav', 'tabs'), page = mk('div', 'page card'), x = mk('button', 'x', '×');
   const prog = mk('div', 'prog'), chips = mk('div', 'cats text'), grid = mk('div', 'grid'), detail = mk('div', 'detail');
   book.setAttribute('role', 'dialog'); book.setAttribute('aria-modal', 'true'); book.setAttribute('aria-label', 'Bộ sưu tập');
   tabs.setAttribute('role', 'tablist'); x.setAttribute('aria-label', 'Đóng'); chips.setAttribute('role', 'group');
-  const head = mk('header'); head.append(mk('h2', null, 'Bộ sưu tập'), mk('p', null, 'Mở thêm qua mỗi ván chơi. Ván mới không làm mất.'));
+  const head = mk('header'); head.append(mk('h2', null, 'Bộ sưu tập'), mk('p', null, (floorPrefix(floor) ? `Tầng ${FLOOR_FILES[floor].rank}. ` : '') + 'Mở thêm qua mỗi ván chơi. Ván mới không làm mất.'));   // an upper floor names itself under the title
   page.append(x, head, prog, chips, grid, detail); book.append(tabs, page); wrap.replaceChildren(book);
   const all = counts(p, cat).reduce((a, [g, t]) => [a[0] + g, a[1] + t], [0, 0]);
   const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };   // on the document: a re-render can drop the focus to <body>
@@ -227,12 +242,12 @@ export function openCollection(wrap, p, rv, cards, runId = null, h = null, conte
       if (s.items) { const [sg, stt] = counts(p, [s])[0]; b.appendChild(mk('small', null, `${sg}/${stt}`)); }
       b.onclick = () => { Object.assign(st, {sec: i - 1, sel: null}); render(); }; return b; })));
     // tiles: found first (in data order), then the empty slots
-    const items = (st.sec < 0 ? secs : [secs[st.sec]]).flatMap(s => s.items.map(i => ({...i, kind: s.kind, on: has(p, s.kind, i.id)})));
+    const items = (st.sec < 0 ? secs : [secs[st.sec]]).flatMap(s => s.items.map(i => ({...i, kind: s.kind, on: has(p, s.kind, i.key)})));
     items.sort((a, b) => b.on - a.on);
     grid.replaceChildren(...items.map(it => {
       const b = mk('button', 'tile ' + (it.on ? 'got' : 'off') + (st.sel === it.id ? ' sel' : ''));
       b.setAttribute('aria-label', it.on ? it.name : 'Chưa mở');
-      if (it.on && isNew(it.kind, it.id)) b.appendChild(mk('span', 'pin new', 'Mới'));
+      if (it.on && isNew(it.kind, it.key)) b.appendChild(mk('span', 'pin new', 'Mới'));
       const pic = mk('span', 'pic', it.on ? null : '?'); if (it.on) pic.innerHTML = iconSvg(it.id, it.kind);
       b.append(pic, mk('span', 'nm', it.on ? it.name : '???'));
       b.onclick = () => { st.sel = it.id; render(); grid.querySelector('.sel')?.focus(); };
@@ -248,8 +263,8 @@ export function openCollection(wrap, p, rv, cards, runId = null, h = null, conte
 }
 // one line for the end screen: "Ván này bạn mở thêm 1 kết cục, 3 huy hiệu. Tổng: 2/9 kết cục, 9/18 huy hiệu."
 export function summaryLine(p, rv, cards, s) {
-  const n = newThisRun(p, s), cat = catalogue(rv, cards), e = counts(p, cat)[0], b = badgeCount(p, cat);
-  const listed = new Set(cat.filter(x => x.kind === 'p').flatMap(x => x.items.map(i => i.id))); n.played = n.played.filter(id => listed.has(id));   // only events, special days, character events count
+  const n = newThisRun(p, s), cat = catalogue(rv, cards, floorOf(s)), e = counts(p, cat)[0], b = badgeCount(p, cat);
+  const listed = new Set(cat.filter(x => x.kind === 'p').flatMap(x => x.items.map(i => i.key))); n.played = n.played.filter(id => listed.has(id));   // only events, special days, character events count
   const bits = [n.endings.length && `${n.endings.length} kết cục`, n.badges.length && `${n.badges.length} huy hiệu`, n.played.length && `${n.played.length} chuyện`].filter(Boolean);
   return (bits.length ? `Ván này bạn mở thêm ${bits.join(', ')}. ` : 'Ván này không mở thêm gì mới. ') + `Tổng: ${e[0]}/${e[1]} kết cục, ${b[0]}/${b[1]} huy hiệu.`;
 }

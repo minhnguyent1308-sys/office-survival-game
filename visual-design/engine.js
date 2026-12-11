@@ -720,8 +720,8 @@ export const floorOf = s => s?.floor || 'intern';
 // Each run's data files and its own office page (the page a morning starts on). Pages load the set of the run in hand (phong-tro, tra-sua,
 // the office pages). In dist/ the floor-1 page is index.html (build.sh).
 export const FLOOR_FILES = {
-  intern: {page: 'index.html', cards: 'cards.json', handbook: 'handbook.json', review: 'danh-gia.json', rhythm: 'nhip-choi.json', rank: 'Intern'},
-  junior: {page: 'tang-junior.html', cards: 'cards-junior.json', handbook: 'handbook-junior.json', review: 'danh-gia-junior.json', rhythm: 'nhip-choi-junior.json', talk: 'cau-thoai-junior.json', rank: 'Junior'},
+  intern: {page: 'index.html', cards: 'cards.json', handbook: 'handbook.json', review: 'danh-gia.json', rhythm: 'nhip-choi.json', rank: 'Intern', no: 1},
+  junior: {page: 'tang-junior.html', cards: 'cards-junior.json', handbook: 'handbook-junior.json', review: 'danh-gia-junior.json', rhythm: 'nhip-choi-junior.json', talk: 'cau-thoai-junior.json', rank: 'Junior', no: 2},
 };
 export const filesOf = s => FLOOR_FILES[floorOf(s)];
 // the building's office floors you can ride to (thang máy 3 nút, Lily 22/11): floor 1 for every run, floor 2 for a Junior run (and up)
