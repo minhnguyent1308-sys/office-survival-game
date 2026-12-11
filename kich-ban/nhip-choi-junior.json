@@ -176,7 +176,7 @@
         "play": "Chọn câu nhận xét vừa thật vừa không làm mất lòng cho từng đồng nghiệp"
       }
     ],
-    "rewardsNote": "Chưa có nội dung game tầng Junior; bot dùng phần thưởng của game tầng Intern (minigames.json)."
+    "rewardsNote": "Nội dung ở minigames.json, các game có \"floor\": \"junior\" (Inbox của Junior, Review chéo). Lịch của hai người cần thêm code cho kiểu schedule, để đợt sau."
   },
   "review360": {
     "firstDay": 26,
@@ -185,11 +185,11 @@
   "kpi": {
     "fromWeek": 2,
     "every": "week",
-    "note": "Chị Vy giao bằng một dòng trên bảng OKR. Giữ luật nhận hoặc làm lơ của tầng Intern; trượt không phạt, không thưởng XP. Câu chị Vy giao và câu khen/nhắc chưa viết trong doc.",
+    "note": "Chị Vy giao bằng một dòng trên bảng OKR, tên KPI có mã KR; khen và nhắc bằng lời thường (doc Brainstorm nội dung còn thiếu tầng Junior, mục 1, Lily chọn phương án C 11/12). Giữ luật nhận hoặc làm lơ của tầng Intern; trượt không phạt, không thưởng XP. KPI của chị Thảo (sau BB1) không có mã KR.",
     "pool": [
       {
         "id": "kpi_day_na",
-        "title": "Dạy Na 2 lần",
+        "title": "KR 1.1 · Dạy Na 2 lần",
         "goal": {
           "type": "action_count",
           "action": "day_intern",
@@ -197,11 +197,13 @@
         },
         "reward": {
           "ut": 3
-        }
+        },
+        "lineOk": "Chị Vy: \"Na vừa tự sửa lỗi mà không xin lỗi lần nào. Chị tính đó là KR của em.\"",
+        "lineFail": "Chị Vy: \"Na hỏi chị một câu em chưa dạy. Chị trả lời rồi. Chị cũng ghi lại là chị trả lời.\""
       },
       {
         "id": "kpi_giao_viec",
-        "title": "Giao việc 2 lần không hỏng",
+        "title": "KR 1.2 · Giao việc 2 lần không hỏng",
         "goal": {
           "type": "action_ok_count",
           "action": "giao_viec",
@@ -209,11 +211,13 @@
         },
         "reward": {
           "ut": 3
-        }
+        },
+        "lineOk": "Chị Vy: \"Hai việc giao đi, hai việc quay về nguyên vẹn. Lên Senior người ta gọi cái này là quản lý.\"",
+        "lineFail": "Chị Vy: \"Giao việc hỏng rồi tự làm lại cũng là một kỹ năng. Chỉ là nó không có trong KR.\""
       },
       {
         "id": "kpi_mot_mot",
-        "title": "1:1 với chị Vy 2 lần",
+        "title": "KR 2.1 · 1:1 với chị Vy 2 lần",
         "goal": {
           "type": "action_count",
           "action": "mot_mot",
@@ -221,11 +225,13 @@
         },
         "reward": {
           "ut": 3
-        }
+        },
+        "lineOk": "Chị Vy: \"Hai buổi 1:1, đúng giờ. Chị chuyển em từ cột 'cần theo dõi' sang cột 'theo dõi nhẹ'.\"",
+        "lineFail": "Chị Vy: \"Lịch 1:1 của mình còn trống hai ô. Chị không buồn. Chị để trống cho em nhìn thấy thôi.\""
       },
       {
         "id": "kpi_pin",
-        "title": "Giữ Pin từ 30",
+        "title": "KR 2.2 · Giữ Pin từ 30",
         "goal": {
           "type": "stat_min",
           "stat": "pin",
@@ -233,11 +239,13 @@
         },
         "reward": {
           "ut": 3
-        }
+        },
+        "lineOk": "Chị Vy: \"Cả tuần em không ngáp trong họp. Chị biết, vì chị đếm.\"",
+        "lineFail": "Chị Vy: \"Chị không cần em kiệt sức. Kiệt sức không có trong KR, chị cũng không có mẫu báo cáo cho nó.\""
       },
       {
         "id": "kpi_ut",
-        "title": "Tăng Uy tín thêm 6",
+        "title": "KR 3.1 · Tăng Uy tín thêm 6",
         "goal": {
           "type": "stat_gain",
           "stat": "ut",
@@ -245,11 +253,13 @@
         },
         "reward": {
           "ut": 3
-        }
+        },
+        "lineOk": "Chị Vy: \"Tuần này có hai người hỏi chị 'bạn Junior kia là ai'. Chị trả lời bằng tên đầy đủ của em.\"",
+        "lineFail": "Chị Vy: \"Em làm nhiều mà ít người biết. Lần sau làm xong thì gửi một email, cc chị và thêm một người nữa.\""
       },
       {
         "id": "kpi_qh",
-        "title": "Tăng Quan hệ thêm 8",
+        "title": "KR 3.2 · Tăng Quan hệ thêm 8",
         "goal": {
           "type": "stat_gain",
           "stat": "qh",
@@ -257,11 +267,13 @@
         },
         "reward": {
           "ut": 3
-        }
+        },
+        "lineOk": "Chị Vy: \"Chỉ số gắn kết team tăng 0,2. Chị không nói là nhờ em, nhưng chị nghĩ thế.\"",
+        "lineFail": "Chị Vy: \"Em ăn trưa một mình ba hôm rồi. Chị biết, vì chị cũng ăn một mình, ở bàn bên cạnh.\""
       },
       {
         "id": "kpi_co_ba",
-        "title": "Xuống tầng 1 ăn với cô Ba 2 lần",
+        "title": "KR 3.3 · Xuống tầng 1 ăn với cô Ba 2 lần",
         "goal": {
           "type": "action_count",
           "action": "an_trua_co_ba",
@@ -269,7 +281,9 @@
         },
         "reward": {
           "ut": 3
-        }
+        },
+        "lineOk": "Chị Vy: \"Cô Ba nhắn chị qua chị Mai: 'Đứa đó ăn đủ bữa.' Đây là đánh giá 360 độ chị tin nhất.\"",
+        "lineFail": "Chị Vy: \"Cô Ba hỏi chị tầng 2 có cấm xuống tầng 1 không. Chị phải gửi email đính chính.\""
       },
       {
         "id": "kpi_it_tam",
@@ -283,7 +297,9 @@
         },
         "reward": {
           "ut": 3
-        }
+        },
+        "lineOk": "Chị Thảo: \"Căn cứ biên bản tuần trước, tuần này em tám đúng định mức. Chị ghi nhận, và hơi tiếc.\"",
+        "lineFail": "Chị Thảo: \"Căn cứ ghi nhận ở pantry, em tám quá định mức. Chị chưa lập biên bản. Chị chỉ ghi vào sổ để lập sau.\""
       }
     ],
     "hidden": [
@@ -319,6 +335,8 @@
           "card": "HH_B_SAI"
         }
       }
-    ]
+    ],
+    "intro": "Chị Vy kéo bảng OKR xuống dòng cuối, gõ thêm một dòng mang tên bạn: \"Tuần này của em đây. Không nhiều đâu, chỉ một dòng thôi.\"",
+    "ignoreLine": "Bạn bấm ẩn dòng của mình trên bảng OKR. Năm phút sau dòng đó hiện lại, kèm ghi chú: \"Đã khôi phục. Vy.\""
   }
 }

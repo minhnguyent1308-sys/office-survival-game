@@ -3,6 +3,7 @@
 // Tầng Intern không đổi: xem mo-phong.mjs (40,6% / 39,7%) và kiem-tra-noi-that.mjs, kiem-tra-gieng-than.mjs.
 import * as G from '../../visual-design/engine.js';
 import fs from 'fs';
+import {validateMinigames} from '../../visual-design/minigames.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url)));
 const CD = J('cards-junior.json'), CARDS = CD.cards, RV = J('danh-gia-junior.json'), NC = J('nhip-choi-junior.json'), HB = J('handbook-junior.json');
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } else console.log('ok  ', m); };
@@ -13,9 +14,19 @@ function rngOf(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >
 G.useRhythm(NC); G.useReview(RV, HB);
 const floor = {rooms: CD.rooms.ids, npcs: [...NC.npcs, 'tuan', 'hang', 'minh'], actions: NC.actions};
 ok(G.validateCards(CD, floor).length === 0, 'cards-junior.json hợp lệ ' + JSON.stringify(G.validateCards(CD, floor)));
-const rhythm = G.validateRhythm(NC, CD), gap = rhythm.filter(p => !p.includes('lineOk'));
-ok(gap.length === 0, 'nhip-choi-junior.json hợp lệ ' + JSON.stringify(gap));
-console.log(`     (còn trống, chờ doc: câu chị Vy giao KPI và câu khen/nhắc, ${rhythm.length - gap.length} KPI chưa có lineOk/lineFail)`);
+const rhythm = G.validateRhythm(NC, CD);
+ok(rhythm.length === 0, 'nhip-choi-junior.json hợp lệ, KPI nào cũng có câu khen và câu nhắc ' + JSON.stringify(rhythm));
+ok(NC.kpi.intro && NC.kpi.ignoreLine && NC.kpi.pool.every(k => k.by === 'thao' || /^KR \d\.\d · /.test(k.title)), 'chị Vy giao KPI bằng mã KR, có câu giao và câu làm lơ');
+const MGD = J('minigames.json'), JG = MGD.games.filter(g => g.floor === 'junior');
+ok(validateMinigames(MGD).length === 0 && JG.length === 2 && JG.every(g => !g.days), 'minigames.json hợp lệ, có 2 game tầng Junior (không cần days) ' + JSON.stringify(validateMinigames(MGD)));
+G.useMinigames(MGD);
+{ const at = (day, flags = []) => ({day, floor: 'junior', flags, stats: {}, close: {}, counters: {minigames: {}}});
+  ok(G.drawMinigame(at(12), () => 0)?.floor === 'junior' && G.drawMinigame(at(54), () => 0)?.floor === 'junior' && !G.drawMinigame(at(13), () => 0), 'tầng Junior chỉ rút game tầng Junior, cả sau ngày 40');
+  ok(G.drawMinigame(at(12, ['na_di_du_hoc']), () => 0)?.id === 'review_cheo', 'Na đi du học: không còn Inbox của Junior (có giỏ Giao Na), chỉ còn Review chéo');
+  ok(G.drawMinigame({day: 12, flags: [], stats: {}, close: {}, counters: {minigames: {}}}, () => 0)?.id === 'don_inbox', 'tầng Intern ngày 12 vẫn là Dọn inbox, không lẫn game tầng Junior'); }
+const BD = fs.readFileSync(new URL('../../visual-design/ban-do-junior.js', import.meta.url), 'utf8');
+ok(['vy', 'khoa', 'thao', 'tung', 'linh'].every(id => new RegExp(`^  ${id}: .*intro:'`, 'm').test(BD)) && !/^  na: .*intro:/m.test(BD), 'lời chào lần đầu cho người tầng 2 (Na chào bằng lá NA_DEN)');
+ok(byId('EN_CHU_TRO_JUNIOR').choices[0].label.includes('em lên tầng chứ lương em vẫn ở tầng 1'), 'câu trả giá với chủ trọ đúng bản Lily chốt 11/12');
 ok(J('cards.json').cards.every(c => !c.trigger) && G.validateCards(J('cards.json')).length === 0, 'cards.json tầng Intern vẫn hợp lệ');
 
 // ---------- ván mới ----------

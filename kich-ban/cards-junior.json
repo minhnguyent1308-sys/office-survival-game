@@ -3935,7 +3935,7 @@
       "intro": "Chủ trọ gõ cửa, cầm cuốn sổ bìa xanh: \"Nghe nói em lên Junior rồi. Chúc mừng em! Tháng sau tiền phòng lên 300 nghìn nhé, cho xứng với chức.\"",
       "choices": [
         {
-          "label": "Trả giá: \"Lương em còn chưa lên mà cô\"",
+          "label": "Trả giá: \"Cô ơi, em lên tầng chứ lương em vẫn ở tầng 1\"",
           "effects": {
             "xp": 0,
             "pin": 2,

@@ -126,12 +126,12 @@ export const GOSSIP = {};
 /* ---------- Hotspots ---------- */
 export const HOT = {
   desk:     {at:[4.2,12.5],  tag:'Bàn của bạn', act:'Làm việc', eyebrow:'Khu Junior', title:'Bàn của bạn', text:'Bàn Junior đầu tiên của bạn, ngay cạnh bàn intern.'},
-  vy:       {at:[2.8,4.2],   tag:'Chị Vy', eyebrow:'Trưởng nhóm', title:'Chị Vy, Trưởng nhóm'},
+  vy:       {at:[2.8,4.2],   tag:'Chị Vy', eyebrow:'Trưởng nhóm', title:'Chị Vy, Trưởng nhóm', intro:'"Chị là Vy, trưởng nhóm. Cửa phòng chị luôn mở. Lịch của chị thì không, em đặt trước nhé."'},
   na:       {at:[6.9,12.8],  tag:'Na', eyebrow:'Intern của bạn', title:'Na, Intern'},
-  khoa:     {at:[2.7,16.6],  tag:'Khoa', eyebrow:'Junior cùng đợt', title:'Khoa, Junior'},
-  tung:     {at:[6.1,16.6],  tag:'Anh Tùng', eyebrow:'Junior', title:'Anh Tùng'},
-  linh:     {at:[9.5,16.6],  tag:'Chị Linh', eyebrow:'Senior', title:'Chị Linh'},
-  thao:     {at:[14.1,16.6], tag:'Chị Thảo', eyebrow:'Nhân sự', title:'Chị Thảo, Nhân sự'},
+  khoa:     {at:[2.7,16.6],  tag:'Khoa', eyebrow:'Junior cùng đợt', title:'Khoa, Junior', intro:'"Tôi là Khoa, Junior, lên cùng đợt với bạn. Tôi lập sẵn file theo dõi rồi, bạn ở dòng 2. Dòng 1 là tôi."'},
+  tung:     {at:[6.1,16.6],  tag:'Anh Tùng', eyebrow:'Junior', title:'Anh Tùng', meet:'Gặp lại ở tầng 2', intro:'"Ơ, lại ngồi gần nhau à? Anh lên Junior trước em ba tháng, nên giờ anh là Junior lâu năm."'},
+  linh:     {at:[9.5,16.6],  tag:'Chị Linh', eyebrow:'Senior', title:'Chị Linh', meet:'Gặp lại ở tầng 2', intro:'"Em lên tầng 2 rồi à? Thế là phải có tiệc chào mừng. Quỹ thì em góp nhé."'},
+  thao:     {at:[14.1,16.6], tag:'Chị Thảo', eyebrow:'Nhân sự', title:'Chị Thảo, Nhân sự', intro:'"Chị là Thảo, Nhân sự. Em cười đẹp đấy. Chị chỉ nói vậy thôi, chưa ghi vào đâu."'},
   elevator: {at:[11.3,1.2],  tag:'Thang máy', act:'Đi thang máy', eyebrow:'Di chuyển giữa các tầng', title:'Thang máy', elevator:true},
   pantry:   {at:[16.4,1.6],  tag:'Pantry', act:'Pha cà phê', eyebrow:'Pantry tầng 2', title:'Quầy pantry', text:'Máy pha cà phê, ấm siêu tốc và ba cái cốc không ai nhận là của mình.'},
   mot1:     {at:[25.6,4.4],  tag:'Buồng 1:1', act:'Ngồi thử', eyebrow:'Buồng 1:1', title:'Buồng 1:1', text:'Hai cái ghế, một cái bàn nhỏ, một chậu lưỡi hổ. Vách kính, nên ai đi ngang cũng thấy ai đang được gọi vào.'},
