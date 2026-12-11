@@ -4481,6 +4481,16 @@
       "intro": "08:29, chị Mai đi từng phòng: \"Chiều nay tòa nhà bảo trì điện từ 13 giờ. Ai cần làm gì thì làm buổi sáng nhé.\"",
       "choices": [
         {
+          "label": "Tranh thủ làm cho xong việc trước 13 giờ",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "12 giờ 58 bạn bấm gửi file cuối cùng. 13 giờ, màn hình tắt, cả phòng quay sang nhìn bạn như nhìn người vừa gỡ bom."
+        },
+        {
           "label": "Dạ, em biết rồi ạ",
           "effects": {
             "xp": 0,
