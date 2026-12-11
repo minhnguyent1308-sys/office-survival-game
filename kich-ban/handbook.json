@@ -9,6 +9,7 @@
     {
       "id": 1,
       "title": "Chào hỏi cả công ty",
+      "hint": "Đi tới gần từng người và bấm nói chuyện. Cô Ba ở căng tin cũng tính, căng tin mở thì ghé chào cô.",
       "difficulty": "de",
       "goal": {
         "type": "talk_all_npcs",
@@ -29,6 +30,7 @@
     {
       "id": 2,
       "title": "Thuộc đường trong công ty",
+      "hint": "Đi qua đủ Sảnh, Phòng Intern, Phòng sếp, Căng tin và Phòng họp. Phòng nào mở sau thì mở ra là ghé.",
       "difficulty": "de",
       "goal": {
         "type": "visit_all_rooms",
@@ -47,6 +49,7 @@
     {
       "id": 3,
       "title": "Biết ăn biết nghỉ",
+      "hint": "Buổi chiều xuống căng tin, chọn Ăn trưa với cô Ba 3 lần. Mệt thì ăn, vừa nghỉ vừa xong nhiệm vụ.",
       "difficulty": "de",
       "goal": {
         "type": "action_count",
@@ -60,6 +63,7 @@
     {
       "id": 4,
       "title": "Tay quen việc",
+      "hint": "Buổi chiều ngồi vào bàn, chọn Làm task 5 lần.",
       "difficulty": "vua",
       "goal": {
         "type": "action_count",
@@ -73,6 +77,7 @@
     {
       "id": 5,
       "title": "Báo cáo đúng hẹn",
+      "hint": "Buổi chiều vào phòng sếp, chọn Báo cáo anh Tuấn 3 lần.",
       "difficulty": "vua",
       "goal": {
         "type": "action_count",
@@ -86,6 +91,7 @@
     {
       "id": 6,
       "title": "Hòa nhập",
+      "hint": "Buổi chiều ra căng tin, chọn Ngồi tám chuyện với 3 người khác nhau. Ai đang ngồi đó thì tám với người đó, hôm sau sẽ có người khác.",
       "difficulty": "vua",
       "goal": {
         "type": "gossip_distinct_npcs",
@@ -98,6 +104,7 @@
     {
       "id": 7,
       "title": "Cánh tay phải của lễ tân",
+      "hint": "Buổi chiều xuống sảnh, chọn Giúp chị Mai 2 lần.",
       "difficulty": "vua",
       "goal": {
         "type": "action_count",
@@ -111,6 +118,7 @@
     {
       "id": 8,
       "title": "Vượt qua thử thách đầu tiên",
+      "hint": "Được Đạt hoặc Xuất sắc ở mini-game sáng ngày 12 hoặc ngày 26. Trượt ngày 12 thì còn ngày 26.",
       "difficulty": "kho",
       "goal": {
         "type": "minigame_result",
@@ -128,6 +136,7 @@
     {
       "id": 9,
       "title": "Có một người bạn thân",
+      "hint": "Tám chuyện nhiều lần với cùng một người (hoặc hay ăn trưa với cô Ba, hay giúp chị Mai) cho tới khi thân 40. Xem độ thân ở nút Thân thiết.",
       "difficulty": "kho",
       "goal": {
         "type": "closeness_any",
@@ -140,6 +149,7 @@
     {
       "id": 10,
       "title": "Được sếp ghi nhận",
+      "hint": "Anh Tuấn để ý người dám nói ý của mình, dám nhận việc khó, dám xin góp ý thẳng. Gặp lựa chọn như vậy thì đừng né.",
       "difficulty": "kho",
       "goal": {
         "type": "has_flag",

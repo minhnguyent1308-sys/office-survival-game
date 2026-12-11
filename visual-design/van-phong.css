@@ -104,6 +104,7 @@ body.look-gieng_than .where .today{background:#e9dcf7}
 .mission.done .tick{background:var(--pin);color:#fff}
 .mission.done span{color:var(--muted);text-decoration:line-through}
 .mission small{color:var(--muted);font-size:12px;white-space:nowrap}
+.mission .how{display:block;color:var(--muted);font-size:12px;font-style:normal;line-height:1.35;margin-top:2px}
 .friend{display:grid;grid-template-columns:76px 1fr 30px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
 .friend .bar{height:10px;border-radius:99px;background:var(--rule);border:1.5px solid var(--ink);overflow:hidden;position:relative}
 .friend .bar i{display:block;height:100%;background:var(--qh)}
