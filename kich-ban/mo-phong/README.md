@@ -57,7 +57,11 @@ Kết quả 2×2500 ván: chăm chỉ lên Junior 40,6% / 39,7%, y hệt khi t�
 
 ## Nội thất phòng trọ (17/11)
 Ví tiền và đồ đạc không cộng chỉ số, nên bot không mua sắm. Tin nhắn mở Chợ Trọ của chị Mai đến trên laptop buổi tối (không phải lá buổi sáng), không chiếm chỗ lá nào: 2×2500 ván vẫn là **40,6%** (SEED=0) và **39,7%** (SEED=77), y như trước. (Bản thử đặt nó làm lá buổi sáng ở sảnh làm số này giảm còn 38,8% / 39,0%.)
-Kiểm tra luật mua, đặt, cất đồ và lương thứ Sáu: `node kiem-tra-noi-that.mjs` (25 mục).
+Kiểm tra luật mua, đặt, cất đồ và lương thứ Sáu: `node kiem-tra-noi-that.mjs` (54 mục, gồm phần tầng Junior bên dưới).
+
+## Kinh tế tầng Junior (10/12)
+Lily chốt: thưởng lên chức 750, lương tuần bằng tầng Intern (350, đúng chuyện "lương sau Tết" của lá EO_LUONG), thưởng KPI 80; mang căn phòng và tiền còn lại từ ván Intern đạt Junior lên; bình giữ nhiệt (EO_GIAI) và cốc của Na (NA_DU_HOC) là quà tặng giá 0.
+Ví người lên bằng phòng trống, tính theo `mo-phong-junior.mjs` (2×1.500 ván, SEED 0 và 77): bot chăm chỉ trung vị 3.010 ở ngày 40, 3.360 ở ngày 50, 3.790 ở ngày 60 (bot chỉ đạt trung vị 2 KPI tới ngày 40). Mục tiêu "vừa đủ" (phòng rộng + 1 tường + 1 sàn + bộ Trọ tiêu chuẩn) 2.840: ngày 40 không KPI 2.850, ngày 33 đủ 4 KPI 2.820. Bot không mua sắm nên không đo được cách người thật tiêu tiền. Bot tầng Intern vẫn **40,6%** (SEED=0), không đổi.
 
 ## Giếng thần là ngày ngoài lịch (19/11)
 Kiểm tra từng kiểu đụng độ (ngày 1, ngày mở phòng, ngày mini-game, ngày đặc biệt khác, giấy KPI thứ Hai, sự kiện giữa buổi, ngày 40, buổi chiều, tối, cuối tuần) và thử vào game ở mọi thời điểm của 30 ván: `node kiem-tra-gieng-than.mjs` (115 mục, gồm hướng C của Lily 19/11: mỗi ngày 2005 nhặt 2–3 mảnh báo cáo, chưa đủ 5 mảnh thì giếng kéo về thêm ngày ngoài lịch; 300 ván: 83% ở 2005 hai ngày, 17% ba ngày, ván nào cũng ghép báo cáo ngay sáng hôm sau).
