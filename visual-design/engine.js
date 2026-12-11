@@ -717,6 +717,16 @@ export function unplaced(s) {
 }
 /* ---------- Tầng (Lily 22/11): the Junior floor opens more of Chợ Trọ. s.floor is set once, by newGame({floor}); left out on floor 1 ---------- */
 export const floorOf = s => s?.floor || 'intern';
+// Each run's data files and its own office page (the page a morning starts on). Pages load the set of the run in hand (phong-tro, tra-sua,
+// the office pages). In dist/ the floor-1 page is index.html (build.sh).
+export const FLOOR_FILES = {
+  intern: {page: 'index.html', cards: 'cards.json', handbook: 'handbook.json', review: 'danh-gia.json', rhythm: 'nhip-choi.json', rank: 'Intern'},
+  junior: {page: 'tang-junior.html', cards: 'cards-junior.json', handbook: 'handbook-junior.json', review: 'danh-gia-junior.json', rhythm: 'nhip-choi-junior.json', talk: 'cau-thoai-junior.json', rank: 'Junior'},
+};
+export const filesOf = s => FLOOR_FILES[floorOf(s)];
+// the building's office floors you can ride to (thang máy 3 nút, Lily 22/11): floor 1 for every run, floor 2 for a Junior run (and up)
+export const MAP_PAGES = {1: 'index.html', 2: 'tang-junior.html'};
+export const mapsOf = s => (floorOf(s) === 'intern' ? [1] : [1, 2]);
 // a floor's money: floor 1 = money in noi-that.json; Junior = money.junior over it (Lily 10/12: start = the promotion bonus, kpiBonus;
 // the weekly pay stays floor 1's, "lương sau Tết" in cards-junior.json), paid every Friday with no last day (no paydays list).
 const moneyOf = s => (floorOf(s) === 'junior' ? {weekly: NT.money.weekly, ...NT.money.junior} : NT.money);

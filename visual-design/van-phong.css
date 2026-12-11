@@ -134,3 +134,16 @@ body.opening .hud,body.opening #tags,body.opening .hint,body.opening .toast{disp
 .hint{max-width:calc(100% - 300px)}
 @media (max-width:760px){.hint{max-width:calc(100% - 32px);bottom:calc(64px + env(safe-area-inset-bottom,0px))}.sheet{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:900px){.toast{top:calc(272px + env(safe-area-inset-top,0px));white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}} /* toast drops below the day card + stats column */
+/* lock screen (tầng Junior, cards with ui "lockscreen"): the phone's notifications drop in one by one, same tokens as the HUD */
+.lock{background:var(--ink);color:var(--paper);border-radius:14px;padding:12px;display:grid;gap:8px}
+.lock-time{font:800 28px/1 var(--font-display);text-align:center;font-variant-numeric:tabular-nums}
+.lock-who{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--yellow);font-weight:600;text-align:center}
+.lock-msg{background:rgba(255,253,248,.14);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.4;opacity:0;animation:lock-in .35s ease-out forwards}
+@keyframes lock-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lock-msg{animation:none;opacity:1}}
+/* Sổ tay: the endings still out there (tầng Junior) */
+.mission .state{font-size:12px;font-weight:600;white-space:nowrap}
+.mission .state.open{color:var(--pin)} .mission .state.paused{color:var(--accent)}
+button.floor{font:inherit;font-size:14px;text-align:left;width:100%;background:transparent;cursor:pointer}
+button.floor:disabled{cursor:default}
+button.floor.go:hover{background:#fff4d6}
