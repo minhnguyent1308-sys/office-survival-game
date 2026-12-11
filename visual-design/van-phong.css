@@ -145,6 +145,8 @@ body.opening .hud,body.opening #tags,body.opening .hint,body.opening .toast{disp
 /* Sổ tay: the endings still out there (tầng Junior) */
 .mission .state{font-size:12px;font-weight:600;white-space:nowrap}
 .mission .state.open{color:var(--pin)} .mission .state.paused{color:var(--accent)}
+.mission .btn.take{display:block;width:fit-content;margin-top:6px;padding:4px 12px;font-size:13px;border-radius:8px;box-shadow:0 2px 0 var(--ink)}
+.mission .btn.take:hover{background:#fff4d6}
 button.floor{font:inherit;font-size:var(--fs-14);text-align:left;width:100%;background:transparent;cursor:pointer}
 button.floor:disabled{cursor:default}
 button.floor.go:hover{background:#fff4d6}

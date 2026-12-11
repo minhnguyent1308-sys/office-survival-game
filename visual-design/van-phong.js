@@ -431,7 +431,7 @@ function modal({eyebrow = '', title, nodes = [], actions = []}){
   const h = el('h2', null, title); h.id = 'modal-title'; modalEl.appendChild(h);
   nodes.forEach(n => modalEl.appendChild(typeof n === 'string' ? el('p', null, n) : n));
   if (actions.length) { const row = el('div', 'row'); for (const a of actions) { const b = el('button', 'btn' + (a.ghost ? ' ghost' : ''), a.label); b.onclick = a.onClick; row.appendChild(b); } modalEl.appendChild(row); }
-  modalWrap.hidden = false; closeSheet(); modalEl.querySelector('.choice,.btn')?.focus();
+  modalWrap.hidden = false; closeSheet(); modalEl.querySelector('.choice,.btn:not(.take)')?.focus();   // never auto-focus a Sổ tay "Nhận lời mời" (no ring, no Enter-to-accept)
 }
 const closeModal = () => { modalWrap.hidden = true; };
 // one choice list for cards, wherever they show (sheet or modal)
@@ -1158,7 +1158,7 @@ function endingsOpen(){
     row.innerHTML = `<i class="tick">${state === 'taken' ? '✓' : state === 'open' ? '!' : ''}</i><span></span><small class="state ${state}"></small>`;
     row.querySelector('small').textContent = STATE_NAME[state];
     const t = row.querySelector('span'); t.append(el('b', null, e.title), el('br'), el('span', 'comment', [e.hint, state !== 'open' && left].filter(Boolean).join(' · ')));
-    if (state === 'open' && S.part !== 'over') { const b = el('button', 'btn', 'Nhận'); b.onclick = () => confirmOffer(e); t.append(el('br'), b); }
+    if (state === 'open' && S.part !== 'over') { const b = el('button', 'btn ghost take', 'Nhận lời mời'); b.onclick = () => confirmOffer(e); t.append(b); }   // Lily 11/12: outlined, small, on its own line
     box.appendChild(row);
   }
   if (hidden) box.appendChild(el('p', 'note', `Còn ${hidden} kết cục chưa lộ diện. Đủ điều kiện thì sẽ có người tìm tới mời bạn.`));
