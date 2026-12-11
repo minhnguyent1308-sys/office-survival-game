@@ -7,6 +7,7 @@ Toàn bộ mini-game nằm trong `kich-ban/minigames.json`. Code chơi nằm ở
 - Mỗi game có `days` riêng: danh sách ngày mốc mà game **được phép** xuất hiện. Ví dụ `"days": [12, 26]` thì game có thể ra ở ngày 12 hoặc 26.
 - Sáng ngày mốc: lấy các game có ngày đó trong `days` (và thỏa `requires` nếu có), ưu tiên game chưa chơi trong ván, rồi rút ngẫu nhiên theo `weight` (mặc định 1). Hai game cùng được phép ở ngày 12 với `weight` 1 thì mỗi game ra 50%.
 - Thêm một ngày mốc mới (ví dụ 33): thêm 33 vào `days` đầu file và vào `days` của ít nhất một game.
+- Game tầng Junior: ghi `"floor": "junior"` và bỏ `days`. Game đó chỉ ra ở tầng 2, vào các ngày mini-game của `nhip-choi-junior.json` (`minigames.firstDay`, rồi cứ `every` ngày), kể cả sau ngày 40. Tầng 1 không bao giờ rút game có `floor`, tầng 2 chỉ rút game có `floor`. Hiện có `inbox_junior` (cần Na còn ở công ty) và `review_cheo`.
 - Ngày 40 luôn có màn lật hồ sơ trước và phán quyết sau, dù mini-game hôm đó là gì.
 
 ## Thêm một game cùng kiểu chơi: chỉ sửa JSON

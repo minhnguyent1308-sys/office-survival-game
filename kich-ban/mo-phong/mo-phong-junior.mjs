@@ -7,7 +7,7 @@
 import fs from 'fs';
 const J = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url)));
 const CD = J('cards-junior.json'), CARDS = CD.cards, RV = J('danh-gia-junior.json'), NC = J('nhip-choi-junior.json'), HB = J('handbook-junior.json');
-const MGAMES = J('minigames.json').games.filter(g => g.rewards && (g.days || []).length);   // tầng Junior chưa có game riêng: dùng thưởng của game tầng Intern
+const MGAMES = J('minigames.json').games.filter(g => g.floor === 'junior');   // game tầng Junior (Inbox của Junior, Review chéo)
 const byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
 const N = +(process.env.N || 2000), DAYS = +(process.env.DAYS || 90), SLACK = +(process.env.SLACK ?? 4);
 const NOISE = +(process.env.NOISE ?? 0.65), MGR = (process.env.MG || '25,50,25').split(',').map(x => +x / 100);

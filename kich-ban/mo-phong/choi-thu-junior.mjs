@@ -3,16 +3,14 @@
 // Env: N (số ván mỗi bot, mặc định 1000), SEED, DAYS (chạy tới ngày nào, mặc định 90), NOISE (0.65), MG (25,50,25), BOTS (chamchi,xahoi,kemna,lo).
 // Bốn bot và cách chọn giống hệt mo-phong-junior.mjs, để so số của engine với số của bản mô phỏng (README, mục Tầng Junior).
 // Bot không nhận lời mời nào ("Để em cân nhắc"): nó chơi tiếp để đo mỗi kết cục mở lần đầu vào ngày nào. Chỉ burnout và sa thải dừng ván.
-// Tầng Junior chưa có nội dung mini-game: bot mượn thưởng của game tầng Intern cho các ngày 12, 26, 40... như bản mô phỏng.
+// Mini-game tầng Junior: các game "floor": "junior" trong minigames.json, vào các ngày 12, 26, 40...
 import * as G from '../../visual-design/engine.js';
 import fs from 'fs';
 const J = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url)));
 const CD = J('cards-junior.json'), CARDS = CD.cards, RV = J('danh-gia-junior.json'), NC = J('nhip-choi-junior.json'), HB = J('handbook-junior.json');
 const N = +(process.env.N || 1000), DAYS = +(process.env.DAYS || 90), SEED = +(process.env.SEED || 0);
 const NOISE = +(process.env.NOISE ?? 0.65), MGR = (process.env.MG || '25,50,25').split(',').map(x => +x / 100), SLACK = 4;
-const mgDays = Array.from({length: 40}, (_, i) => NC.minigames.firstDay + i * NC.minigames.every);
-const games = J('minigames.json').games.filter(g => g.rewards && (g.days || []).length).map(g => ({...g, days: mgDays}));
-G.useRhythm(NC); G.useReview(RV, HB); G.useMinigames({days: [], games});
+G.useRhythm(NC); G.useReview(RV, HB); G.useMinigames(J('minigames.json'));   // engine draws only "floor": "junior" games here
 
 function rngOf(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; }; }
 const W = {

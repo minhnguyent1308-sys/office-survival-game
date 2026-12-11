@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Kho mini-game tầng 1. Nguồn: doc Kịch bản MVP tầng 1, tab Nội dung 4 ngày mốc. Mỗi ngày trong `days` là một ngày mốc: sáng hôm đó không rút lá mà rút ngẫu nhiên (theo weight) một game trong `games` có ngày đó trong `days` của game, chưa chơi trong ván. Thêm game cùng kiểu chơi (kind: sort | schedule | quiz) = thêm một object, không sửa code. Kiểu chơi mới cần thêm một hàm vào minigames.js. Hướng dẫn chi tiết: kich-ban/huong-dan-minigame.md. Game có `event` (su-kien.json) không ra ở ngày mốc (days rỗng): chơi khi gom đủ mảnh của event. Kiểu `match`: đặt từng mảnh (`pieces`, slot null = mảnh giả) vào đúng mục (`slots`), sai bị trừ `penalty` giây.",
+  "note": "Kho mini-game tầng 1. Nguồn: doc Kịch bản MVP tầng 1, tab Nội dung 4 ngày mốc. Mỗi ngày trong `days` là một ngày mốc: sáng hôm đó không rút lá mà rút ngẫu nhiên (theo weight) một game trong `games` có ngày đó trong `days` của game, chưa chơi trong ván. Thêm game cùng kiểu chơi (kind: sort | schedule | quiz) = thêm một object, không sửa code. Kiểu chơi mới cần thêm một hàm vào minigames.js. Hướng dẫn chi tiết: kich-ban/huong-dan-minigame.md. Game có `event` (su-kien.json) không ra ở ngày mốc (days rỗng): chơi khi gom đủ mảnh của event. Kiểu `match`: đặt từng mảnh (`pieces`, slot null = mảnh giả) vào đúng mục (`slots`), sai bị trừ `penalty` giây. Game có `\"floor\": \"junior\"` chỉ ra ở tầng Junior, vào các ngày mini-game của nhip-choi-junior.json (minigames.firstDay, every), không cần `days`; game không có `floor` là của tầng Intern.",
   "days": [
     12,
     26,
@@ -612,6 +612,356 @@
         "xuat_sac": "Năm mảnh khớp nhau, tờ báo cáo thôi phát sáng. Anh Tuấn đi ngang, khựng lại: \"Sao em có cái này? Anh tìm nó hai mươi năm rồi.\"",
         "dat": "Báo cáo hơi lệch mép nhưng đọc được. Anh Tuấn cầm lên, im lặng rất lâu, rồi cất vào ngăn kéo có khóa.",
         "truot": "Mấy mảnh giấy lệch nhau, ánh sáng tắt dần. Dù sao bạn cũng biết năm 2005 công ty kẹt giấy 39 lần."
+      }
+    },
+    {
+      "id": "inbox_junior",
+      "kind": "sort",
+      "name": "Inbox của Junior",
+      "floor": "junior",
+      "weight": 1,
+      "npc": "vy",
+      "requires": {
+        "notFlags": [
+          "na_di_du_hoc"
+        ]
+      },
+      "intro": "Chị Vy: \"Inbox của em giờ nhận thêm thư của team. Em chia giúp chị trước 10 giờ, nhớ là không phải việc gì cũng tự làm.\"",
+      "howto": "Bấm vào email rồi bấm giỏ đúng (hoặc kéo email thả vào giỏ). Việc lặt vặt thì giao Na, việc không rõ ai làm thì hỏi chị Vy. Hết giờ mà email chưa phân loại thì tính là sai.",
+      "seconds": 60,
+      "shuffle": true,
+      "bins": [
+        {
+          "id": "tu_lam",
+          "label": "Tự làm",
+          "key": "1"
+        },
+        {
+          "id": "giao_na",
+          "label": "Giao Na",
+          "key": "2"
+        },
+        {
+          "id": "hoi_vy",
+          "label": "Hỏi chị Vy",
+          "key": "3"
+        },
+        {
+          "id": "de_do",
+          "label": "Để đó",
+          "key": "4"
+        }
+      ],
+      "items": [
+        {
+          "from": "Chị Vy",
+          "text": "KR 2.3.1 cần số liệu trước 14h",
+          "bin": "tu_lam"
+        },
+        {
+          "from": "Khách hàng",
+          "text": "Gửi lại file, lần này đúng tên file",
+          "bin": "tu_lam"
+        },
+        {
+          "from": "Na",
+          "text": "Em xin lỗi, em hỏi một câu được không ạ? (gửi lúc 23:40)",
+          "bin": "tu_lam"
+        },
+        {
+          "from": "Chị Vy",
+          "text": "Sửa slide họp quý, chị sửa rồi nhưng em xem lại giúp chị",
+          "bin": "tu_lam"
+        },
+        {
+          "from": "Phòng hành chính",
+          "text": "Nhập 40 hóa đơn vào bảng tính",
+          "bin": "giao_na"
+        },
+        {
+          "from": "Anh Minh",
+          "text": "Đổi tên 120 file ảnh theo mẫu mới",
+          "bin": "giao_na"
+        },
+        {
+          "from": "Chị Linh",
+          "text": "Đếm số người đăng ký tất niên (đã có danh sách)",
+          "bin": "giao_na"
+        },
+        {
+          "from": "Khoa",
+          "text": "Photo giúp mình 30 bản biên bản họp",
+          "bin": "giao_na"
+        },
+        {
+          "from": "Sếp tổng",
+          "text": "\"Ai phụ trách cái này?\" (không có tệp đính kèm)",
+          "bin": "hoi_vy"
+        },
+        {
+          "from": "Khách hàng",
+          "text": "Bên em giảm giá thêm 15% được không?",
+          "bin": "hoi_vy"
+        },
+        {
+          "from": "Phòng kế toán",
+          "text": "Dự án này tính vào ngân sách của team nào?",
+          "bin": "hoi_vy"
+        },
+        {
+          "from": "Chị Thảo",
+          "text": "Căn cứ quy định số 9, đề nghị cập nhật hồ sơ (hạn: quý sau)",
+          "bin": "de_do"
+        },
+        {
+          "from": "Chị Linh",
+          "text": "Góp quỹ sinh nhật tháng 3 (đây là tháng 1)",
+          "bin": "de_do"
+        },
+        {
+          "from": "Khoa",
+          "text": "Mình đã xong phần của mình. Bạn xong chưa?",
+          "bin": "de_do"
+        },
+        {
+          "from": "Công ty",
+          "text": "Bản tin nội bộ số 48: \"OKR là một hành trình\"",
+          "bin": "de_do"
+        }
+      ],
+      "scoreLabel": "email đúng giỏ",
+      "thresholds": {
+        "xuat_sac": 12,
+        "dat": 8
+      },
+      "cost": {
+        "pin": -10
+      },
+      "rewards": {
+        "xuat_sac": {
+          "xp": 15,
+          "ut": 3
+        },
+        "dat": {
+          "xp": 8
+        },
+        "truot": {
+          "ut": -3
+        }
+      },
+      "lines": {
+        "xuat_sac": "Inbox về 0, Na có việc, chị Vy chỉ bị hỏi đúng ba câu. Chị Vy ghi nhận: \"Em biết giao việc rồi.\"",
+        "dat": "Gần xong. Na nhận nhầm một thư của sếp tổng, nhưng xử lý rất lễ phép.",
+        "truot": "Bạn tự làm cả 15 thư. Na ngồi lau bàn lần thứ ba trong sáng."
+      }
+    },
+    {
+      "id": "review_cheo",
+      "kind": "quiz",
+      "name": "Review chéo",
+      "floor": "junior",
+      "weight": 1,
+      "npc": "vy",
+      "intro": "Chị Vy: \"Kỳ đánh giá 360 độ. Em nhận xét từng người trong team. Ẩn danh hoàn toàn, chị chỉ đọc thôi.\"",
+      "howto": "Mỗi câu 7 giây, chọn câu nhận xét vừa thật vừa không làm mất lòng (hoặc phím 1–3). Hết giờ là 0 điểm.",
+      "secondsPerQuestion": 7,
+      "shuffle": true,
+      "questions": [
+        {
+          "q": "\"Nhận xét về Khoa?\"",
+          "answers": [
+            {
+              "text": "\"Bạn ấy xong việc rất nhanh, có thể chia sẻ cách làm cho cả team.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Bạn ấy xong trước tất cả mọi người.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Bạn ấy có file theo dõi cả tôi.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Nhận xét về chị Vy?\"",
+          "answers": [
+            {
+              "text": "\"Chị theo sát mục tiêu. Có thể bớt họp lúc 17:30 thì team về đúng giờ hơn.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Chị rất tốt ạ.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Chị nói bằng mã số.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Nhận xét về anh Tùng?\"",
+          "answers": [
+            {
+              "text": "\"Anh nhiều kinh nghiệm, nếu viết lại thành tài liệu thì người mới đỡ hỏi.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Anh hay kể chuyện hồi anh làm Junior.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Anh lên Junior trước tôi ba tháng, và anh nhắc điều đó mỗi ngày.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Nhận xét về chị Linh?\"",
+          "answers": [
+            {
+              "text": "\"Chị giữ cho team gắn kết. Quỹ chung nên có bảng thu chi để ai cũng yên tâm.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Chị tổ chức sinh nhật rất vui.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Tháng này tôi góp quỹ nhiều hơn tiền ăn trưa.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Nhận xét về chị Thảo?\"",
+          "answers": [
+            {
+              "text": "\"Chị nắm quy định rất chắc. Nếu giải thích lý do của từng điều thì mọi người dễ theo hơn.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Chị rất đúng giờ.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Chị có danh sách. Tôi biết tôi ở trong đó.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Em tự nhận xét bản thân?\"",
+          "answers": [
+            {
+              "text": "\"Tôi làm tốt việc của mình, đang học cách giao việc mà không ôm hết.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Tôi cố gắng hết sức.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Tôi không có gì cần cải thiện.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Điều team nên giữ lại?\"",
+          "answers": [
+            {
+              "text": "\"Mọi người hỏi nhau thoải mái, không ai bị cười vì hỏi.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Không khí vui vẻ.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Trà sữa chiều thứ Sáu, ai bao cũng được, miễn không phải tôi.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Điều team nên thay đổi?\"",
+          "answers": [
+            {
+              "text": "\"Chốt rõ ai làm gì ngay cuối buổi họp, để không ai đoán.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Họp ít hơn.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Đổi trưởng nhóm.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Một người em muốn cảm ơn?\"",
+          "answers": [
+            {
+              "text": "\"Cô Ba, vì giữ cho cả tầng ăn đúng giờ dù không có trong KR của ai.\"",
+              "points": 2
+            },
+            {
+              "text": "\"Cả team.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Bản thân tôi.\"",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "q": "\"Góp ý cho quy trình OKR?\"",
+          "answers": [
+            {
+              "text": "\"Mỗi KR nên có một người chịu trách nhiệm và một câu giải thích vì sao nó quan trọng.\"",
+              "points": 2
+            },
+            {
+              "text": "\"OKR rất hay ạ.\"",
+              "points": 1
+            },
+            {
+              "text": "\"Tôi chưa hiểu KR 2.3.1 là gì, và tôi đang làm nó.\"",
+              "points": 0
+            }
+          ]
+        }
+      ],
+      "scoreLabel": "điểm nhận xét",
+      "thresholds": {
+        "xuat_sac": 16,
+        "dat": 10
+      },
+      "cost": {
+        "pin": -10
+      },
+      "rewards": {
+        "xuat_sac": {
+          "xp": 15,
+          "ut": 3
+        },
+        "dat": {
+          "xp": 8
+        },
+        "truot": {
+          "ut": -3
+        }
+      },
+      "lines": {
+        "xuat_sac": "Chị Vy đọc xong, gật đầu: \"Thật, nhưng không ai giận. Đây là KR khó nhất quý.\"",
+        "dat": "Nhận xét an toàn. Ai đọc cũng không nhớ gì.",
+        "truot": "Ẩn danh hoàn toàn. Cả team đoán ra em trong 4 phút."
       }
     }
   ]

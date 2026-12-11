@@ -209,7 +209,7 @@ function openSheet(id){
     const line = isGossip(id) ? nextLine('gossip:' + id, GOSSIP[id]) : LINES[id] ? nextLine(id, LINES[id]) : h.text;
     if (h.intro) { // first meeting: they introduce themselves once; after that the player has to remember
       const first = !met.has(id); met.add(id);
-      document.getElementById('sheet-eyebrow').textContent = first ? 'Lần đầu gặp mặt' : (h.later || '');
+      document.getElementById('sheet-eyebrow').textContent = first ? (h.meet || 'Lần đầu gặp mặt') : (h.later || '');
       document.getElementById('sheet-title').textContent = h.title; // speaker name always shows in the dialog box
       p.textContent = G.fillName(first ? h.intro + ' ' + line : line, S);
     } else p.textContent = line;
@@ -1325,9 +1325,9 @@ async function practice(game, flags = practiceFlags(game)){
 const KIND_NAME = {sort: 'Phân loại', schedule: 'Xếp lịch', quiz: 'Hỏi đáp'};
 function openMinigameMenu(){
   const list = el('div', 'choices');
-  for (const g of G.minigameList()) {
+  for (const g of G.minigameList().filter(g => (g.floor || 'intern') === RUN_FLOOR)) {   // each floor practises its own games
     const b = el('button', 'choice'); b.innerHTML = '<b>' + (KIND_NAME[g.kind] || g.kind) + '</b>'; b.append(g.name);
-    b.appendChild(el('small', null, `Ngày mốc ${(g.days || []).join(', ')} · ${g.howto ? g.howto.split('. ')[0] : ''}`));
+    b.appendChild(el('small', null, `${g.floor ? 'Ngày mini-game của ' + F.label.toLowerCase() : 'Ngày mốc ' + (g.days || []).join(', ')} · ${g.howto ? g.howto.split('. ')[0] : ''}`));
     b.onclick = () => practice(g); list.appendChild(b);
   }
   modal({eyebrow: 'Chơi thử, không ảnh hưởng ván đang chơi', title: 'Kho mini-game', nodes: [list], actions: [{label: 'Đóng', onClick: closeModal}]});

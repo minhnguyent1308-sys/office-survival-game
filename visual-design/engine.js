@@ -52,7 +52,9 @@ export const minigameById = id => MG.games.find(g => g.id === id) || null;
 export const todaysMinigame = s => (s.today.minigame ? minigameById(s.today.minigame) : null);
 export function drawMinigame(s, rng = Math.random) {
   if (!isMinigameDay(s.day)) return null;
-  const fits = MG.games.filter(g => (g.days || []).includes(s.day) && (g.weight ?? 1) > 0 && requiresOk(s, g.requires));
+  // floor 1: a game whose own `days` list today; tầng Junior: any game marked "floor": "junior" (its days come from nhip-choi-junior.json)
+  const onFloor = g => (floorOf(s) === 'intern' ? !g.floor && (g.days || []).includes(s.day) : g.floor === floorOf(s));
+  const fits = MG.games.filter(g => onFloor(g) && (g.weight ?? 1) > 0 && requiresOk(s, g.requires));
   const fresh = fits.filter(g => !(g.id in s.counters.minigames));
   return weighted(fresh.length ? fresh : fits, rng);
 }
