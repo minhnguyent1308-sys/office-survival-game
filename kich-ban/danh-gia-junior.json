@@ -253,6 +253,7 @@
           "orDropWhileWatched": 5
         },
         "thaoDelay": {
+          "npc": "thao",
           "closeness": 40,
           "days": 2
         }
@@ -302,6 +303,8 @@
   "na": {
     "note": "Tay nghề Na (naSkill, chỉ số ẩn, 0 đến 10). Con số tạm, chốt khi chạy bot.",
     "start": 0,
+    "fromDay": 5,
+    "goneFlag": "na_di_du_hoc",
     "max": 10,
     "giaoViecFail": {
       "base": 0.5,
