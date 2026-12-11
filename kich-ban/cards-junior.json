@@ -1210,7 +1210,14 @@
           "timedRule": {
             "days": 5,
             "name": "mì gói",
-            "text": "ăn trưa chỉ hồi nửa Pin"
+            "text": "ăn trưa chỉ hồi nửa Pin",
+            "actions": {
+              "an_trua_co_ba": {
+                "mult": {
+                  "pin": 0.5
+                }
+              }
+            }
           },
           "comment": "Cả phòng hô tên bạn. Ví bạn im lặng."
         },
@@ -5793,6 +5800,15 @@
       "lobby",
       "canteen",
       "cauthang"
+    ],
+    "ids": [
+      "junior",
+      "vy",
+      "mot1",
+      "pantry",
+      "cauthang",
+      "lobby",
+      "canteen"
     ],
     "note": "Doc không ghi ngày mở cầu thang bộ; tạm cho mở từ đầu (B1, EO_KHOC, NA_DU_HOC diễn ra ở đó). junior, vy, pantry mở bằng MO_TANG2; mot1 bằng MO_1V1."
   }

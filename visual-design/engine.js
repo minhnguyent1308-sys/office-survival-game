@@ -1,6 +1,9 @@
-// Game engine for "Sống sót nơi công sở", floor 1 (40-day probation).
-// Pure logic: no DOM, no 3D. The page (tang-intern.html) renders it; tests run it in Node.
-// Content lives in data files (cards.json, handbook.json). Adding a card never touches this file.
+// Game engine for "Sống sót nơi công sở": floor 1 (tầng Intern, 40-day probation) and floor 2 (tầng Junior, no day 40).
+// Pure logic: no DOM, no 3D. The pages (tang-intern.html, ...) render it; tests run it in Node.
+// Content lives in data files (cards.json, handbook.json; tầng Junior: cards-junior.json, nhip-choi-junior.json,
+// danh-gia-junior.json, handbook-junior.json). Adding a card never touches this file.
+// One engine for both floors (Plan story tầng Junior: "xây thêm tầng trên cùng một cái móng"): a floor's rules come from its data
+// files (useRhythm, useReview); a run's floor is s.floor (floorOf). Every Junior rule is optional, so floor 1 plays exactly as before.
 
 export const SAVE_VERSION = 1;
 export const TOTAL_DAYS = 40;
@@ -12,7 +15,8 @@ export const JUNIOR_XP = 100;
 export const CLOSE_START = 20, CLOSE_UNLOCK = 40;
 export const NPC_IDS = ['tuan', 'hang', 'linh', 'minh', 'tung', 'mai', 'coba'];
 export const NPC_NAME = {tuan: 'Anh Tuấn', hang: 'Chị Hằng', linh: 'Chị Linh', minh: 'Anh Minh', tung: 'Anh Tùng', mai: 'Chị Mai', coba: 'Cô Ba', client: 'Khách hàng',
-  sep_tong: 'Sếp tổng', chu_tro: 'Chủ trọ', shipper: 'Anh shipper', hang_xom: 'Hàng xóm'};
+  sep_tong: 'Sếp tổng', chu_tro: 'Chủ trọ', shipper: 'Anh shipper', hang_xom: 'Hàng xóm',
+  vy: 'Chị Vy', na: 'Na', khoa: 'Khoa', thao: 'Chị Thảo', hien: 'Chị Hiền'};   // tầng Junior (nhip-choi-junior.json npcs)
 // people who only appear in staged events (no closeness, no card of their own); their looks live in world.js NPC_LOOKS
 export const EXTRA_PEOPLE = ['sep_tong', 'chu_tro', 'shipper', 'hang_xom'];
 export const SENIORS = ['hang', 'linh', 'minh', 'tung'];
@@ -30,7 +34,9 @@ let NIGHT_CARD_CHANCE = 1 / 2;
 export const weekday = day => (day - 1) % 7;               // 0 = Monday
 export const weekdayName = day => WEEKDAY[weekday(day)];
 export const isWeekend = day => weekday(day) >= 5;
-export const phaseOf = day => (day <= 12 ? 1 : day <= 26 ? 2 : 3);
+// tầng Junior: phases from nhip-choi-junior.json (phase 4 has no end: the run goes on until an ending)
+export const phaseOf = day => (RH.phases ? RH.phases.find(p => p.to == null || day <= p.to).phase : day <= 12 ? 1 : day <= 26 ? 2 : 3);
+const nextWorkday = day => { while (isWeekend(day)) day++; return day; };
 
 /* ---------- Mini-game library: content and scoring live in minigames.json ---------- */
 // Each page loads minigames.json and calls useMinigames(data) once, before startMorning/nextDay.
@@ -39,7 +45,8 @@ export const phaseOf = day => (day <= 12 ? 1 : day <= 26 ? 2 : 3);
 let MG = {days: [], games: [], grades: [['xuat_sac', 'Xuất sắc'], ['dat', 'Đạt'], ['truot', 'Trượt']]};
 export function useMinigames(data) { if (data) MG = {...MG, ...data}; }
 export const minigameGrades = () => MG.grades;
-export const isMinigameDay = day => MG.days.includes(day);
+// tầng Junior: every n days from firstDay (nhip-choi-junior.json minigames) instead of a fixed list
+export const isMinigameDay = day => MG.days.includes(day) || (!!RH.minigames?.every && day >= RH.minigames.firstDay && (day - RH.minigames.firstDay) % RH.minigames.every === 0);
 export const minigameList = () => MG.games;
 export const minigameById = id => MG.games.find(g => g.id === id) || null;
 export const todaysMinigame = s => (s.today.minigame ? minigameById(s.today.minigame) : null);
@@ -57,9 +64,19 @@ export function gradeOf(game, score) {
 
 /* ---------- Play rhythm (Lily 15/11): staged events, special days, weekly KPI. Content and odds live in nhip-choi.json ---------- */
 // Each page loads nhip-choi.json and calls useRhythm(data) once, like useMinigames. Without it: no midday events, no special days, no KPI.
+// nhip-choi-junior.json also brings the floor's start stats, people, phases and afternoon actions (start, npcs, closeStart, phases, actions).
 let RH = {events: {midday: 0}, specialDays: {weeks: [], chance: 0}, kpi: {weeks: [], pool: []}};
 export function useRhythm(data) { if (!data) return; RH = {...RH, ...data}; if (data.events?.night != null) NIGHT_CARD_CHANCE = data.events.night; }
 export const rhythm = () => RH;
+// weeks with a KPI / a maybe-special day: a list (floor 1) or every week from fromWeek on (tầng Junior)
+const kpiWeek = n => (RH.kpi.weeks || []).includes(n) || (RH.kpi.fromWeek != null && n >= RH.kpi.fromWeek);
+const specialWeek = n => (RH.specialDays.weeks || []).includes(n) || (RH.specialDays.fromWeek != null && n >= RH.specialDays.fromWeek);
+
+/* ---------- Endings that come as an invitation (danh-gia-junior.json, tầng Junior). Floor 1 never calls useReview ---------- */
+// The page loads danh-gia-junior.json + handbook-junior.json and calls useReview(rv, handbook) once. Without it: no invitations, no Na, no dismissal chain.
+let RV = null, HB = null;
+export function useReview(rv, handbook = null) { RV = rv || null; HB = handbook; }
+export const reviewData = () => RV;
 
 /* ---------- Live events on real dates (su-kien.json, Lily 19/11): on from 00:00 of `from` to the end of `to`, the player's clock ---------- */
 // Each page loads su-kien.json and calls useEvents(data, today?) once. Without it (the simulator): no event, the game is as before.
@@ -214,6 +231,19 @@ export const ACTIONS = {
 };
 const PLACE_ROOM = {desk: 'intern', canteen: 'canteen', boss: 'boss', lobby: 'lobby'};
 export const PLACE_ACTIONS = Object.entries(ACTIONS).reduce((m, [id, a]) => ((m[a.place] ||= []).push(id), m), {});
+// the floor's afternoon actions: nhip-choi-junior.json actions on tầng Junior (useRhythm), ACTIONS on floor 1. An action without its own
+// lines borrows floor 1's (same id), else its result is its label.
+export const actionList = () => RH.actions || ACTIONS;
+export const actionById = id => actionList()[id] || null;
+export const placeActions = () => Object.entries(actionList()).reduce((m, [id, a]) => ((m[a.place] ||= []).push(id), m), {});
+// an action open to the player by a given day: fromDay (Na from day 5), needs (Na not gone), opensWith (a card played: SD_AI)
+const actionOpenBy = (s, id, day) => { const a = actionById(id); return !!a && (!a.fromDay || day >= a.fromDay) && requiresOk(s, a.needs) && (!a.opensWith || (s.played || []).includes(a.opensWith)); };
+// the action a button stands for today: a special day may swap it (SD_AI: Làm task becomes Học dùng AI)
+export const actionFor = (s, id) => ruleFor(s, id).replaceWith || id;
+function countAction(s, id) {
+  s.counters.actions[id] = (s.counters.actions[id] || 0) + 1;
+  const also = actionById(id)?.countsAs; if (also && also !== id) countAction(s, also);   // 1:1 also counts as "báo tiến độ"
+}
 
 const DAY_ONE = {
   id: 'D1', title: 'Ngày đầu nhận việc', type: 'milestone', npc: 'mai', room: 'lobby', heavy: false,
@@ -230,16 +260,20 @@ export const EARLY_ENDINGS = {
 // startRooms: cards.json rooms.start (the map opens room by room through 'unlock' cards); left out = every room open.
 // name + look come from the opening (mo-dau.js): looks only, never stats (Lily 15/11).
 // floor: which floor the run plays (Lily 10/12: one source for it, see floorOf); left out = tầng Intern, so older saves read as floor 1.
+// tầng Junior (floor 'junior'): start stats, people and closeness come from nhip-choi-junior.json (call useRhythm first); the handbook
+// is yours from the start (no day-one card); qhPeak and na keep the dismissal chain and Na's skill (danh-gia-junior.json).
 export function newGame({name = '', gender = null, look = null, rng = Math.random, startRooms = ROOM_IDS, floor = null} = {}) {
+  const up = !!floor && floor !== 'intern', start = (up && RH.start) || START;
   return {
     v: SAVE_VERSION,
-    ...(floor && floor !== 'intern' ? {floor} : {}),
+    ...(up ? {floor} : {}),
     runId: 'r' + Math.floor(rng() * 36 ** 8).toString(36) + Date.now().toString(36),
     day: 1, part: 'morning', name, gender, look: look || {...DEFAULT_LOOK},
     rooms: [...startRooms],
-    stats: {...START},
-    close: Object.fromEntries(NPC_IDS.map(n => [n, CLOSE_START])),
-    flags: [], used: [], followups: [], followupsMade: [], history: [],
+    stats: {...start},
+    close: Object.fromEntries(((up && RH.npcs) || NPC_IDS).map(n => [n, up && RH.closeStart != null ? RH.closeStart : CLOSE_START])),
+    flags: up ? ['co_so_tay'] : [], used: [], followups: [], followupsMade: [], history: [],
+    ...(up ? {qhPeak: start.qh, offers: {}, timed: []} : {}),
     counters: {actions: {}, talked: [], rooms: [], gossipWith: [], minigames: {}},
     missionsDone: [], kpiLog: [],
     home: {wallet: null},   // phòng trọ (noi-that.json): wallet null = mẹ's gift not given yet; ensureHome fills the rest
@@ -276,10 +310,13 @@ export function applyEffects(s, effects = {}, closenessOf = null, {xpLoss = fals
     const before = s.stats[k], after = clamp(before + d, 0, CAP[k]);
     s.stats[k] = after; if (after !== before) got[k] = after - before; s.today.delta[k] += after - before;
   }
-  if (closenessOf && NPC_IDS.includes(closenessOf) && effects.qh) changeCloseness(s, closenessOf, effects.qh, got);
+  if (closenessOf && closenessOf in s.close && effects.qh) changeCloseness(s, closenessOf, effects.qh, got);
+  if (effects.na && naOf(s)) { const n = naOf(s), before = n.skill; n.skill = clamp(n.skill + effects.na, 0, RV.na.max); if (n.skill !== before) got.na = n.skill - before; }
+  if (s.qhPeak != null) s.qhPeak = Math.max(s.qhPeak, s.stats.qh);   // tầng Junior: the highest Quan hệ so far (dismissal chain)
   return got;
 }
 function changeCloseness(s, npc, d, got) {
+  if (!(npc in s.close)) return;
   const before = s.close[npc], after = clamp(before + d, 0, 100);
   s.close[npc] = after; if (after !== before) (got.close ||= {})[npc] = after - before;
 }
@@ -294,7 +331,22 @@ export function requiresOk(s, req) {
   if (req.closeness && !Object.entries(req.closeness).every(([k, v]) => (s.close[k] ?? 0) >= v)) return false;
   if (req.closeCount && Object.values(s.close).filter(v => v >= req.closeCount.min).length < req.closeCount.count) return false;   // "at least N people at closeness >= min"
   if (req.actions && !Object.entries(req.actions).every(([k, v]) => (s.counters.actions[k] || 0) >= v)) return false;            // "did this afternoon action at least n times"
+  if (req.minDay && s.day < req.minDay) return false;                                                                                // tầng Junior
+  if (req.weekActionsMax && !Object.entries(req.weekActionsMax).every(([k, v]) => weekCount(s, k) <= v)) return false;              // "at most n times this week"
   return true;
+}
+// how many times an afternoon action was done this week (counters minus the Monday snapshot)
+const weekCount = (s, id) => (s.counters.actions[id] || 0) - (s.week?.base.actions[id] || 0);
+const weekOkCount = (s, id) => (s.counters.actionsOk?.[id] || 0) - (s.week?.base.actionsOk?.[id] || 0);
+// a card's choices the player can see (choice.requires, tầng Junior); index = its place in c.choices, what chooseOption takes
+export const choicesFor = (s, c) => (c.choices || []).map((ch, index) => ({...ch, index})).filter(ch => requiresOk(s, ch.requires));
+// the card's opening line: introIf (first whose flags you have), else one of introVariants (the same all day), else intro
+export function cardIntro(s, c) {
+  const hit = (c.introIf || []).find(x => (x.flags || []).every(f => hasFlag(s, f)));
+  if (hit) return hit.intro;
+  const v = c.introVariants; if (!v?.length) return c.intro;
+  let h = s.day; for (const ch of c.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return v[h % v.length];
 }
 const DRAWABLE = new Set(['normal', 'invitation', 'character_event']);
 // when: "night" = a phone message that arrives in the evening at the rented room, never in the morning draw
@@ -308,12 +360,13 @@ export function drawCard(s, cards, rng = Math.random) {
   for (const f of due) {
     const c = byId(f.card);
     if (c && !roomOpen(s, c.room)) continue;                // waits in the queue until its room opens
+    if (c && isNightCard(c)) continue;                      // a night follow-up (tầng Junior) waits for the evening (drawNight)
     s.followups.splice(s.followups.indexOf(f), 1);
     if (c && requiresOk(s, c.requires)) return c;
   }
   const phase = phaseOf(s.day);
   const deck = rulesToday(s, cards).deck;                    // special day with its own deck (Giếng thần): only those cards; deck cards never come otherwise
-  let pool = cards.filter(c => DRAWABLE.has(c.type) && !c.when && (c.phases || []).includes(phase) && requiresOk(s, c.requires) && eventOk(c)
+  let pool = cards.filter(c => DRAWABLE.has(c.type) && !c.when && c.day == null && !c.trigger && (c.weekday == null || c.weekday === weekday(s.day)) && (c.phases || []).includes(phase) && requiresOk(s, c.requires) && eventOk(c)
     && roomOpen(s, c.room) && (!s.used.includes(c.id) || c.repeatable) && (c.weight ?? 0) > 0 && (!c.deck || c.deck === deck));
   if (deck && pool.some(c => c.deck === deck)) return weighted(pool.filter(c => c.deck === deck), rng);
   const only = rulesToday(s, cards).npc;                     // special day (e.g. sếp tổng ghé): the morning belongs to this person
@@ -348,25 +401,30 @@ export function startMorning(s, cards, rng = Math.random) {
 }
 function drawDay(s, cards, rng) {
   s.today = freshToday(); s.part = 'morning'; s.today.canteen = rollCanteen(rng);
-  // 08:29 room opening: runs before the morning card and does not replace it
-  const unlock = cards.find(c => c.type === 'unlock' && c.day === s.day && !roomOpen(s, c.unlocks));
+  // 08:29 room opening: runs before the morning card and does not replace it (tầng Junior: unlocks is a list, maybe empty, e.g. Na arrives)
+  const unlock = cards.find(c => c.type === 'unlock' && c.day === s.day && (Array.isArray(c.unlocks) ? !(s.played || []).includes(c.id) : !roomOpen(s, c.unlocks)));
   if (unlock) s.today.unlockId = unlock.id;
   if (s.week?.n !== weekOf(s.day)) startWeek(s, cards, rng);
   if (s.week.specialDay === s.day && !eventOk(cardById(cards, s.week.specialId) || {})) s.week.specialDay = null;   // its event ended before the day came
   if (s.week.specialDay === s.day) { s.today.specialId = s.week.specialId; s.today.specialRules = cardById(cards, s.week.specialId)?.rules?.actions || {}; } // 08:29, after a room opening, before the card
-  if (s.day === 1) { s.today.cardId = DAY_ONE.id; return; }
+  if (s.day === 1 && floorOf(s) === 'intern') { s.today.cardId = DAY_ONE.id; return; }
   rollShards(s, cards, rng);                                 // live event (su-kien.json): maybe a shard this morning
+  const fixed = floorOf(s) !== 'intern' && fixedMorning(s, cards);   // tầng Junior: biên bản, Na's trial, Na leaving, a card with its own day
+  if (fixed) { setMorningCard(s, fixed); drawMidday(s, cards, rng); return; }
   const mg = drawMinigame(s, rng);
   if (mg) { s.today.minigame = mg.id; return; }             // milestone morning: a mini-game instead of a card
+  const offer = offerToMeet(s);                              // tầng Junior: the inviter waits instead of the morning card (one per morning)
+  if (offer) { s.today.offerId = offer.id; drawMidday(s, cards, rng); return; }
   drawMidday(s, cards, rng);
   if (rulesToday(s, cards).skipMorningCard) return;         // e.g. mưa ngập: you arrive late, the special day's card ends the morning
   const c = drawCard(s, cards, rng);
-  if (!c) { s.today.cardDone = true; s.part = 'afternoon'; s.today.notes.push('Sáng nay yên bình đến lạ.'); return; }
+  if (!c) {   // tầng Junior: the morning stays open so the 08:29 news (room, special day, KPI) still shows; the page then calls endMorning
+    s.today.notes.push('Sáng nay yên bình đến lạ.'); if (floorOf(s) === 'intern') { s.today.cardDone = true; toAfternoon(s); } return; }
   s.today.cardId = c.id; addUnique(s.used, c.id);
   s.history.push({day: s.day, card: c.id, npc: c.npc, heavy: !!c.heavy});
 }
-// a quiet working day: not day 1, not a milestone (mini-game) day, not a room opening, not the last day
-const ordinaryDay = (s, cards, day) => day > 1 && day < TOTAL_DAYS && !isWeekend(day) && !isMinigameDay(day) && !cards.some(c => c.type === 'unlock' && c.day === day);
+// a quiet working day: not day 1, not a milestone (mini-game) day, not a room opening, not the last day (tầng Junior has none)
+const ordinaryDay = (s, cards, day) => day > 1 && day < lastDayOf(s) && !isWeekend(day) && !isMinigameDay(day) && !cards.some(c => c.type === 'unlock' && c.day === day);
 // Office event between the morning card and the afternoon (when "midday"): rolled at 08:29, played once the morning is done.
 function drawMidday(s, cards, rng) {
   if (!ordinaryDay(s, cards, s.day) || rng() >= (RH.events.midday || 0)) return;
@@ -386,18 +444,24 @@ export function catchUpWeek(s, cards, rng = Math.random) {
 }
 function startWeek(s, cards, rng) {
   const n = weekOf(s.day);
-  s.week = {n, base: {actions: {...s.counters.actions}, stats: {...s.stats}}, low: {...s.stats}, kpi: null, kpiSeen: false, specialDay: null, specialId: null};
-  if (RH.kpi.weeks.includes(n)) {
-    const used = (s.kpiLog || []).map(k => k.id), fresh = RH.kpi.pool.filter(k => !used.includes(k.id));
-    const k = weighted(fresh.length ? fresh : RH.kpi.pool, rng); if (k) s.week.kpi = k.id;
+  s.week = {n, base: {actions: {...s.counters.actions}, ...(s.counters.actionsOk ? {actionsOk: {...s.counters.actionsOk}} : {}), stats: {...s.stats}}, low: {...s.stats}, kpi: null, kpiSeen: false, specialDay: null, specialId: null};
+  if (kpiWeek(n)) {
+    // tầng Junior: a KPI waits for a card (onlyAfter, e.g. chị Thảo's after BB1: kpiNextWeek) and needs its action open this week (Na from day 5)
+    const friday = (n - 1) * 7 + 5, can = k => !k.onlyAfter && (k.goal.type !== 'action_count' && k.goal.type !== 'action_ok_count' || actionOpenBy(s, k.goal.action, friday));
+    const pool = RH.kpi.pool.filter(can), used = (s.kpiLog || []).map(k => k.id), fresh = pool.filter(k => !used.includes(k.id));
+    const next = s.kpiNext?.week === n && kpiById(s.kpiNext.id);
+    const k = next || weighted(fresh.length ? fresh : pool, rng); if (k) s.week.kpi = k.id;
     const head = k?.goal.type === 'action_count' && perksOf(s, 'kpi_head')[0];            // anh Tùng sits next to you: one done already
     if (head) s.week.base.actions[k.goal.action] = (s.week.base.actions[k.goal.action] || 0) - head.effect.count;
   }
-  if (RH.specialDays.weeks.includes(n)) {
+  if (specialWeek(n)) {
     const phase = phaseOf(s.day), days = [0, 1, 2, 3, 4].map(w => (n - 1) * 7 + 1 + w).filter(d => d >= s.day && ordinaryDay(s, cards, d));
-    const pool = cards.filter(c => isSpecialDay(c) && !s.used.includes(c.id) && (c.phases || [1, 2, 3]).includes(phase) && requiresOk(s, c.requires) && roomOpen(s, c.room) && !c.event   // an event's day comes only through queueEventDay (once per player)
-      && days.some(d => c.weekday == null || weekday(d) === c.weekday));
-    const c = rng() < RH.specialDays.chance ? weighted(pool, rng) : null;
+    const fits = c => isSpecialDay(c) && !s.used.includes(c.id) && requiresOk(s, c.requires) && roomOpen(s, c.room) && !c.event   // an event's day comes only through queueEventDay (once per player)
+      && days.some(d => c.weekday == null || weekday(d) === c.weekday);
+    const pool = cards.filter(c => fits(c) && !c.weeks && (c.phases || [1, 2, 3]).includes(phase));
+    // a special day with its own weeks (tầng Junior SD_AI: week 5 or 6, once per run) comes in one of them, evenly, before any other
+    const sure = cards.filter(c => fits(c) && c.weeks?.includes(n)).find(c => rng() < 1 / c.weeks.filter(w => w >= n).length);
+    const c = sure || (rng() < RH.specialDays.chance ? weighted(pool, rng) : null);
     if (c) { const fit = days.filter(d => c.weekday == null || weekday(d) === c.weekday); s.week.specialDay = fit[Math.floor(rng() * fit.length)]; s.week.specialId = c.id; addUnique(s.used, c.id); }
   }
 }
@@ -428,9 +492,11 @@ function endExtraDay(s, cards, rng) {
   if (back) startExtraDay(s, cards, back, rng, again);
 }
 export const isExtraDay = s => !!s.today?.extra;
-export const isLastDay = s => s.day >= TOTAL_DAYS && !s.today?.extra;   // day 40 itself (the verdict), not a well day before it
+// tầng Junior has no day 40: the run goes on until the player takes an ending (or burnout, or dismissal)
+const lastDayOf = s => (floorOf(s) === 'intern' ? TOTAL_DAYS : Infinity);
+export const isLastDay = s => s.day >= lastDayOf(s) && !s.today?.extra;   // day 40 itself (the verdict), not a well day before it
 export const dayName = s => (s.today?.extra ? 'Ngày ngoài lịch' : `Ngày ${s.day}`);
-export const dayLine = s => (s.today?.extra ? `Ngày ngoài lịch (trước ngày ${s.day})` : `Ngày ${s.day} / ${TOTAL_DAYS}`);   // the HUD's day
+export const dayLine = s => (s.today?.extra ? `Ngày ngoài lịch (trước ngày ${s.day})` : floorOf(s) === 'intern' ? `Ngày ${s.day} / ${TOTAL_DAYS}` : `Ngày ${s.day}`);   // the HUD's day
 // Event day on first open (su-kien.json firstOpen, Lily 19/11): the player meets the event's special day right away, once per player
 // (the page keeps "once" in the profile). It always wins and takes nothing's place: it is a day outside the calendar (startExtraDay).
 // Returns 'now' (this morning is that day), 'later' (the next morning in the office) or 'done' (played in this run).
@@ -465,6 +531,8 @@ function kpiDone(s, g) {
   const b = s.week.base;
   switch (g.type) {
     case 'action_count': return (s.counters.actions[g.action] || 0) - (b.actions[g.action] || 0) >= g.count;
+    case 'action_ok_count': return weekOkCount(s, g.action) >= g.count;           // tầng Junior: "giao việc 2 lần không hỏng"
+    case 'action_max': return weekCount(s, g.action) <= g.max;                    // tầng Junior: "tám chuyện không quá 1 lần" (met until it is broken)
     case 'stat_min': return s.week.low[g.stat] >= g.min;                       // lowest value at 17:55 this week (and now)
     case 'stat_gain': return s.stats[g.stat] - b.stats[g.stat] >= g.gain;
     default: return false;
@@ -475,6 +543,8 @@ export function kpiStatus(s) {
   const k = s.week?.kpi && kpiById(s.week.kpi); if (!k) return null;
   const g = k.goal, b = s.week.base;
   const [a, of] = g.type === 'action_count' ? [Math.min(g.count, (s.counters.actions[g.action] || 0) - (b.actions[g.action] || 0)), g.count]
+    : g.type === 'action_ok_count' ? [Math.min(g.count, weekOkCount(s, g.action)), g.count]
+    : g.type === 'action_max' ? [weekCount(s, g.action), g.max]
     : g.type === 'stat_gain' ? [Math.max(0, Math.min(g.gain, s.stats[g.stat] - b.stats[g.stat])), g.gain]
     : [Math.min(s.week.low[g.stat], s.stats[g.stat]), g.min];
   return {kpi: k, a, b: of, done: kpiDone(s, g) && (g.type !== 'stat_min' || s.stats[g.stat] >= g.min)};
@@ -482,7 +552,7 @@ export function kpiStatus(s) {
 // one HUD line, same on every map: "KPI tuần: Báo cáo anh Tuấn 2 lần · 1/2"
 export function kpiLine(s) {
   const st = kpiStatus(s); if (!st) return '';
-  const g = st.kpi.goal, prog = g.type === 'stat_min' ? `${STAT_NAME[g.stat]} thấp nhất tuần: ${st.a}` : `${st.a}/${st.b}`;
+  const g = st.kpi.goal, prog = g.type === 'stat_min' ? `${STAT_NAME[g.stat]} thấp nhất tuần: ${st.a}` : g.type === 'action_max' ? `đã ${st.a}, tối đa ${st.b}` : `${st.a}/${st.b}`;
   return `KPI tuần: ${st.kpi.title} · ${st.done ? 'Đạt ✓' : prog}`;
 }
 // Friday night, before the weekend: the KPI is scored. Reward if met; nothing lost if not (Lily 15/11: keep it relaxed). An ignored KPI is not scored.
@@ -498,7 +568,9 @@ function scoreWeek(s) {
   return {kpi: st.kpi, ok, got, rescued, line: ok ? st.kpi.lineOk : st.kpi.lineFail};
 }
 export const cardById = (cards, id) => (id === DAY_ONE.id ? DAY_ONE : cards.find(c => c.id === id) || null);
-export const todaysCard = (s, cards) => (s.today.cardId ? cardById(cards, s.today.cardId) : null);
+export const todaysCard = (s, cards) => (s.today.cardId ? withBranch(s, cardById(cards, s.today.cardId)) : null);
+// tầng Junior NA_THU_VIEC: the morning picks a branch (pass / fail); the card shows that branch's line and choices
+const withBranch = (s, c) => { const b = s.today.branch && c?.branches?.[s.today.branch]; return b ? {...c, choices: b.choices, branchLine: b.line} : c; };
 export const todaysUnlock = (s, cards) => (s.today.unlockId && !s.today.unlockDone ? cardById(cards, s.today.unlockId) : null);
 
 // A card that resolves itself when the player already has the right flags (e.g. U2).
@@ -512,7 +584,11 @@ export function chooseOption(s, c, index) {
     const ch = c.choices[index];
     const target = 'qhTarget' in ch ? ch.qhTarget : c.npc;
     got = applyEffects(s, ch.effects, target);
+    for (const [n, d] of Object.entries(ch.close || {})) changeCloseness(s, n, d, got);   // tầng Junior: closeness only, no Quan hệ
     (ch.addFlags || []).forEach(f => addFlag(s, f));
+    (ch.removeFlags || []).forEach(f => { const i = s.flags.indexOf(f); if (i >= 0) s.flags.splice(i, 1); });
+    if (ch.countsAs) countAction(s, ch.countsAs);                                      // "tính như một lần 1:1"
+    if (ch.timedRule?.actions) (s.timed ||= []).push({from: c.id, until: s.day + ch.timedRule.days, name: ch.timedRule.name, text: ch.timedRule.text, actions: ch.timedRule.actions});
     if (ch.followup) {
       const key = c.id + '>' + ch.followup.card;
       if (!s.followupsMade.includes(key)) { s.followupsMade.push(key); s.followups.push({card: ch.followup.card, due: s.day + ch.followup.afterDays}); }
@@ -520,14 +596,17 @@ export function chooseOption(s, c, index) {
     comment = ch.comment || null; label = ch.label;
   }
   addUnique(s.played ||= [...(s.used || [])], c.id);                       // every card ever answered: the collection (ho-so.js) lists events, special days and character events from it
+  if (floorOf(s) !== 'intern') afterJuniorCard(s, c);
   if (c.sceneAt) addUnique(s.rooms ||= [...ROOM_IDS], c.sceneAt); // (a save with no rooms list had every room open)           // the event took you there: from now on you know the way
-  if (c.type === 'unlock') { s.today.unlockDone = true; addUnique(s.rooms, c.unlocks); recordRoom(s, c.unlocks); } // the morning card still follows
-  else if (isSpecialDay(c)) { s.today.specialDone = true; if (c.rules?.skipMorningCard) { s.today.cardDone = true; s.part = 'afternoon'; } }
+  if (c.type === 'unlock') { s.today.unlockDone = true; for (const r of [c.unlocks].flat()) { addUnique(s.rooms, r); recordRoom(s, r); } } // the morning card still follows
+  else if (c.id === s.today.afternoonCardId) { s.today.afternoonCardDone = true; s.part = 'evening'; }   // tầng Junior: a hidden KPI's consequence takes the afternoon
+  else if (c.id === s.today.forcedCardId) { s.today.forcedCardDone = true; if (c.ending) { s.ending = c.ending; s.part = 'over'; } }   // 17:55, phòng họp riêng
+  else if (isSpecialDay(c)) { s.today.specialDone = true; if (c.rules?.skipMorningCard) { s.today.cardDone = true; toAfternoon(s); } }
   else if (isMidday(c)) s.today.eventDone = true;          // the afternoon turn follows
   else if (isNightCard(c)) s.today.nightDone = true;     // evening at home: the day part stays 'evening'
-  else { s.today.cardDone = true; if (c.type !== 'weekend') s.part = 'afternoon'; }
+  else { s.today.cardDone = true; if (c.type !== 'weekend') toAfternoon(s); }
   if (comment) s.today.notes.push(comment);
-  return {got, comment, label};
+  return {got, comment, label, after: c.afterLine || null};
 }
 
 // result: a grade id. extras: side effects the game itself earned, e.g. [{effects: {qh: 2}, npc: 'linh'}] for a favour done.
@@ -543,39 +622,53 @@ export function playMinigame(s, result, extras = []) {
   const id = s.today.minigame, game = minigameById(id) || {}, got = gameEffects(s, game, result, extras);
   s.counters.minigames[id] = result; (s.counters.minigameDays ||= {})[s.day] = result; s.today.cardDone = true;
   if (game.lines?.[result]) s.today.notes.push(game.lines[result]);
-  s.part = isLastDay(s) ? 'evening' : 'afternoon';
+  if (isLastDay(s)) s.part = 'evening'; else toAfternoon(s);
   return got;
 }
 
 // today's special-day rule for one afternoon action: {off: "why"} | {mult: {qh: 2, close: 2}} | {add: {ut: 2}}
 const ruleFor = (s, id) => (s.today.specialRules || {})[id] || {};
 export function actionAvailable(s, id, ctx = {}) {
-  const a = ACTIONS[id];
+  if (ruleFor(s, id).replaceWith) return actionAvailable(s, ruleFor(s, id).replaceWith, ctx);
+  const a = actionById(id); if (!a) return {ok: false, why: 'Không có việc này'};
   if (s.part !== 'afternoon' || s.today.action) return {ok: false, why: 'Hết lượt chiều'};
   if (s.today.eventId && !s.today.eventDone) return {ok: false, why: 'Đang có chuyện, xử lý xong đã'};
+  if (s.today.afternoonCardId && !s.today.afternoonCardDone) return {ok: false, why: 'Đang có chuyện, xử lý xong đã'};
   if (ruleFor(s, id).off) return {ok: false, why: ruleFor(s, id).off};
   if (a.needQh && s.stats.qh < a.needQh) return {ok: false, why: `Cần Quan hệ từ ${a.needQh}`};
-  if (!roomOpen(s, PLACE_ROOM[a.place])) return {ok: false, why: 'Phòng này chưa mở'};
+  if (!roomOpen(s, a.room || PLACE_ROOM[a.place])) return {ok: false, why: 'Phòng này chưa mở'};
   if (a.needSitting && !(ctx.sitting || []).length) return {ok: false, why: 'Chưa có ai ngồi căng tin'};
+  if (a.fromDay && s.day < a.fromDay) return {ok: false, why: `Mở từ ngày ${a.fromDay}`};
+  if (a.needs && !requiresOk(s, a.needs)) return {ok: false, why: a.needsWhy || 'Hôm nay chưa làm được'};
+  if (a.opensWith && !(s.played || []).includes(a.opensWith)) return {ok: false, why: 'Chưa mở'};
+  if (a.daysPerWeek && weekCount(s, id) >= a.daysPerWeek) return {ok: false, why: `Tuần này đủ ${a.daysPerWeek} buổi rồi`};
   return {ok: true};
 }
 // ctx: {sitting: [npc ids at the canteen], partner: the one you gossip with, senior: npc id who answers questions}
 export function doAction(s, id, ctx = {}, rng = Math.random) {
-  const a = ACTIONS[id], r = ruleFor(s, id);
+  id = actionFor(s, id);
+  const a = actionById(id), r = ruleFor(s, id);
   let effects = {...a.effects}, extraNote = null;
   for (const [k, m] of Object.entries(r.mult || {})) if (k in effects) effects[k] *= m;
   for (const [k, v] of Object.entries(r.add || {})) effects[k] = (effects[k] || 0) + v;
+  for (const t of activeTimed(s)) { const x = t.actions[id]; if (!x) continue;   // tầng Junior: mì gói (A2), trông hộ dự án (HI1)
+    for (const [k, v] of Object.entries(x.add || {})) effects[k] = (effects[k] || 0) + v;
+    for (const [k, m] of Object.entries(x.mult || {})) if (k in effects) effects[k] = Math.round(effects[k] * m); }
+  const watched = s.sack?.step === 2 && RV?.forced?.find(f => f.watch)?.watch.record.actions?.[id];   // biên bản: these count double for 5 days
+  if (watched) for (const [k, m] of Object.entries(watched.mult || {})) if (k in effects) effects[k] *= m;
   for (const p of perksOf(s, 'action_add')) if (p.effect.action === id) for (const [k, v] of Object.entries(p.effect.effects)) effects[k] = (effects[k] || 0) + v;   // closeness perks
   const closeMult = r.mult?.close || 1;
   if (a.extraChance && !perksOf(s, 'no_extra').some(p => p.effect.action === id) && rng() < a.extraChance) { for (const [k, v] of Object.entries(a.extra)) effects[k] = (effects[k] || 0) + v; extraNote = 'Bạn bị giao thêm việc.'; }
   const target = a.closeness === 'senior' ? ctx.senior : null;
   const got = applyEffects(s, effects, target);
   if (a.closeness && a.closeness !== 'senior') changeCloseness(s, a.closeness, a.closenessGain * closeMult, got);
-  if (id === 'tam_chuyen') { const n = ctx.partner || ctx.sitting[0]; changeCloseness(s, n, 5 * closeMult, got); addUnique(s.counters.gossipWith, n); } // only the one you sit next to
-  s.counters.actions[id] = (s.counters.actions[id] || 0) + 1;
+  if (id === 'tam_chuyen') { const n = ctx.partner || ctx.sitting[0]; changeCloseness(s, n, (a.closenessPartner ?? 5) * closeMult, got); addUnique(s.counters.gossipWith, n); } // only the one you sit next to
+  countAction(s, id);
   for (const p of perksOf(s, 'wake_bonus')) if (p.effect.after === id) s.bonusWake = (s.bonusWake || 0) + p.effect.pin;   // cô Ba's lunchbox: tomorrow's wake-up
+  if (a.failChance) extraNote = delegate(s, a, id, rng);    // tầng Junior: Giao việc cho intern may go wrong (NA_NHAM the next working morning)
   s.today.action = id; s.part = 'evening';
-  const line = a.lines[Math.floor(rng() * a.lines.length)].replace('{senior}', NPC_NAME[ctx.senior] || 'Senior');
+  const lines = a.lines || ACTIONS[id]?.lines;
+  const line = lines ? lines[Math.floor(rng() * lines.length)].replace('{senior}', NPC_NAME[ctx.senior] || 'Senior') : `${a.label}.`;
   s.today.notes.push(line); if (extraNote) s.today.notes.push(extraNote);
   return {got, line: extraNote ? line + ' ' + extraNote : line};
 }
@@ -723,6 +816,7 @@ export function endOfDay(s) {
   const d = s.today.delta, net = d.xp + d.ut + d.qh;   // the day strip on the share card: g = a day that gained, r = ended with Pin under 20
   if (!s.today.extra) (s.dayLog ||= {})[s.day] = {g: net > 0 ? 1 : 0, r: s.stats.pin < 20 ? 1 : 0};
   if (s.stats.pin <= 0) s.ending = 'burnout';
+  else if (floorOf(s) !== 'intern') watchDismissal(s);   // tầng Junior: no Uy tín floor and no day 40; Quan hệ falling fast starts the dismissal chain
   else if (s.stats.ut < 10) s.ending = 'fired';
   else if (isLastDay(s)) s.ending = 'review';   // day 40 evaluation arrives in step 3
   if (s.ending) s.part = 'over';
@@ -732,6 +826,9 @@ export function endOfDay(s) {
 export function drawNight(s, cards, rng = Math.random) {
   if (s.part !== 'evening' || s.today.nightDrawn) return null;
   s.today.nightDrawn = true;
+  // tầng Junior, before the usual draw: chị Thảo's "nhắc nhẹ" (dismissal step 1), a night card with its own day (HH_A_HOI), a night follow-up
+  const own = floorOf(s) !== 'intern' && juniorNight(s, cards);
+  if (own) { s.today.nightCardId = own.id; addUnique(s.used, own.id); return own; }
   if (weekday(s.day) === 4) return null;
   const phase = phaseOf(s.day);
   const pool = cards.filter(c => isNightCard(c) && (c.phases || []).includes(phase) && !s.used.includes(c.id) && requiresOk(s, c.requires) && eventOk(c));
@@ -749,6 +846,7 @@ export const isAtHome = s => s.part === 'weekend' || (s.part === 'evening' && !!
 export function goHome(s) { if (s.part === 'evening') s.today.atHome = true; }
 // Friday evening -> weekend screen: Pin +20 first, then sometimes a weekend card.
 export function nextDay(s, cards, rng = Math.random) {
+  if (floorOf(s) !== 'intern') updateOffers(s);       // tầng Junior: end of the day, after the evening: invitations open, pause, reopen
   if (s.today.extra) { wakeUp(s, cards, rng, endExtraDay); return {weekend: false}; }   // the day outside the calendar is over: the held day starts
   if (weekday(s.day) === 4) {
     const kpi = scoreWeek(s), pay = payday(s, kpi);
@@ -767,8 +865,189 @@ export function endWeekend(s, cards, rng = Math.random) { s.day += 3; wakeUp(s, 
 // waking up: Pin +5, then the morning starts; the gain is kept on today.wake (not in the day's summary) so the page can announce it once
 function wakeUp(s, cards, rng, start = startMorning) { const got = applyEffects(s, {pin: giftWake(s) + (s.bonusWake || 0)}); s.bonusWake = 0; start(s, cards, rng); s.today.wake = got; }
 
+
+/* ---------- tầng Junior: the rules floor 1 does not have (Plan story tầng Junior, "Dữ liệu và engine cần đổi khi code") ----------
+   Data: nhip-choi-junior.json (useRhythm), danh-gia-junior.json + handbook-junior.json (useReview), cards-junior.json.
+   Everything here runs only for a run with s.floor set (floorOf(s) !== 'intern'), so floor 1 plays exactly as before. */
+
+// The afternoon starts (morning card answered, mini-game played, offer put off...): a hidden KPI due today is settled first.
+function toAfternoon(s) { s.part = 'afternoon'; if (s.hidden && !s.today.extra && s.day >= s.hidden.day) settleHidden(s); }
+// a morning with nothing left to answer (no card drawn): on to the afternoon, through toAfternoon so a hidden KPI is settled
+export function endMorning(s) { if (s.part !== 'morning') return; s.today.cardDone = true; toAfternoon(s); }
+function setMorningCard(s, c) { s.today.cardId = c.id; addUnique(s.used, c.id); s.history.push({day: s.day, card: c.id, npc: c.npc, heavy: !!c.heavy}); }
+
+/* Hidden KPI (nhip-choi-junior.json kpi.hidden, "Hoàn hảo ngầm"): a card starts it (hiddenKpi); nobody says so. Friday of that week,
+   when the afternoon starts, it is settled: met = onOk (flags, a line); missed = onFail.card takes the afternoon (HH_A_SAI, HH_B_SAI). */
+function startHidden(s, id) {
+  const k = (RH.kpi.hidden || []).find(x => x.id === id); if (!k) return;
+  s.hidden = {id, base: {...s.counters.actions}, day: (weekOf(s.day) - 1) * 7 + 5};
+}
+function settleHidden(s) {
+  const k = RH.kpi.hidden.find(x => x.id === s.hidden.id), g = k.goal, n = (s.counters.actions[g.action] || 0) - (s.hidden.base[g.action] || 0);
+  s.hidden = null;
+  if (n >= g.count) { (k.onOk?.addFlags || []).forEach(f => addFlag(s, f)); say(s, k.onOk?.line); }
+  else if (k.onFail?.card) { s.today.afternoonCardId = k.onFail.card; addUnique(s.used, k.onFail.card); }
+}
+// the card that takes this afternoon (a hidden KPI missed): shown before any afternoon action
+export const afternoonCard = (s, cards) => (s.today.afternoonCardId && !s.today.afternoonCardDone ? cardById(cards, s.today.afternoonCardId) : null);
+
+// after any tầng Junior card: rules it starts (a timed rule until a card, a hidden KPI, next week's KPI)
+function afterJuniorCard(s, c) {
+  if (c.timedRule?.until) (s.timed ||= []).push({from: c.id, untilCard: c.timedRule.until, hud: c.timedRule.hud, actions: c.timedRule.actions || {}});
+  if (c.hiddenKpi) startHidden(s, c.hiddenKpi);
+  if (c.kpiNextWeek) s.kpiNext = {week: weekOf(s.day) + 1, id: c.kpiNextWeek};
+}
+// rules with an end: a number of days (mì gói, A2) or until a card is answered (trông hộ dự án, HI1 until HI2)
+const activeTimed = s => (s.timed || []).filter(t => (t.until != null ? s.day <= t.until : !(s.played || []).includes(t.untilCard)));
+// HUD lines for them, same on every map: "Đang trông hộ dự án của chị Hiền", "Mì gói: ăn trưa chỉ hồi nửa Pin"
+export const timedLines = s => activeTimed(s).map(t => t.hud || `${t.name[0].toUpperCase()}${t.name.slice(1)}: ${t.text}`);
+
+/* Bé Na (danh-gia-junior.json na): a hidden skill 0-10. Teaching and some choices raise it (effects.na); "Giao việc" goes wrong with a
+   chance that falls as she learns (NA_NHAM the next working morning, at most onFail.max times). Her trial is read on day 45 (and 75). */
+export const naOf = s => (RV?.na && floorOf(s) !== 'intern' ? (s.na ||= {skill: RV.na.start, hong: 0, nham: 0, trial: null}) : null);
+export const naHere = s => !!naOf(s) && s.day >= (RV.na.fromDay || 1) && !hasFlag(s, RV.na.goneFlag);
+export const naLine = s => { const n = naOf(s); return naHere(s) ? [...RV.na.hud].reverse().find(h => n.skill >= h.from)?.line || '' : ''; };
+function delegate(s, a, id, rng) {
+  const na = naOf(s); if (!na) return null;
+  const safe = weekCount(s, id) === 1 && (a.safeWeeklyIfFlags || []).length > 0 && a.safeWeeklyIfFlags.every(f => hasFlag(s, f));   // E_NA: the first one each week never goes wrong
+  if (!safe && rng() < Math.max(0, a.failChance.base + a.failChance.perSkill * na.skill)) {
+    na.hong += 1;
+    if (a.onFail?.card && na.nham < (a.onFail.max ?? Infinity)) { na.nham += 1; s.followups.push({card: a.onFail.card, due: nextWorkday(s.day + 1)}); }
+    return null;                                             // nobody knows yet: the next morning tells
+  }
+  (s.counters.actionsOk ||= {})[id] = (s.counters.actionsOk[id] || 0) + 1;
+  return null;
+}
+// mornings that belong to a rule, not to the draw (in this order): the biên bản, Na's trial, Na leaving, a card with its own day (HH_A)
+function fixedMorning(s, cards) {
+  const byTrigger = (kind, step) => cards.find(c => c.trigger?.kind === kind && (step == null || c.trigger.step === step));
+  if (s.sack?.recordDay === s.day) { const c = byTrigger('sa_thai', 2); if (c) return c; }
+  const na = naOf(s);
+  if (na && naHere(s)) {
+    const t = RV.na.trial, i = !na.trial ? 0 : na.trial === 'fail1' ? 1 : -1, step = t[i];
+    if (step && s.day >= step.day) {
+      const pass = na.skill >= step.minSkill && (step.maxHong == null || na.hong <= step.maxHong);
+      na.trial = pass ? 'pass' : i === 0 && t[1] ? 'fail1' : 'fail2';
+      const leave = byTrigger('na_truot_hai_lan');
+      if (na.trial === 'fail2' && leave) na.leaveDay = nextWorkday(Math.max(s.day + 1, leave.trigger.day || 0));
+      s.today.branch = pass ? 'pass' : 'fail';
+      return byTrigger('na_thu_viec');
+    }
+    const leave = na.leaveDay && s.day >= na.leaveDay && byTrigger('na_truot_hai_lan');
+    if (leave && !s.used.includes(leave.id)) return leave;
+  }
+  return cards.find(c => c.day === s.day && c.type !== 'unlock' && !c.when && !c.trigger && !s.used.includes(c.id) && roomOpen(s, c.room) && requiresOk(s, c.requires)) || null;
+}
+// the evening's own night card, before the usual draw: "nhắc nhẹ" (dismissal step 1), a night card with its own day (HH_A_HOI),
+// then a night follow-up that is due (B2, HI_DEM); the last two keep floor 1's quiet Friday night
+function juniorNight(s, cards) {
+  if (s.today.nightForcedId) return cardById(cards, s.today.nightForcedId);
+  const own = cards.find(c => c.day === s.day && isNightCard(c) && !c.trigger && !s.used.includes(c.id) && requiresOk(s, c.requires));
+  if (own) return own;
+  if (weekday(s.day) === 4) return null;
+  for (const f of s.followups.filter(f => f.due <= s.day).sort((a, b) => a.due - b.due)) {
+    const c = cardById(cards, f.card); if (!c || !isNightCard(c)) continue;
+    s.followups.splice(s.followups.indexOf(f), 1);
+    if (requiresOk(s, c.requires)) return c;
+  }
+  return null;
+}
+
+/* Invitations (danh-gia-junior.json endings): checked at the end of each day (nextDay). Met = open: the next morning the inviter waits
+   instead of the morning card (one per morning), and the invitation stays in the Sổ tay until taken. Falling below = paused (the inviter
+   texts pauseLine that evening); met again = open again, with no second visit. Taking one ends the run (s.ending 'offer', s.endingId). */
+export const endingById = id => RV?.endings.find(e => e.id === id) || RV?.forced.find(e => e.id === id) || null;
+const endingOk = (s, w) => requiresOk(s, w) && (!w.missionsAll || (!!HB && s.missionsDone.length >= HB.missions.length));
+function updateOffers(s) {
+  if (!RV || s.ending) return;
+  s.offers ||= {};
+  for (const e of RV.endings) {
+    const ok = endingOk(s, e.when), st = s.offers[e.id];
+    if (!st) { if (ok) s.offers[e.id] = {state: 'open', day: s.day, met: false}; continue; }
+    if (st.state === 'open' && !ok && !e.neverPauses) { st.state = 'paused'; if (e.pauseLine) say(s, `${e.pauseLine.who[0].toUpperCase()}${e.pauseLine.who.slice(1)}: "${e.pauseLine.text}"`); }
+    else if (st.state === 'paused' && ok) st.state = 'open';
+  }
+}
+const offerToMeet = s => (RV?.endings || []).find(e => s.offers?.[e.id]?.state === 'open' && !s.offers[e.id].met) || null;
+// the inviter waiting this morning (the page puts them at offer.room with a "!")
+export const todaysOffer = s => (s.today.offerId && !s.today.offerDone && !s.ending ? endingById(s.today.offerId) : null);
+// "Để em cân nhắc": the morning goes on to the afternoon; the invitation stays open in the Sổ tay
+export function laterOffer(s) {
+  const id = s.today.offerId; if (!id || s.today.offerDone) return false;
+  s.offers[id].met = true; s.today.offerDone = true; s.today.cardDone = true; toAfternoon(s);
+  return true;
+}
+// "Nhận và kết thúc" (the page asks twice): the run is over with this ending
+export function acceptOffer(s, id) {
+  const st = s.offers?.[id]; if (!st || st.state !== 'open' || s.ending) return null;
+  st.state = 'taken'; st.met = true; if (s.today.offerId === id) s.today.offerDone = true;
+  s.ending = 'offer'; s.endingId = id; s.part = 'over';
+  return endingById(id);
+}
+// what an ending still needs, as parts the page can word: stats, closeness, flags, actions, missions, day
+export function offerMissing(s, w) {
+  const out = [];
+  for (const [k, v] of Object.entries(w.stats || {})) if (s.stats[k] < v) out.push({kind: 'stat', key: k, need: v, have: s.stats[k]});
+  for (const [k, v] of Object.entries(w.closeness || {})) if ((s.close[k] ?? 0) < v) out.push({kind: 'closeness', key: k, need: v, have: s.close[k] ?? 0});
+  for (const [k, v] of Object.entries(w.actions || {})) if ((s.counters.actions[k] || 0) < v) out.push({kind: 'action', key: k, need: v, have: s.counters.actions[k] || 0});
+  for (const f of w.flags || []) if (!hasFlag(s, f)) out.push({kind: 'flag', key: f});
+  for (const f of w.notFlags || []) if (hasFlag(s, f)) out.push({kind: 'notFlag', key: f});
+  if (w.missionsAll && HB && s.missionsDone.length < HB.missions.length) out.push({kind: 'missions', need: HB.missions.length, have: s.missionsDone.length});
+  if (w.minDay && s.day < w.minDay) out.push({kind: 'day', need: w.minDay, have: s.day});
+  return out;
+}
+// the Sổ tay's "Kết cục đang mở": every ending with its state (locked, open, paused, taken) and what it still needs
+export const offerList = s => (RV?.endings || []).map(e => ({ending: e, state: s.offers?.[e.id]?.state || 'locked', missing: offerMissing(s, e.when)}));
+// "sắp treo" (Lily): an open invitation whose stat or closeness is only warnMargin points or less above its bar. One HUD line each.
+export function offerWarnings(s) {
+  const out = [];
+  for (const e of RV?.endings || []) {
+    if (s.offers?.[e.id]?.state !== 'open' || e.neverPauses) continue;
+    const bars = [...Object.entries(e.when.stats || {}).map(([k, v]) => [STAT_NAME[k], s.stats[k] - v]),
+                  ...Object.entries(e.when.closeness || {}).map(([k, v]) => [`Thân thiết ${NPC_NAME[k] || k}`, (s.close[k] ?? 0) - v])];
+    for (const [label, left] of bars) if (left >= 0 && left <= RV.warnMargin) out.push({ending: e, label, left, line: `Lời mời ${e.title} sắp bị treo: ${label} chỉ còn hơn mốc ${left} điểm.`});
+  }
+  return out;
+}
+
+/* Dismissal (danh-gia-junior.json forced "fired" watch): at 17:55, from day 10, Quan hệ down `drop` from its highest (or still under
+   orBelow.qh from day 30) = chị Thảo's "nhắc nhẹ" that night (late by thaoDelay.days when you are close to her). Win back `recover`
+   points within `days` and it is over (the highest counts again from there); if not, the biên bản the next working morning, then `days`
+   more with Tám chuyện and Ăn trưa counting double; still not back by then (or `orDropWhileWatched` lower) = phòng họp riêng at 17:55. */
+const watchOf = () => RV?.forced?.find(f => f.watch)?.watch || null;
+function watchDismissal(s) {
+  const w = watchOf(); if (!w) return;
+  const qh = s.stats.qh, peak = s.qhPeak ?? qh, y = w.yellow, sk = s.sack;
+  if (!s.sackTip && peak - qh >= w.tip.drop) { s.sackTip = true; say(s, w.tip.line); }
+  if (!sk?.step) {
+    const bad = s.day >= y.fromDay && (peak - qh >= y.drop || (s.day >= y.orBelow.fromDay && qh < y.orBelow.qh));
+    if (!bad) { s.sack = null; return; }
+    const late = (s.close[w.thaoDelay.npc] ?? 0) >= w.thaoDelay.closeness ? w.thaoDelay.days : 0;
+    s.sack = {pending: sk?.pending ?? s.day + late};
+    if (s.day < s.sack.pending) return;
+    s.sack = {step: 1, base: qh, until: s.day + y.days, d1: s.day}; s.today.nightForcedId = y.card;
+    return;
+  }
+  const recover = sk.step === 1 ? y.recover : w.record.recover;
+  if (sk.step < 3 && qh - sk.base >= recover) { s.sack = null; s.qhPeak = qh; return; }   // won back: watched no more (doc chưa ghi: tạm, như bot)
+  if (sk.step === 1 && s.day >= sk.until) { const d = nextWorkday(s.day + 1); s.sack = {...sk, step: 2, until: s.day + w.record.days, low: qh, recordDay: d, d2: d}; return; }
+  if (sk.step === 2 && (s.day >= sk.until || qh <= sk.low - w.meeting.orDropWhileWatched)) { s.sack.step = 3; s.today.forcedCardId = w.meeting.card; s.used.push(w.meeting.card); }
+}
+// 17:55 card that cannot wait (phòng họp riêng): the page shows it before the evening; answering it ends the run (card.ending)
+export const forcedCard = (s, cards) => (s.today.forcedCardId && !s.today.forcedCardDone ? cardById(cards, s.today.forcedCardId) : null);
+// HUD line while the biên bản runs: "Đang trong diện theo dõi"
+export const watchLine = s => (s.sack?.step === 2 ? watchOf()?.record.hud || '' : '');
+// the dismissal paper: the run's real slips (flags, KPIs ignored), at most maxLines - 1 of them, then the silly last line
+export function firedReport(s) {
+  const f = RV.forced.find(x => x.watch), ignored = (s.kpiLog || []).filter(k => k.ignored).length;
+  const lines = f.violations.filter(v => (v.flag ? hasFlag(s, v.flag) : ignored >= v.kpiIgnored)).map(v => v.line).slice(0, f.maxLines - 1);
+  lines.push(hasFlag(s, f.lastLine.ifFlag) ? f.lastLine.line : f.lastLine.else);
+  const stats = f.stats.replace('{qh}', s.stats.qh).replace('{qhPeak}', s.qhPeak ?? s.stats.qh).replace('{d1}', s.sack?.d1 ?? '').replace('{d2}', s.sack?.d2 ?? '');
+  return {ending: f, lines, stats};
+}
+
 /* ---------- Handbook missions ---------- */
-export function recordTalk(s, npc) { if (NPC_IDS.includes(npc)) addUnique(s.counters.talked, npc); }
+export function recordTalk(s, npc) { if (NPC_IDS.includes(npc) || npc in s.close) addUnique(s.counters.talked, npc); }
 export function recordRoom(s, room) { if (room) addUnique(s.counters.rooms, room); }
 const RANK = {truot: 0, dat: 1, xuat_sac: 2};
 function missionDone(s, g) {
@@ -780,17 +1059,23 @@ function missionDone(s, g) {
     case 'minigame_result': { // by milestone day (days: [12, 26]) or by game id (minigames: [...])
       const results = g.days ? g.days.map(d => s.counters.minigameDays?.[d]) : g.minigames.map(m => s.counters.minigames[m]);
       const ok = r => r != null && RANK[r] >= RANK[g.minResult]; return g.anyOf ? results.some(ok) : results.every(ok); }
-    case 'closeness_any': return Object.values(s.close).some(v => v >= g.min);
-    case 'has_flag': return hasFlag(s, g.flag);
+    case 'closeness_any': return Object.entries(s.close).some(([n, v]) => v >= g.min && (!g.npcs || g.npcs.includes(n)));
+    case 'has_flag': case 'flag': return hasFlag(s, g.flag);
+    case 'kpi_done': return kpiOkCount(s) >= g.count;                     // tầng Junior: "nhận và đạt KPI 3 tuần"
+    case 'minigame_grade': return gradeCount(s, g.grades) >= g.count;     // tầng Junior: "đạt mini-game một lần"
     default: return false;
   }
 }
+const kpiOkCount = s => (s.kpiLog || []).filter(k => k.ok).length;
+const gradeCount = (s, grades) => Object.values(s.counters.minigameDays || {}).filter(r => grades.includes(r)).length;
 export function missionProgress(s, g) {
   switch (g.type) {
     case 'talk_all_npcs': return [g.npcs.filter(n => s.counters.talked.includes(n)).length, g.npcs.length];
     case 'visit_all_rooms': return [g.rooms.filter(r => s.counters.rooms.includes(r)).length, g.rooms.length];
     case 'action_count': return [Math.min(g.count, s.counters.actions[g.action] || 0), g.count];
     case 'gossip_distinct_npcs': return [Math.min(g.count, s.counters.gossipWith.length), g.count];
+    case 'kpi_done': return [Math.min(g.count, kpiOkCount(s)), g.count];
+    case 'minigame_grade': return [Math.min(g.count, gradeCount(s, g.grades)), g.count];
     default: return [missionDone(s, g) ? 1 : 0, 1];
   }
 }
@@ -891,11 +1176,12 @@ export function validateFurniture(data, cardData = null, models = null) {
 
 /* ---------- Data check for nhip-choi.json ---------- */
 export function validateRhythm(data, cardData) {
-  const problems = [], goals = ['action_count', 'stat_min', 'stat_gain'];
-  for (const k of data.kpi?.pool || []) {
+  const problems = [], goals = ['action_count', 'stat_min', 'stat_gain', 'action_ok_count', 'action_max'], actions = data.actions || ACTIONS;
+  for (const k of [...(data.kpi?.pool || []), ...(data.kpi?.hidden || [])]) {
     if (!k.id || !k.title) problems.push(`KPI thiếu id/title`);
     if (!goals.includes(k.goal?.type)) problems.push(`KPI ${k.id}: goal.type "${k.goal?.type}" lạ (${goals.join(', ')})`);
-    if (k.goal?.type === 'action_count' && !ACTIONS[k.goal.action]) problems.push(`KPI ${k.id}: action "${k.goal.action}" lạ`);
+    if (k.goal?.action && !actions[k.goal.action]) problems.push(`KPI ${k.id}: action "${k.goal.action}" lạ`);
+    if ((data.kpi?.hidden || []).includes(k)) { if (k.onFail?.card && cardData && !cardData.cards.some(c => c.id === k.onFail.card)) problems.push(`KPI ẩn ${k.id}: lá "${k.onFail.card}" không có`); continue; }
     if (k.goal?.stat && !STATS.includes(k.goal.stat)) problems.push(`KPI ${k.id}: stat "${k.goal.stat}" lạ`);
     if (!k.reward || !k.lineOk || !k.lineFail) problems.push(`KPI ${k.id}: thiếu reward / lineOk / lineFail`);
   }
@@ -906,26 +1192,33 @@ export function validateRhythm(data, cardData) {
 }
 
 /* ---------- Data check: catches typos in cards.json before they break a run ---------- */
-export function validateCards(data) {
+// floor: the lists of another floor (tầng Junior: {rooms: cards rooms.ids, npcs: nhip-choi npcs + the floor-1 people who still appear,
+// actions: nhip-choi actions}); left out = floor 1's
+export function validateCards(data, floor = {}) {
   const cards = data.cards, ids = new Set(cards.map(c => c.id)), flags = new Set([...(data.flagsBadges || []), ...(data.flagsHidden || []), 'co_so_tay']);
+  const rooms = floor.rooms || ROOM_IDS, npcs = floor.npcs || NPC_IDS, actions = floor.actions || ACTIONS, visitors = floor.npcs || VISITORS;
   const problems = [];
   for (const c of cards) {
-    if (c.type === 'unlock' && (!ROOM_IDS.includes(c.unlocks) || !c.day)) problems.push(`${c.id}: lá mở phòng thiếu unlocks/day`);
-    if (c.type === 'visit' && (c.when !== 'night' || !VISITORS.includes(c.npc))) problems.push(`${c.id}: lá ghé phòng cần when "night" và npc là một trong ${VISITORS.join(', ')}`);
+    if (c.type === 'unlock' && (![c.unlocks].flat().every(r => rooms.includes(r)) || !c.day)) problems.push(`${c.id}: lá mở phòng thiếu unlocks/day`);
+    if (c.type === 'visit' && (c.when !== 'night' || !visitors.includes(c.npc))) problems.push(`${c.id}: lá ghé phòng cần when "night" và npc là một trong ${visitors.join(', ')}`);
     if (c.sceneAt && !(c.sceneAt in PLACES)) problems.push(`${c.id}: sceneAt "${c.sceneAt}" lạ`);
     if (c.sceneAt && (c.when || !c.room)) problems.push(`${c.id}: lá có sceneAt phải là lá buổi sáng có room (người rủ đứng chờ ở đó)`);
-    if (c.room && !ROOM_IDS.includes(c.room)) problems.push(`${c.id}: phòng "${c.room}" lạ`);
+    if (c.room && !rooms.includes(c.room) && !(c.room in PLACES)) problems.push(`${c.id}: phòng "${c.room}" lạ`);
     if (c.when && !['night', 'midday'].includes(c.when)) problems.push(`${c.id}: when "${c.when}" lạ`);
-    if (c.stage) { const st = c.stage;
+    if (c.stage && typeof c.stage === 'object') { const st = c.stage;   // a string stage (tầng Junior SA_PHONG_HOP) names a scene the page owns
       if (!STAGE_MAPS.includes(st.map) || !st.spot) problems.push(`${c.id}: stage cần map (${STAGE_MAPS.join(', ')}) và spot`);
       if (c.when === 'night' && st.map !== 'home') problems.push(`${c.id}: lá tối có stage phải ở map "home"`);
       if (c.when === 'midday' && st.map !== 'office') problems.push(`${c.id}: lá giữa buổi có stage phải ở map "office"`);
-      for (const n of st.people || []) if (!NPC_IDS.includes(n) && !EXTRA_PEOPLE.includes(n) && n !== 'client') problems.push(`${c.id}: người "${n}" lạ trong stage`); }
-    if (c.when === 'midday' && !c.stage) problems.push(`${c.id}: lá giữa buổi cần stage`);
+      for (const n of st.people || []) if (!npcs.includes(n) && !EXTRA_PEOPLE.includes(n) && n !== 'client') problems.push(`${c.id}: người "${n}" lạ trong stage`); }
+    if (c.when === 'midday' && !c.stage && !floor.rooms) problems.push(`${c.id}: lá giữa buổi cần stage`);   // tầng Junior: scenes are text for now (scene)
     if (isSpecialDay(c)) for (const [a, r] of Object.entries(c.rules?.actions || {})) {
-      if (!ACTIONS[a]) problems.push(`${c.id}: rules.actions "${a}" không phải việc buổi chiều`);
-      for (const k of Object.keys(r)) if (!['off', 'mult', 'add'].includes(k)) problems.push(`${c.id}: luật "${k}" lạ ở ${a}`); }
-    if (c.npc && !NPC_IDS.includes(c.npc) && c.npc !== 'client') problems.push(`${c.id}: npc "${c.npc}" lạ`);
+      if (!actions[a]) problems.push(`${c.id}: rules.actions "${a}" không phải việc buổi chiều`);
+      if (r.replaceWith && !actions[r.replaceWith]) problems.push(`${c.id}: replaceWith "${r.replaceWith}" không phải việc buổi chiều`);
+      for (const k of Object.keys(r)) if (!['off', 'mult', 'add', 'replaceWith'].includes(k)) problems.push(`${c.id}: luật "${k}" lạ ở ${a}`); }
+    if (c.npc && !npcs.includes(c.npc) && !EXTRA_PEOPLE.includes(c.npc) && c.npc !== 'client') problems.push(`${c.id}: npc "${c.npc}" lạ`);
+    for (const ch of c.choices || []) for (const n of Object.keys(ch.close || {})) if (!npcs.includes(n)) problems.push(`${c.id}: close "${n}" lạ`);
+    for (const ch of c.choices || []) if (ch.countsAs && !actions[ch.countsAs]) problems.push(`${c.id}: countsAs "${ch.countsAs}" không phải việc buổi chiều`);
+    for (const ch of c.choices || []) for (const f of [...(ch.requires?.flags || []), ...(ch.requires?.notFlags || []), ...(ch.removeFlags || [])]) if (!flags.has(f)) problems.push(`${c.id}: cờ "${f}" chưa khai báo`);
     for (const f of [...(c.requires?.flags || []), ...(c.requires?.anyFlags || []), ...(c.requires?.notFlags || [])]) if (!flags.has(f)) problems.push(`${c.id}: cờ "${f}" chưa khai báo`);
     for (const ch of c.choices || []) {
       if (ch.followup && !ids.has(ch.followup.card)) problems.push(`${c.id}: hẹn lại lá "${ch.followup.card}" không tồn tại`);

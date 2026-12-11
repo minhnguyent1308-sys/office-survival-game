@@ -70,7 +70,7 @@ Bot `mo-phong.mjs` không nạp event nên vẫn **40,5%** như trước. Khi b�
 
 # Mô phỏng cân bằng tầng Junior (10/12)
 
-Chạy: `N=2000 node mo-phong-junior.mjs` và `N=2000 SEED=77 node mo-phong-junior.mjs`. Script tự chạy luật tầng Junior (engine.js chưa có tầng 2) trên `../cards-junior.json`, `../danh-gia-junior.json`, `../nhip-choi-junior.json`, `../handbook-junior.json`. Biến: `N`, `SEED`, `DAYS` (mặc định 90), `NOISE` (0,65), `MG`, `SLACK`, `BOTS`.
+Chạy: `N=2000 node mo-phong-junior.mjs` và `N=2000 SEED=77 node mo-phong-junior.mjs`. Script tự chạy luật tầng Junior (viết trước khi engine có tầng 2; từ 11/12 xem thêm `choi-thu-junior.mjs` bên dưới) trên `../cards-junior.json`, `../danh-gia-junior.json`, `../nhip-choi-junior.json`, `../handbook-junior.json`. Biến: `N`, `SEED`, `DAYS` (mặc định 90), `NOISE` (0,65), `MG`, `SLACK`, `BOTS`.
 
 Bot không nhận lời mời nào: nó chơi tiếp đến ngày 90 để đo mỗi kết cục mở lần đầu vào ngày nào. Chỉ burnout và sa thải dừng ván.
 
@@ -94,3 +94,22 @@ Bot không nhận lời mời nào: nó chơi tiếp đến ngày 90 để đo m
 - Na: trước khi giới hạn, lá cộng tay nghề Na tới +6 (N_KHONG_GAP, E_NA, V_NA…) nên bot nào cũng đưa Na qua thử việc ở 65% đến 100% ván. Sau khi giới hạn +2 (7 lựa chọn): bot có dạy vẫn qua 100%; bot hầu như không dạy (xahoi) chỉ qua 37% / 39% ở ngày 45, Na đi du học 51% / 50% (trước là 24%). Giảm Dạy intern xuống +1 thì gần như không đổi gì, vì tay nghề đến chủ yếu từ lá.
 - Sa thải chỉ đến với bot cố tình làm tụt Quan hệ: 47% / 46% ván, trung vị ngày 38; ba bot còn lại dưới 0,2%. Burnout dưới 2% ở mọi bot.
 - Mọi lá trong `cards-junior.json` đều ra ít nhất một lần trong 1.200 ván. Lá NA_NHAM hiếm (dưới 2% ván) vì bot chỉ giao việc khi Na đã khá.
+
+## Bot tầng Junior chạy bằng engine thật (11/12)
+Chạy: `N=2000 node choi-thu-junior.mjs` và `N=2000 SEED=77 node choi-thu-junior.mjs`. Cùng bốn bot, cùng cách chọn như `mo-phong-junior.mjs`, nhưng luật là của `visual-design/engine.js`, nên đây là số của game thật. Mini-game tầng 2 chưa có nội dung: bot mượn thưởng của game tầng Intern cho ngày 12, 26, 40… như bản mô phỏng. Kiểm tra từng luật: `node kiem-tra-junior.mjs` (71 mục).
+
+**Kết quả 2×2000 ván (SEED=0 / SEED=77), so với bản mô phỏng ở bảng trên:**
+
+| Kết cục mở trước ngày 60 | chamchi | xahoi | kemna | lo |
+|---|---|---|---|---|
+| 1 Senior | 66% / 66% (mô phỏng 56% / 60%) | 0% | 0% | 0% |
+| 2 Gương mặt tuyển dụng | 16% / 15% | 57% | 0% | 0% |
+| 3 Người được intern nhớ | 0,5% / 0,3% | 14% | 100% | 0% |
+| 4 Nhảy việc | 22% / 23% | 1% | 14% | 15% |
+| 5 Chuyên gia AI | 78% / 78% | 0% | 79% | 0% |
+| 6 Trưởng ban phong trào | 0% | 24% | 0% | 0% |
+| 7 Junior kỳ cựu (ngày 50) | 100% | 100% | 100% | 55% |
+
+- Senior mở trung vị ngày 54, như bản mô phỏng, nhưng trước ngày 60 nhiều hơn khoảng 6–10 điểm. Chưa tìm ra nguyên nhân: chỉ số ngày 40 của hai bên gần như bằng nhau (XP 87 so với 89, Uy tín 78,5 so với 78, sổ tay 8,3 so với 8,4); đã thử bỏ `countsAs` của HH_A_HOI thì không đổi (65,5% / 64,9%). Nên chốt mốc Senior theo số của engine.
+- Sa thải chỉ đến với bot cố tình làm tụt Quan hệ: 47,5%, trung vị ngày 38 (mô phỏng 47% / 46%, ngày 38). Burnout dưới 1%.
+- Na: bot hầu như không dạy (xahoi) đưa Na qua thử việc ở 51% ván (tính cả lần ngày 75), Na đi du học 49% (mô phỏng 51% / 50%).
