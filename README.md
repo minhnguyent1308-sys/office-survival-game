@@ -44,6 +44,8 @@ Game đếm lượt chơi ẩn danh (không tên, không IP, không cookie) và 
 - Game gửi gì: xem chú thích đầu `visual-design/ho-so.js`. Địa chỉ nhận đặt trong `kich-ban/do-luong.json` (để trống = không gửi gì, không hiện hộp góp ý).
 - Người chơi tắt đếm được trong Bộ sưu tập. Màn chào có một dòng báo.
 - Bảng D1 tự tạo ở lần gọi đầu, không cần chạy migration.
+- Mỗi sự kiện của một ván mang tầng của ván (cột `tang`: `intern` | `junior`), dashboard có nút chuyển **Tầng 1 · Intern / Tầng 2 · Junior** (chuyển tầng không đọc thêm D1). Cột này được tự thêm vào bảng cũ ở lần gọi đầu; dòng gửi trước đó để trống và được tính là tầng Intern.
+- Kiểm tra máy nhận trên máy, không cần Cloudflare: `node worker/kiem-tra-so-lieu.mjs`.
 
 Thiết lập một lần (làm trên trang Cloudflare, không đưa mật khẩu vào repo):
 

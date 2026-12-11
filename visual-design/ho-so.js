@@ -68,7 +68,8 @@ export class BrowserProfileStore {
 
 // Anonymous counter (do-luong.json): events are counted in the profile always; they are sent only when do-luong.json names an
 // endpoint (empty = nothing leaves the browser) and the player has not turned counting off (p.noTrack, in the collection).
-// Payload: {v, id, run, e, day, k, r, n}: a random browser id, a random run id, the event and a few numbers. Never a name.
+// Payload: {v, id, run, e, day, k, r, n, f}: a random browser id, a random run id, the event and a few numbers. Never a name.
+// f: the run's floor (floorOf: intern | junior) on every event of a run, so the dashboard keeps the two floors apart (Lily 11/12).
 // e: open (k = page) | time (n = seconds on the page) | run_start | day | kpi (k = KPI id, r = dat|truot|lam_lo)
 //    | minigame (k = game id, r = grade) | buy (k = item id) | run_end (k = ending) | second_run | share
 let cfg;
@@ -79,7 +80,7 @@ async function send(p, e, data = {}) {
     if (p.noTrack) return;
     if (!(await config()).endpoint) return;
     anonId(p);
-    navigator.sendBeacon(cfg.endpoint, JSON.stringify({v: 2, id: p.anon, e, ...data}));
+    navigator.sendBeacon(cfg.endpoint, JSON.stringify({v: 3, id: p.anon, e, ...data}));
   } catch { /* counting must never break the game */ }
 }
 
@@ -99,7 +100,8 @@ export function pending(p, s) {
   m.kpi = kpis.length;
   for (const [id, grade] of games) if (!m.mg.includes(id)) { m.mg.push(id); out.push(['minigame', {run, day: s.day, k: id, r: grade}]); }
   for (const [id, n] of Object.entries(owned)) for (; (m.buy[id] || 0) < n; m.buy[id] = (m.buy[id] || 0) + 1) out.push(['buy', {run, day: s.day, k: id}]);
-  return out;
+  const f = floorOf(s);
+  return out.map(([e, d]) => [e, {...d, f}]);
 }
 
 // Seconds the page was actually in view: sent each time it is hidden (tab switched, phone locked, page left).
@@ -122,7 +124,7 @@ export async function open({badges = [], store = new BrowserProfileStore()} = {}
   return {
     p, store,
     sync(s) { if (sync(p, s, {badges})) store.save(p); report(s); },
-    finish(s, endingId) { const first = !p.runs.some(r => r.id === s.runId); sync(p, s, {badges}); finish(p, s, endingId); store.save(p); report(s); if (first) send(p, 'run_end', {run: s.runId, day: s.day, k: endingId}); },
+    finish(s, endingId) { const first = !p.runs.some(r => r.id === s.runId); sync(p, s, {badges}); finish(p, s, endingId); store.save(p); report(s); if (first) send(p, 'run_end', {run: s.runId, day: s.day, k: endingId, f: floorOf(s)}); },
     // run_start | share: counted locally; share is also sent (run_start is sent by report, which knows the run id)
     track(e) {
       if (e === 'run_start') { p.counters.runsStarted++; if (p.counters.runsStarted > 1) { p.counters.secondRuns++; send(p, 'second_run'); } }
