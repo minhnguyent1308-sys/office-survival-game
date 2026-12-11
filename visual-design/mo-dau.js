@@ -231,7 +231,8 @@ function lobbyScene(label){
 
 /* ---------- 1. Welcome: the building ---------- */
 // resume: null (no save) or a short line about the saved run ("Ngày 12 · Thứ Sáu · Lan")
-export function welcome(data, resume){
+// upper: the floors this player has reached ([{floor, label}]); each gets a button that starts a new run there (resolves 'floor:<n>')
+export function welcome(data, resume, upper = []){
   style(); const w = data.welcome;
   return new Promise(done => {
     const box = el('div', 'op-screen op-hello'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', w.title);
@@ -245,9 +246,10 @@ export function welcome(data, resume){
       first.lastChild.replaceWith(Object.assign(el('span'), {textContent: w.continue}));
       first.lastChild.appendChild(el('small', null, resume));
       let armed = false;
-      const fresh = big(w.newRun, () => { if (armed) return end('new'); armed = true; fresh.textContent = w.newRunConfirm; }, 'op-soft');
+      const fresh = big(upper.length ? w.newUpper.replace('{n}', 1) : w.newRun, () => { if (armed) return end('new'); armed = true; fresh.textContent = w.newRunConfirm; }, 'op-soft');   // next to another floor's button, it says which floor
       act.append(first, fresh);
     } else act.appendChild(first = withIcon(big(w.start, () => end('new')), `<span class="op-up">${ICON_UP}</span>`));
+    for (const u of upper) act.appendChild(big(u.label, () => end('floor:' + u.floor), 'op-soft'));
     act.appendChild(el('p', 'foot', w.footer));
     box.append(el('div', 'ground'), svgFrom(SKY), text, bld, act);
     document.body.appendChild(box); first.focus();

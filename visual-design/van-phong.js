@@ -302,8 +302,9 @@ function updateSeniors(dt){
 const fromHash = () => { try { const m = location.hash.match(/s=([^&]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch { return null; } };
 const realStore = new G.BrowserSaveStore(), saved = (await realStore.load()) || fromHash();
 // one run in hand at a time; its floor picks the data (engine FLOOR_FILES). No save: this map's own floor (the stand-in run below)
-// ?van-moi on an upper floor's page: a new run of that floor (asked first when another run is in hand). PR 3 puts this on the welcome screen's floor buttons
-const FRESH = F.id !== 'intern' && new URLSearchParams(location.search).has('van-moi');
+// ?van-moi: a new run of this page's floor (the welcome screen's "Ván mới ở tầng 2", floor 1's "Lên tầng 2"; on floor 1, "Ván mới" over a Junior run).
+// On an upper floor it asks first when another run is still going
+const FRESH = new URLSearchParams(location.search).has('van-moi');
 const RUN_FLOOR = saved && !FRESH ? G.floorOf(saved) : F.id, FILES = G.FLOOR_FILES[RUN_FLOOR], UP = RUN_FLOOR !== 'intern';
 if (!F.runs.includes(RUN_FLOOR)) { location.replace(FILES.page); await new Promise(() => {}); }   // a run that has no business on this map: back to its own floor
 const [CARD_DATA, HANDBOOK, MINIGAMES, REVIEW, RHYTHM, PLACEMENTS, OPENING, PERKS, EVENTS, TALK, FURNITURE] = await Promise.all([FILES.cards, FILES.handbook, 'minigames.json', FILES.review, FILES.rhythm, 'placements.json', 'mo-dau.json', 'than-thiet.json', 'su-kien.json', FILES.talk, UP && 'noi-that.json'].map(u => u ? fetch(u).then(r => r.json()) : null));
@@ -337,7 +338,7 @@ if (DRAFT) S = G.tryDay(CARDS, DRAFT.id, {name: S?.name || '', look: S?.look || 
 const hadSave = !!S;
 // no save yet: a stand-in run keeps the floor alive behind the welcome screen; it is never saved (the opening starts the real one)
 let standIn = !S;
-if (!S) { S = G.newGame({startRooms: CARD_DATA.rooms?.start, floor: UP ? RUN_FLOOR : null}); G.startMorning(S, CARDS); }
+if (!S) { S = G.newGame({startRooms: CARD_DATA.rooms?.start, floor: UP ? RUN_FLOOR : null, ...(saved && {look: saved.look, name: saved.name, gender: saved.gender})}); G.startMorning(S, CARDS); }   // ?van-moi: the last run's look and name fill the forms
 S.today.canteen ||= G.rollCanteen(); // saves made before the canteen roll existed
 G.catchUpWeek(S, CARDS);             // saves made before the weekly KPI existed
 const save = () => standIn ? null : store.save(S);
@@ -419,7 +420,7 @@ const effectText = e => G.STATS.filter(k => e[k]).map(k => `${G.STAT_NAME[k]} ${
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = G.fillName(text, S); return e; };
 let toastQueue = [];
 const notify = msg => { toastQueue.push(msg); };
-function afterChange(){ for (const f of G.checkMissions(S, HANDBOOK)) notify(`Xong nhiệm vụ: ${f.mission.title}`); renderHUD(); if (!standIn) for (const m of G.perkNews(S, CARDS)) notify(m); save(); if (!standIn && !DRAFT && !UP) PROFILE.sync(S); }   // the profile of a Junior run: PR 3 (ending count)
+function afterChange(){ for (const f of G.checkMissions(S, HANDBOOK)) notify(`Xong nhiệm vụ: ${f.mission.title}`); renderHUD(); if (!standIn) for (const m of G.perkNews(S, CARDS)) notify(m); save(); if (!standIn && !DRAFT) PROFILE.sync(S); }
 
 /* -- modal (17:55, weekend, mini-game, handbook, closeness, end) -- */
 const modalWrap = document.getElementById('modal-wrap'), modalEl = document.getElementById('modal');
@@ -611,12 +612,13 @@ function openOffer(id){
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
   sheet.hidden = false; document.getElementById('hint').hidden = true;
 }
-// "Nhận là hết ván" (Plan story): asked once more, with how many endings are still out there
+// "Nhận là hết ván" (danh-gia-junior.json text.confirm): "Nhận và kết thúc" asks a second press ("Bấm lần nữa để ký")
 function confirmOffer(e){
-  const list = G.offerList(S), open = list.filter(o => o.state === 'open' && o.ending.id !== e.id).length, other = list.length - 1;
-  modal({eyebrow:'Nhận là hết ván', title:e.title, nodes:[el('p', null, `Ván này dừng ở đây, với kết cục "${e.title}".`),
-      el('p', 'note', `Tầng này có ${list.length} kết cục tự nhận. Ngoài kết cục này còn ${other}, trong đó ${open} lời mời đang mở trong Sổ tay.`)],
-    actions:[{label:'Để sau', ghost:true, onClick:() => { closeModal(); if (G.todaysOffer(S) && !questId) setupMorning(); }}, {label:'Nhận và kết thúc', onClick:() => { closeModal(); closeSheet(); if (G.acceptOffer(S, e.id)) { questId = null; afterChange(); showFinale(); } }}]});
+  let armed = false;
+  const take = ev => { if (!armed) { armed = true; ev.target.textContent = 'Bấm lần nữa để ký'; return; }
+    closeModal(); closeSheet(); if (G.acceptOffer(S, e.id)) { questId = null; afterChange(); showFinale(); } };
+  modal({eyebrow:'Nhận là hết ván', title:e.title, nodes:[el('p', null, 'Nhận kết cục này là kết thúc ván. Bạn sẽ không chơi tiếp được ván này.')],
+    actions:[{label:'Chơi tiếp', ghost:true, onClick:() => { closeModal(); if (G.todaysOffer(S) && !questId) setupMorning(); }}, {label:'Nhận và kết thúc', onClick:take}]});
 }
 // milestone morning: today's game from the library (minigames.json), played full screen, graded by the engine
 let mgRunning = false;
@@ -921,18 +923,38 @@ async function showFaintScene(){
   sheetAction(f.button || 'Tiếp', () => { close.hidden = false; closeSheet(); showEnd(); });
 }
 // day 40, part 3 (or an early ending): the verdict, the closing scene, then the run's collection and fun numbers
-// tầng Junior's end: an invitation taken, burnout or the dismissal paper (danh-gia-junior.json). The share card and the ending count come with PR 3
+// tầng Junior's end: an invitation taken, burnout or the dismissal paper (danh-gia-junior.json), the ending count (text.after) and the share card
 function showEndUpper(){
   save(); renderHUD();
-  const fired = S.ending === 'fired' ? G.firedReport(S) : null, e = S.ending === 'offer' ? G.endingById(S.endingId) : G.endingById(S.ending);
+  const id = S.ending === 'offer' ? S.endingId : S.ending, fired = S.ending === 'fired' ? G.firedReport(S) : null, e = G.endingById(id);
+  PROFILE.finish(S, id);
   const nodes = [el('p', null, e.verdict), el('p', 'comment', e.scene)];
   if (fired) { const list = el('div'); for (const line of fired.lines) { const row = el('div', 'mission'); row.innerHTML = '<i class="tick">·</i><span></span><small></small>'; row.querySelector('span').textContent = G.fillName(line, S); list.appendChild(row); }
     nodes.push(list, el('p', 'note', fired.stats)); }
   const stats = el('div', 'deltas'); for (const k of G.STATS) stats.insertAdjacentHTML('beforeend', `<span class="delta">${G.STAT_NAME[k]} ${S.stats[k]}</span>`);
   const ids = Object.keys(S.close), closest = ids.reduce((a, b) => (S.close[b] > S.close[a] ? b : a));
-  nodes.push(stats, el('p', 'note', `Dừng ở ngày ${S.day} · Sổ tay ${S.missionsDone.length}/${HANDBOOK.missions.length} · thân nhất: ${G.NPC_NAME[closest] || closest} (${S.close[closest]})`));
-  const fb = PROFILE.feedback(() => ({day: S.day, ket_cuc: S.endingId || S.ending, trang: location.pathname})); if (fb) nodes.push(fb);
-  modal({eyebrow: S.ending === 'offer' ? `${F.label} · Kết cục tự nhận` : `${F.label} · Kết thúc`, title:e.title, nodes, actions:[{label:'Chơi lại tầng ' + FILES.rank, onClick:restart}]});
+  const [got, of] = Ho.offerEndingsGot(PROFILE.p, REVIEW, RUN_FLOOR), cat = Ho.catalogue(REVIEW, CARDS, RUN_FLOOR), bd = Ho.badgeCount(PROFILE.p, cat);
+  nodes.push(stats, el('p', 'note', `Dừng ở ngày ${S.day} · Sổ tay ${S.missionsDone.length}/${HANDBOOK.missions.length} · thân nhất: ${G.NPC_NAME[closest] || closest} (${S.close[closest]})`),
+    el('p', null, got >= of ? `Đã phá giải cả ${of}. Tầng ${FILES.no} không còn gì giấu bạn, trừ bảng lương.` : `Đã phá giải ${got}/${of} kết cục tầng ${FILES.rank}. Còn ${of - got}.`));
+  const kicker = S.ending === 'offer' ? 'KẾT CỤC TỰ NHẬN' : 'KẾT THÚC';
+  const sh = shareCard({name: S.name, title: e.title, verdict: e.verdict, scene: G.fillName(e.scene, S), endDay: S.day, totalDays: S.day, stats: S.stats, dayLog: S.dayLog,
+    tag: `TẦNG ${FILES.no} · ${FILES.rank.toUpperCase()}`, sub: `${S.name || FILES.rank} · ${FILES.rank} ${S.day} ngày`, kicker,
+    closest: {name: G.NPC_NAME[closest] || closest, value: S.close[closest]}, got: {badges: bd[0], badgesTotal: bd[1], endings: got, endingsTotal: of}, url: REVIEW.share?.url || ''},
+    `${G.playerName(S)} vừa chơi "Sống sót nơi công sở", tầng ${FILES.rank}: ${e.title}. ${e.verdict}`);
+  nodes.push(sh.preview);
+  const fb = PROFILE.feedback(() => ({day: S.day, ket_cuc: id, trang: location.pathname})); if (fb) nodes.push(fb);
+  modal({eyebrow: `Tầng ${FILES.no} · ` + (S.ending === 'offer' ? 'Kết cục tự nhận' : 'Kết thúc'), title:e.title, nodes, actions:[...sh.actions, {label:`Ván mới ở tầng ${FILES.no}`, onClick:restart}]});   // the run's floor, wherever it ended
+}
+// the end screen's picture (the-ket-cuc.js): its preview, and "Lưu ảnh" / "Chia sẻ" (the share sheet with the picture and text, or a download and the text copied)
+function shareCard(data, text){
+  let cardBlob = null;
+  const preview = el('div'); Card.drawCard(data).then(async cv => { cv.style.cssText = 'width:100%;border-radius:12px;border:2px solid var(--ink)'; preview.replaceChildren(cv); cardBlob = await Card.toBlob(cv); }).catch(() => {});
+  const file = () => cardBlob && new File([cardBlob], 'ket-cuc-song-sot-noi-cong-so.png', {type: 'image/png'});
+  const download = () => { const u = URL.createObjectURL(cardBlob), a = document.createElement('a'); a.href = u; a.download = 'ket-cuc-song-sot-noi-cong-so.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+  const saveImg = e => { if (!cardBlob) return; download(); PROFILE.track('share'); e.target.textContent = 'Đã lưu ảnh'; };
+  const share = async e => { if (!cardBlob) return; PROFILE.track('share');
+    try { const f = file(); if (navigator.canShare?.({files: [f]})) await navigator.share({files: [f], text}); else { download(); await navigator.clipboard?.writeText(text); e.target.textContent = 'Đã lưu ảnh và chép lời, dán cho bạn bè nhé'; } } catch { /* the player closed the share sheet */ } };
+  return {preview, actions: [{label:'Lưu ảnh', ghost:true, onClick:saveImg}, {label:'Chia sẻ', ghost:true, onClick:share}]};
 }
 function showEnd(){
   if (UP) return showEndUpper();
@@ -954,20 +976,14 @@ function showEnd(){
       closest: {name: G.NPC_NAME[closest], value: S.close[closest]}, got: {badges: bd[0], badgesTotal: bd[1], endings: e[0], endingsTotal: e[1]},
       gift: S.gift ? G.giftById(S.gift.id)?.name : null, url: REVIEW.share?.url || ''}; };
   const text = `${G.playerName(S)} vừa chơi "Sống sót nơi công sở": ${end.title}. ${early ? end.verdict : r.verdict}` + (REVIEW.share?.url ? ' ' + REVIEW.share.url : '');
-  let cardBlob = null;
-  const preview = el('div'); Card.drawCard(cardData()).then(async cv => { cv.style.cssText = 'width:100%;border-radius:12px;border:2px solid var(--ink)'; preview.replaceChildren(cv); cardBlob = await Card.toBlob(cv); }).catch(() => {});
-  const file = () => cardBlob && new File([cardBlob], 'ket-cuc-song-sot-noi-cong-so.png', {type: 'image/png'});
-  const download = () => { const u = URL.createObjectURL(cardBlob), a = document.createElement('a'); a.href = u; a.download = 'ket-cuc-song-sot-noi-cong-so.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
-  const saveImg = e => { if (!cardBlob) return; download(); PROFILE.track('share'); e.target.textContent = 'Đã lưu ảnh'; };
-  const share = async e => { if (!cardBlob) return; PROFILE.track('share');
-    try { const f = file(); if (navigator.canShare?.({files: [f]})) await navigator.share({files: [f], text}); else { download(); await navigator.clipboard?.writeText(text); e.target.textContent = 'Đã lưu ảnh và chép lời, dán cho bạn bè nhé'; } } catch { /* the player closed the share sheet */ } };
-  nodes.push(preview);
+  const sh = shareCard(cardData(), text);
+  nodes.push(sh.preview);
   const fb = PROFILE.feedback(() => ({day: S.day, ket_cuc: early ? S.ending : r.ending.id, trang: location.pathname})); if (fb) nodes.push(fb);
   modal({eyebrow: early ? 'Kết thúc sớm' : `Ngày ${G.TOTAL_DAYS} · Phán quyết` + (end.secret ? ' · Kết cục bí mật' : ''), title:end.title, nodes,
-    actions:[{label:'Lưu ảnh', ghost:true, onClick:saveImg}, {label:'Chia sẻ', ghost:true, onClick:share}, {label:'Chơi lại', onClick:restart}]});
+    actions:[...sh.actions, ...(end.id === 'junior' ? [{label:'Lên tầng ' + G.FLOOR_FILES.junior.no, onClick:() => { location.href = G.FLOOR_FILES.junior.page + '?van-moi'; }}] : []), {label:'Chơi lại', ghost: end.id === 'junior', onClick:restart}]});   // Junior reached: the way up is the main button
 }
 // "Chơi lại" (end screen, Sổ tay): Ảnh thẻ and Phiếu keep the last choices, then the story (Bỏ qua on every card)
-const restart = () => { closeModal(); closeSheet(); return UP ? startUpperRun() : runOpening(); };
+const restart = () => { closeModal(); closeSheet(); if (UP && F.id !== RUN_FLOOR) { location.href = FILES.page + '?van-moi'; return; } return UP ? startUpperRun() : runOpening(); };   // a Junior run that ended downstairs starts over on its own floor
 async function newRun({look, name, gender, gift = null}){
   cutscene = false; camFocus = null; fainted = false; sceneSit = null; pendingHot = null; focusHalf = [6, 5.6]; document.getElementById('sheet-close').hidden = false;
   arriveByElevator();                          // the old run may have ended in a room the new run starts with closed (the meeting room)
@@ -1040,7 +1056,7 @@ async function runOpening(){
 // a new run of an upper floor (tầng Junior): same name and look as the run in hand; the run in hand is replaced, so ask first if it is still going
 async function startUpperRun(){
   const prev = saved && !standIn ? S : saved;
-  if (prev && G.floorOf(prev) !== RUN_FLOOR && prev.part !== 'over') {
+  if (prev && prev.part !== 'over') {   // any run still going, this floor's too
     const go = await new Promise(res => modal({eyebrow:'Ván mới · ' + F.label, title:`Bắt đầu tầng ${FILES.rank}?`,
       nodes:[el('p', null, `Bạn đang có một ván tầng ${G.FLOOR_FILES[G.floorOf(prev)].rank}, ${G.dayName(prev)}. Ván mới ở tầng ${FILES.rank} sẽ thay ván đó.`)],
       actions:[{label:'Về ván đang chơi', ghost:true, onClick:() => res(false)}, {label:'Vào tầng ' + FILES.rank, onClick:() => res(true)}]}));
@@ -1053,8 +1069,13 @@ async function startUpperRun(){
 }
 async function welcomeScreen(){
   openingMode('welcome');
-  const resume = hadSave ? `${G.dayName(S)} · ${G.weekdayName(S.day)}${S.name ? ' · ' + S.name : ''}` : null;
-  if (await Op.welcome(OPENING, resume) === 'new') { if (hadSave) PROFILE.forgetEvents(); return runOpening(); }   // "Ván mới" twice = delete the run: its events come back
+  const w = OPENING.welcome, where = UP ? w.resumeFloor.replace('{rank}', FILES.rank) + ' · ' : '';
+  const resume = hadSave ? `${where}${G.dayName(S)} · ${G.weekdayName(S.day)}${S.name ? ' · ' + S.name : ''}` : null;
+  const upper = Object.entries(G.FLOOR_FILES).filter(([f]) => f !== F.id && Ho.reachedFloor(PROFILE.p, f)).map(([floor, ff]) => ({floor, label: w.newUpper.replace('{n}', ff.no)}));
+  const pick = await Op.welcome(OPENING, resume, upper);
+  if (pick.startsWith('floor:')) { location.href = G.FLOOR_FILES[pick.slice(6)].page + '?van-moi'; return; }   // a new run upstairs (it asks first if this run is still going)
+  if (pick === 'new') { if (hadSave) PROFILE.forgetEvents(); return UP ? location.replace(location.pathname + '?van-moi') : runOpening(); }   // "Ván mới" twice = delete the run: its events come back. Over a Junior run the page reloads as floor 1's
+  if (UP && F.id !== RUN_FLOOR) { location.href = FILES.page; return; }   // "Đi làm tiếp" on a Junior run: its own floor
   await fillPhieu();
   openingMode(null); resumeRun();
 }
@@ -1164,7 +1185,7 @@ document.getElementById('open-friends').onclick = () => {
   modal({eyebrow:'Thân 40 mở chuyện riêng, 40 và 60 mở đặc quyền', title:'Thân thiết', nodes:[list], actions:[{label:'Đóng', onClick:closeModal}]});
 };
 const collEl = document.getElementById('collection');   // Bộ sưu tập: the so.css book, drawn by ho-so.js
-document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname})); };
+document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname}), G.floorOf(S)); };
 modalWrap.addEventListener('keydown', e => { if (e.key === 'Escape' && modalEl.querySelector('.row .btn:last-child')?.textContent === 'Đóng') closeModal(); });
 
 // talking: today's card first; every talk counts for "Chào hỏi cả công ty"
@@ -1198,7 +1219,7 @@ function resumeRun(){
   else if (S.part === 'over') showFinale();
   else setupMorning();
 }
-if (DRAFT) resumeRun(); else if (FRESH || (UP && !hadSave)) startUpperRun(); else if (UP && !fromHome && !fromShop && !fromLift) resumeRun(); else if (fromHome || fromShop || fromLift) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
+if (DRAFT) resumeRun(); else if (FRESH && !UP) { history.replaceState(null, '', location.pathname); runOpening(); }   /* the flag goes at once: a reload must not start over */ else if (FRESH || (UP && !hadSave)) startUpperRun(); else if (UP && F.id === RUN_FLOOR && !fromHome && !fromShop && !fromLift) resumeRun(); else if (fromHome || fromShop || fromLift) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
 afterChange();
 if (S.today.wake?.pin && !S.today.wakeShown) { S.today.wakeShown = true; notify(`Ngủ dậy: Pin +${S.today.wake.pin}`); save(); } // the room sent us here the morning after
 // arriving from the rented room: the room's "Sáng hôm sau" card (already on screen) fades out on the office
@@ -1276,7 +1297,7 @@ function tick(now){
     const near = id === nearId;
     const intro = id === 'desk' && elapsed < INTRO_S && !near && S.day === 1;
     const quest = id === questId && S.part === 'morning' && !S.today.cardDone;                    // today's card: bouncing "!"
-    const task = !quest && S.part === 'afternoon' && !S.today.action && !!TASK_TAG[id];        // afternoon places light up
+    const task = !quest && S.part === 'afternoon' && !S.today.action && !!TASK_TAG[id] && actionsFor(id).length > 0;   // afternoon places light up (the run's own: a Junior run downstairs has only the canteen)
     const gos = !quest && isGossip(id) && (near || NPCS[id].wander.sitAge < 3), state = [near, gos, intro, quest, task].join('|'); // bubble shows 3 s after sitting down, then hides (back when you walk up)
     if (el.dataset.state !== state) { el.dataset.state = state; el.classList.toggle('near', near); el.classList.toggle('gossip', gos); el.classList.toggle('intro', intro); el.classList.toggle('quest', quest); el.classList.toggle('task', task);
       const label = quest ? ICON.alert : task ? TASK_TAG[id] : PEOPLE.has(id) ? (gos ? ICON.dots : 'Nói chuyện') : intro ? HOT[id].tag : HOT[id].act || HOT[id].tag;
