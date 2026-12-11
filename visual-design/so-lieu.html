@@ -66,6 +66,9 @@ button.small{font-size:12px;padding:2px 10px;min-height:28px}
 .gate{max-width:420px;margin:12vh auto 0}
 .gate input{width:100%;font:15px var(--font-body);padding:9px 12px;border:2px solid var(--ink);border-radius:10px;margin:10px 0}
 .err{color:var(--accent);font-size:13.5px}
+/* the floor switch above each floor's cards (same pill buttons as the range) */
+.floor{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:22px 0 12px}
+.floor h2{font-size:22px;margin:0}
 </style>
 </head>
 <body>
@@ -80,22 +83,35 @@ const store = {get: () => { try { return localStorage.getItem(KEY) || ''; } catc
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k === 'class' ? e.className = v : k.startsWith('on') ? e[k] = v : e.setAttribute(k, v); e.append(...kids.flat().filter(x => x != null)); return e; };
 const num = n => (n || 0).toLocaleString('vi-VN');
 const pct = (a, b) => (b ? Math.round(a / b * 100) + '%' : '–');
-const PAGE = {'/': 'Văn phòng', '/index.html': 'Văn phòng', '/phong-tro': 'Phòng trọ', '/phong-tro.html': 'Phòng trọ', '/tra-sua': 'Quán trà sữa', '/tra-sua.html': 'Quán trà sữa'};
+const PAGE = {'/': 'Văn phòng', '/index.html': 'Văn phòng', '/tang-junior': 'Văn phòng tầng Junior', '/tang-junior.html': 'Văn phòng tầng Junior', '/phong-tro': 'Phòng trọ', '/phong-tro.html': 'Phòng trọ', '/tra-sua': 'Quán trà sữa', '/tra-sua.html': 'Quán trà sữa'};
 const TAG = {hay: 'Hay', kho: 'Khó quá', loi: 'Gặp lỗi', y_tuong: 'Có ý tưởng', null: 'Không chọn nhãn'};
 const GRADE = {xuat_sac: 'Xuất sắc', dat: 'Đạt', truot: 'Trượt', lam_lo: 'Làm lơ'};
 const SHADE = {xuat_sac: 'var(--xp)', dat: 'var(--pin)', truot: 'var(--qh)', lam_lo: 'var(--lock)'};
 
-let names = {}, days = 30, data = null, tagFilter = null;
+// One floor's cards (Phễu, Bỏ dở, Kết cục, KPI, Minigame, Chợ Trọ) are drawn by the same code for both floors; what differs is here.
+// marks: the days of the funnel. Intern: the 40 days. Junior has no last day: its phases end on days 12, 26, 40 (nhip-choi-junior.json),
+// "Junior kỳ cựu" opens around day 50 and Senior around day 54 (kich-ban/mo-phong/README.md), so 50 and 60.
+const FLOORS = {
+  intern: {name: 'Tầng 1 · Intern', marks: [[5, 'Hết tuần 1 (ngày 5)'], [15, 'Ngày 15'], [30, 'Ngày 30'], [40, 'Ngày 40']], lastQuit: 39,
+    endSub: 'Bot mô phỏng cho Junior khoảng 40%. Lệch xa thì nên xem lại độ khó.', kpi: ['KPI tuần', 'Kết quả từng tờ giấy nhớ của anh Tuấn.']},
+  junior: {name: 'Tầng 2 · Junior', marks: [[5, 'Hết tuần 1 (ngày 5)'], [12, 'Ngày 12'], [26, 'Ngày 26'], [40, 'Ngày 40'], [50, 'Ngày 50'], [60, 'Ngày 60']],
+    funnelSub: ' Giai đoạn 1, 2, 3 kết thúc ở ngày 12, 26, 40.',
+    endSub: 'Lời mời người chơi tự nhận, và hai kết thúc bắt buộc (burnout, bị cho nghỉ).', kpi: ['KPI chị Vy', 'Kết quả từng dòng OKR chị Vy giao (và KPI của chị Thảo).']},
+};
+let names = {}, days = 30, data = null, tagFilter = null, floor = 'intern';
 async function loadNames() {
   const get = f => fetch(f).then(r => r.json()).catch(() => ({}));
-  const [dg, nc, mg, nt] = await Promise.all([get('danh-gia.json'), get('nhip-choi.json'), get('minigames.json'), get('noi-that.json')]);
-    names = {
-    ending: Object.fromEntries([...(dg.endings || []).map(e => [e.id, e.title]), ...Object.entries(dg.early || {}).map(([id, e]) => [id, e.title + ' (nghỉ sớm)'])]),
-    kpi: Object.fromEntries((nc.kpi?.pool || []).map(k => [k.id, k.title])),
-    minigame: Object.fromEntries((mg.games || []).map(g => [g.id, g.name])),
-    item: Object.fromEntries((nt.items || []).map(i => [i.id, i.name])),
+  const [dg, nc, dgj, ncj, mg, nt] = await Promise.all(['danh-gia.json', 'nhip-choi.json', 'danh-gia-junior.json', 'nhip-choi-junior.json', 'minigames.json', 'noi-that.json'].map(get));
+  const minigame = Object.fromEntries((mg.games || []).map(g => [g.id, g.name])), item = Object.fromEntries((nt.items || []).map(i => [i.id, i.name]));
+  const kpi = rh => Object.fromEntries([...(rh.kpi?.pool || []), ...(rh.kpi?.hidden || [])].map(k => [k.id, k.title || k.id]));
+  names = {
+    intern: {ending: Object.fromEntries([...(dg.endings || []).map(e => [e.id, cap(e.title)]), ...Object.entries(dg.early || {}).map(([id, e]) => [id, cap(e.title) + ' (nghỉ sớm)'])]), kpi: kpi(nc), minigame, item},
+    junior: {ending: Object.fromEntries([...(dgj.endings || []).map(e => [e.id, cap(e.title)]), ...(dgj.forced || []).map(e => [e.id, cap(e.title) + ' (bắt buộc)'])]), kpi: kpi(ncj), minigame, item,
+      offers: new Set((dgj.endings || []).map(e => e.id))},   // the endings an invitation brings (the rest are forced)
   };
 }
+// ending titles are written in capitals for the end card: "JUNIOR KỲ CỰU" -> "Junior kỳ cựu"
+const cap = t => t.charAt(0) + t.slice(1).toLocaleLowerCase('vi');
 
 async function fetchStats() {
   const r = await fetch(`/api/so-lieu?days=${days}`, {headers: {'x-khoa': store.get()}});
@@ -159,7 +175,7 @@ const dmy = s => s.split('-').reverse().join('/'), dm = s => dmy(s).slice(0, 5);
 function feedbackList(fb) {
   const list = fb.list.filter(f => tagFilter === null || String(f.nhan) === tagFilter);
   const box = el('div', {class: 'fb'}, list.length ? list.map(f => el('article', {},
-    el('span', {class: 'meta'}, [f.sao ? '★'.repeat(f.sao) + '☆'.repeat(5 - f.sao) : 'Không chấm sao', TAG[f.nhan], f.day ? `ngày ${f.day}` : null, f.ket_cuc ? names.ending[f.ket_cuc] || f.ket_cuc : null, PAGE[f.trang] || null, new Date(f.t).toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'})].filter(Boolean).join(' · ')),
+    el('span', {class: 'meta'}, [f.sao ? '★'.repeat(f.sao) + '☆'.repeat(5 - f.sao) : 'Không chấm sao', TAG[f.nhan], f.day ? `ngày ${f.day}` : null, f.ket_cuc ? names.intern.ending[f.ket_cuc] || names.junior.ending[f.ket_cuc] || f.ket_cuc : null, PAGE[f.trang] || null, new Date(f.t).toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'})].filter(Boolean).join(' · ')),
     el('button', {class: 'small', title: 'Ẩn góp ý này khỏi dashboard', onclick: async e => {
       e.target.disabled = true;
       const r = await fetch('/api/gop-y/an', {method: 'POST', headers: {'x-khoa': store.get()}, body: JSON.stringify({so: f.so})});
@@ -171,44 +187,65 @@ function feedbackList(fb) {
   return [chips, box];
 }
 
+/* ---------- one floor ---------- */
+// runDays rows of one floor -> the funnel and the "bỏ dở" columns. A run counts for every mark it reached (day >= mark).
+function floorRuns(d, fl) {
+  const rows = d.runDays.filter(r => r.tang === fl), sum = (pick, test = () => true) => rows.filter(test).reduce((s, r) => s + (r[pick] || 0), 0);
+  return {start: sum('n'), done: sum('xong'), reach: day => sum('n', r => r.day >= day), quit: day => sum('bo_do', r => r.day === day), quitAny: sum('bo_do') > 0,
+    maxDay: rows.reduce((m, r) => Math.max(m, r.day || 0), 0)};
+}
+function floorCards(d, fl) {
+  const F = FLOORS[fl], nm = names[fl], of = list => list.filter(r => r.tang === fl), runs = floorRuns(d, fl);
+  const endings = of(d.endings), endTotal = endings.reduce((s, e) => s + e.n, 0), last = F.lastQuit ?? Math.max(40, runs.maxDay);
+  const lastMark = F.marks.at(-1);
+  return [
+    card('Phễu một ván', `Trong số ván bắt đầu trong khoảng này, bao nhiêu ván đi tới mỗi mốc. ${runs.start ? `${pct(runs.reach(lastMark[0]), runs.start)} tới ngày ${lastMark[0]}.` : ''}${F.funnelSub || ''}`, bars([
+      {label: 'Bắt đầu ván', n: runs.start}, ...F.marks.map(([day, label]) => ({label, n: runs.reach(day)})), {label: 'Có kết cục (kể cả nghỉ sớm)', n: runs.done},
+    ].filter(() => runs.start), {fmt: r => `${num(r.n)} · ${pct(r.n, runs.start)}`})),
+    card('Bỏ dở ở ngày nào', 'Ván chưa có kết cục và đã im hơn 1 ngày, theo ngày cuối cùng người chơi tới.', columns(Array.from({length: last}, (_, i) => { const n = runs.quit(i + 1); return {n, tip: `Dừng ở ngày ${i + 1}: ${num(n)} ván`}; }).filter(() => runs.quitAny),
+      {aria: 'Số ván bỏ dở theo ngày', first: 'Ngày 1', last: `Ngày ${last}`})),
+    card('Kết cục', F.endSub, bars(endings.map(e => ({label: nm.ending[e.k] || e.k, n: e.n})), {fmt: r => `${num(r.n)} · ${pct(r.n, endTotal)}`})),
+    card(F.kpi[0], F.kpi[1], stacks(group(of(d.kpi), nm.kpi), ['dat', 'truot', 'lam_lo'])),
+    card('Minigame', 'Tỉ lệ từng mức điểm.', stacks(group(of(d.minigames), nm.minigame), ['xuat_sac', 'dat', 'truot'])),
+    card('Chợ Trọ', 'Món được mua nhiều nhất.', bars(of(d.buys).slice(0, 10).map(b => ({label: nm.item[b.k] || b.k, n: b.n})))),
+  ];
+}
+
 /* ---------- page ---------- */
 function render() {
-  const d = data, f = d.funnel || {}, ret = d.retention || {}, fb = d.feedback;
+  const d = data, ret = d.retention || {}, fb = d.feedback, up = d.up || {};
   const newPeople = d.perDay.reduce((s, r) => s + r.moi, 0), fbTotal = fb.tags.reduce((s, t) => s + t.n, 0);
   const active = d.pages.reduce((m, p) => Math.max(m, p.nguoi), 0);
   const stars = fb.stars.reduce((a, s) => [a[0] + s.sao * s.n, a[1] + s.n], [0, 0]);
   const minutes = d.time.luot ? Math.round(d.time.giay / d.time.luot / 60) : 0;
-  const endTotal = d.endings.reduce((s, e) => s + e.n, 0);
+  const endTotal = d.endings.reduce((s, e) => s + e.n, 0), junior = floorRuns(d, 'junior');
+  const offers = d.endings.filter(e => e.tang === 'junior' && names.junior.offers.has(e.k)).reduce((s, e) => s + e.n, 0);
 
   const range = el('div', {class: 'range'}, [7, 30, 90].map(n => el('button', {'aria-pressed': String(days === n), onclick: () => { days = n; show(); }}, `${n} ngày`)));
+  // switching floor redraws from the numbers in hand: no new call to the server (D1 reads stay as they are)
+  const floors = el('div', {class: 'range', role: 'group', 'aria-label': 'Chọn tầng'}, Object.entries(FLOORS).map(([id, F]) => el('button', {'aria-pressed': String(floor === id), onclick: () => { floor = id; render(); }}, F.name)));
   app.replaceChildren(
     el('div', {class: 'top'},
       el('div', {}, el('h1', {}, 'Số liệu người chơi'), el('p', {class: 'sub'}, `Từ ${dmy(d.from)} đến ${dmy(d.to)} (giờ Việt Nam). Ẩn danh: không tên, không IP.`)),
       el('div', {class: 'range'}, range, el('button', {onclick: () => { store.set(''); gate(); }}, 'Khóa lại'))),
     el('div', {class: 'tiles'},
       tile('Người chơi', num(active), `${num(newPeople)} người mới`),
-      tile('Ván bắt đầu', num(f.bat_dau), `${pct(f.ngay40, f.bat_dau)} chơi tới ngày 40`),
       tile('Quay lại hôm sau', pct(ret.lai1, ret.du1), `sau 7 ngày: ${pct(ret.lai7, ret.du7)}`),
       tile('Phút chơi mỗi ngày', num(minutes), 'trung bình mỗi người'),
-      tile('Chơi ván thứ hai', num(d.others.van_hai), 'lượt bắt đầu lại sau một ván'),
-      tile('Chia sẻ thẻ kết cục', num(d.others.chia_se), `${pct(d.others.chia_se, endTotal)} số ván xong`),
       tile('Góp ý', num(fbTotal), stars[1] ? `${(stars[0] / stars[1]).toFixed(1)} sao trung bình` : 'chưa có ai chấm sao'),
-      tile('Ván xong', num(endTotal), endTotal ? `Junior: ${pct((d.endings.find(e => e.k === 'junior') || {}).n || 0, endTotal)}` : null)),
+      tile('Chơi ván thứ hai', num(d.others.van_hai), 'lượt bắt đầu lại sau một ván'),
+      tile('Chia sẻ thẻ kết cục', num(d.others.chia_se), `${pct(d.others.chia_se, endTotal)} số ván xong (cả hai tầng)`),
+      tile('Lên tầng Junior', num(up.dat), up.dat ? `${pct(up.vao, up.dat)} số người này đã vào tầng 2` : 'chưa ai đạt kết cục Junior'),
+      tile('Ván tầng Junior', num(junior.start), junior.start ? `${num(up.nguoi_junior)} người · ${pct(offers, junior.start)} tự nhận kết cục` : 'chưa có ván nào')),
     el('div', {class: 'grid'},
       el('div', {class: 'wide'}, card('Người chơi mỗi ngày', 'Rê chuột hoặc chạm vào cột để xem người mới, lượt mở game và số ván.', columns(
-        d.perDay.map(r => ({n: r.nguoi, tip: `${dmy(r.ngay)}\n${num(r.nguoi)} người chơi (${num(r.moi)} mới)\n${num(r.mo)} lượt mở game\n${num(r.van)} ván mới · ${num(r.xong)} ván xong`})),
-        {aria: 'Số người chơi mỗi ngày', first: d.perDay[0] && dm(d.perDay[0].ngay), last: d.perDay.at(-1) && dm(d.perDay.at(-1).ngay)}))),
-      card('Phễu một ván', 'Trong số ván bắt đầu trong khoảng này, bao nhiêu ván đi tới mỗi mốc.', bars([
-        {label: 'Bắt đầu ván', n: f.bat_dau || 0}, {label: 'Hết tuần 1 (ngày 5)', n: f.ngay5 || 0}, {label: 'Ngày 15', n: f.ngay15 || 0},
-        {label: 'Ngày 30', n: f.ngay30 || 0}, {label: 'Ngày 40', n: f.ngay40 || 0}, {label: 'Có kết cục (kể cả nghỉ sớm)', n: f.xong || 0},
-      ].filter(r => f.bat_dau), {fmt: r => `${num(r.n)} · ${pct(r.n, f.bat_dau)}`})),
-      card('Bỏ dở ở ngày nào', 'Ván chưa có kết cục và đã im hơn 1 ngày, theo ngày cuối cùng người chơi tới.', columns(Array.from({length: 39}, (_, i) => { const n = (d.quit.find(q => q.day === i + 1) || {}).n || 0; return {n, tip: `Dừng ở ngày ${i + 1}: ${num(n)} ván`}; }).filter(() => d.quit.length),
-        {aria: 'Số ván bỏ dở theo ngày', first: 'Ngày 1', last: 'Ngày 39'})),
-      card('Kết cục', 'Bot mô phỏng cho Junior khoảng 40%. Lệch xa thì nên xem lại độ khó.', bars(d.endings.map(e => ({label: names.ending[e.k] || e.k, n: e.n})), {fmt: r => `${num(r.n)} · ${pct(r.n, endTotal)}`})),
+        d.perDay.map(r => ({n: r.nguoi, tip: `${dmy(r.ngay)}\n${num(r.nguoi)} người chơi (${num(r.moi)} mới)\n${num(r.mo)} lượt mở game\n${num(r.van)} ván mới (${num(r.van_junior)} ở tầng Junior) · ${num(r.xong)} ván xong`})),
+        {aria: 'Số người chơi mỗi ngày', first: d.perDay[0] && dm(d.perDay[0].ngay), last: d.perDay.at(-1) && dm(d.perDay.at(-1).ngay)})))),
+    el('div', {class: 'floor'}, el('h2', {}, FLOORS[floor].name), floors),
+    el('div', {class: 'grid'}, ...floorCards(d, floor)),
+    el('div', {class: 'floor'}, el('h2', {}, 'Cả game')),
+    el('div', {class: 'grid'},
       card('Dùng nơi nào trong game', 'Số người đã mở từng khu.', bars(d.pages.reduce((acc, p) => { const label = PAGE[p.k] || p.k, row = acc.find(r => r.label === label); row ? row.n += p.nguoi : acc.push({label, n: p.nguoi}); return acc; }, []), {fmt: r => `${num(r.n)} người`})),
-      card('KPI tuần', 'Kết quả từng tờ giấy nhớ của anh Tuấn.', stacks(group(d.kpi, names.kpi), ['dat', 'truot', 'lam_lo'])),
-      card('Minigame', 'Tỉ lệ từng mức điểm.', stacks(group(d.minigames, names.minigame), ['xuat_sac', 'dat', 'truot'])),
-      card('Chợ Trọ', 'Món được mua nhiều nhất.', bars(d.buys.slice(0, 10).map(b => ({label: names.item[b.k] || b.k, n: b.n})))),
       card('Điểm sao', stars[1] ? `${num(stars[1])} lượt chấm, trung bình ${(stars[0] / stars[1]).toFixed(1)} sao.` : null, bars([5, 4, 3, 2, 1].map(s => ({label: '★'.repeat(s), n: (fb.stars.find(x => x.sao === s) || {}).n || 0})).filter(() => stars[1]))),
       el('div', {class: 'wide'}, card('Góp ý mới nhất', 'Chỉ bạn thấy. Bấm Ẩn để bỏ góp ý spam khỏi dashboard.', feedbackList(fb))),
     ),

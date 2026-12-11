@@ -8,6 +8,7 @@
 
 const EVENTS = ['open', 'time', 'run_start', 'day', 'kpi', 'minigame', 'buy', 'run_end', 'second_run', 'share'];
 const TAGS = ['hay', 'kho', 'loi', 'y_tuong'];
+const FLOORS = ['intern', 'junior'];   // tầng của ván (engine.js FLOOR_FILES); dòng cũ chưa có tầng (NULL) là tầng Intern
 const FEEDBACK_PER_DAY = 3, TEXT_MAX = 500;
 
 const SCHEMA = [
@@ -17,8 +18,14 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS gop_y (t INTEGER NOT NULL, ngay TEXT NOT NULL, id TEXT NOT NULL, sao INTEGER, nhan TEXT, noi_dung TEXT, day INTEGER, ket_cuc TEXT, trang TEXT, an INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS gop_y_ngay ON gop_y (ngay)`,
 ];
+// Cột thêm sau (bảng cũ đã có dữ liệu): ALTER TABLE chỉ thêm cột, không đụng dòng cũ. SQLite không có "ADD COLUMN IF NOT EXISTS",
+// nên lỗi "duplicate column" nghĩa là cột đã có rồi.
+const COLUMNS = [`ALTER TABLE su_kien ADD COLUMN tang TEXT`];
+const addColumn = (db, sql) => db.prepare(sql).run().catch(e => { if (!/duplicate column/i.test(String(e?.message ?? e))) throw e; });
 let ready;   // một lần cho mỗi bản Worker đang chạy
-const ensure = db => (ready ??= db.batch(SCHEMA.map(s => db.prepare(s))).catch(e => { ready = null; throw e; }));
+const ensure = db => (ready ??= db.batch(SCHEMA.map(s => db.prepare(s))).then(() => Promise.all(COLUMNS.map(c => addColumn(db, c)))).catch(e => { ready = null; throw e; }));
+// tầng của một dòng: dòng gửi trước khi có trường tầng (NULL) tính là tầng Intern
+const TANG = `COALESCE(tang, 'intern')`;
 
 // Ngày theo giờ Việt Nam (UTC+7): một "ngày" trên dashboard là một ngày ở Việt Nam.
 const vnDay = (t = Date.now()) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
@@ -44,8 +51,8 @@ async function event(req, env) {
   const e = b && EVENTS.includes(b.e) ? b.e : null, id = b && str(b.id, 40, /^[a-z0-9]+$/);
   if (!e || !id) return new Response(null, {status: 400});
   await ensure(env.DB);
-  await env.DB.prepare('INSERT INTO su_kien (t, ngay, id, run, e, day, k, r, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(Date.now(), vnDay(), id, str(b.run, 40, /^[a-z0-9]+$/), e, int(b.day, 0, 99), str(b.k, 60), str(b.r, 20), int(b.n, 0, 4 * 3600)).run();
+  await env.DB.prepare('INSERT INTO su_kien (t, ngay, id, run, e, day, k, r, n, tang) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(Date.now(), vnDay(), id, str(b.run, 40, /^[a-z0-9]+$/), e, int(b.day, 0, 999), str(b.k, 60), str(b.r, 20), int(b.n, 0, 4 * 3600), FLOORS.includes(b.f) ? b.f : null).run();
   return new Response(null, {status: 204});
 }
 
@@ -59,7 +66,7 @@ async function feedback(req, env) {
   const ngay = vnDay(), {n} = await env.DB.prepare('SELECT COUNT(*) AS n FROM gop_y WHERE ngay = ? AND id = ?').bind(ngay, id).first();
   if (n >= FEEDBACK_PER_DAY) return json({ok: false, why: 'Hôm nay bạn đã góp ý đủ 3 lần rồi, mai gửi tiếp nhé.'}, 429);
   await env.DB.prepare('INSERT INTO gop_y (t, ngay, id, sao, nhan, noi_dung, day, ket_cuc, trang) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(Date.now(), ngay, id, sao, nhan, text || null, int(b.day, 0, 99), str(b.ket_cuc, 60), str(b.trang, 60)).run();
+    .bind(Date.now(), ngay, id, sao, nhan, text || null, int(b.day, 0, 999), str(b.ket_cuc, 60), str(b.trang, 60)).run();
   return json({ok: true});
 }
 
@@ -72,24 +79,25 @@ function allowed(req, env) {
 }
 
 // Mọi con số của dashboard trong một lần gọi. days: số ngày gần nhất (theo giờ Việt Nam), tối đa 90.
+// Số liệu theo ván (ngày chơi tới, bỏ dở, kết cục, KPI, minigame, Chợ Trọ) có thêm cột tang: dashboard tự chia hai tầng, không gọi lại máy chủ.
 export async function stats(db, days = 30, now = Date.now()) {
   const from = vnDay(now - (days - 1) * 86400e3), to = vnDay(now);
   const all = (sql, ...args) => db.prepare(sql).bind(...args).all().then(r => r.results);
   const one = (sql, ...args) => db.prepare(sql).bind(...args).first();
   const runs = `SELECT run FROM su_kien WHERE e = 'run_start' AND ngay BETWEEN ?1 AND ?2`;
-  const [perDay, funnel, quit, endings, kpi, minigames, buys, pages, time, firstSeen, back, others, fbStars, fbTags, fbList] = await Promise.all([
-    all(`SELECT ngay, COUNT(DISTINCT id) AS nguoi, SUM(e = 'open') AS mo, SUM(e = 'run_start') AS van, SUM(e = 'run_end') AS xong
+  const [perDay, runDays, endings, kpi, minigames, buys, pages, time, firstSeen, back, others, up, fbStars, fbTags, fbList] = await Promise.all([
+    all(`SELECT ngay, COUNT(DISTINCT id) AS nguoi, SUM(e = 'open') AS mo, SUM(e = 'run_start') AS van, SUM(e = 'run_start' AND tang = 'junior') AS van_junior, SUM(e = 'run_end') AS xong
          FROM su_kien WHERE ngay BETWEEN ?1 AND ?2 GROUP BY ngay ORDER BY ngay`, from, to),
-    one(`SELECT COUNT(*) AS bat_dau, SUM(d >= 5) AS ngay5, SUM(d >= 15) AS ngay15, SUM(d >= 30) AS ngay30, SUM(d >= 40) AS ngay40, SUM(xong) AS xong FROM (
-           SELECT run, MAX(day) AS d, MAX(e = 'run_end') AS xong FROM su_kien WHERE run IN (${runs}) AND e IN ('day', 'run_end') GROUP BY run)`, from, to),
-    // ván bỏ dở: chưa có kết cục và đã im hơn 1 ngày; nhóm theo ngày cuối cùng chơi tới
-    all(`SELECT d AS day, COUNT(*) AS n FROM (
-           SELECT run, MAX(day) AS d, MAX(t) AS cuoi, MAX(e = 'run_end') AS xong FROM su_kien WHERE run IN (${runs}) AND e IN ('day', 'run_end') GROUP BY run)
-         WHERE xong = 0 AND cuoi < ?3 GROUP BY d ORDER BY d`, from, to, now - 86400e3),
-    all(`SELECT k, COUNT(*) AS n FROM su_kien WHERE e = 'run_end' AND ngay BETWEEN ?1 AND ?2 GROUP BY k ORDER BY n DESC`, from, to),
-    all(`SELECT k, r, COUNT(*) AS n FROM su_kien WHERE e = 'kpi' AND ngay BETWEEN ?1 AND ?2 GROUP BY k, r`, from, to),
-    all(`SELECT k, r, COUNT(*) AS n FROM su_kien WHERE e = 'minigame' AND ngay BETWEEN ?1 AND ?2 GROUP BY k, r`, from, to),
-    all(`SELECT k, COUNT(*) AS n FROM su_kien WHERE e = 'buy' AND ngay BETWEEN ?1 AND ?2 GROUP BY k ORDER BY n DESC`, from, to),
+    // mỗi ván bắt đầu trong khoảng này: tầng, ngày xa nhất chơi tới, có kết cục chưa, bỏ dở chưa (chưa có kết cục và đã im hơn 1 ngày).
+    // Gom theo (tầng, ngày): dashboard tự tính phễu và cột bỏ dở của từng tầng từ bảng nhỏ này.
+    all(`SELECT tang, d AS day, COUNT(*) AS n, SUM(xong) AS xong, SUM(xong = 0 AND cuoi < ?3) AS bo_do FROM (
+           SELECT run, COALESCE(MAX(tang), 'intern') AS tang, MAX(day) AS d, MAX(t) AS cuoi, MAX(e = 'run_end') AS xong
+           FROM su_kien WHERE run IN (${runs}) AND e IN ('day', 'run_end') GROUP BY run)
+         GROUP BY tang, d ORDER BY tang, d`, from, to, now - 86400e3),
+    all(`SELECT ${TANG} AS tang, k, COUNT(*) AS n FROM su_kien WHERE e = 'run_end' AND ngay BETWEEN ?1 AND ?2 GROUP BY 1, k ORDER BY n DESC`, from, to),
+    all(`SELECT ${TANG} AS tang, k, r, COUNT(*) AS n FROM su_kien WHERE e = 'kpi' AND ngay BETWEEN ?1 AND ?2 GROUP BY 1, k, r`, from, to),
+    all(`SELECT ${TANG} AS tang, k, r, COUNT(*) AS n FROM su_kien WHERE e = 'minigame' AND ngay BETWEEN ?1 AND ?2 GROUP BY 1, k, r`, from, to),
+    all(`SELECT ${TANG} AS tang, k, COUNT(*) AS n FROM su_kien WHERE e = 'buy' AND ngay BETWEEN ?1 AND ?2 GROUP BY 1, k ORDER BY n DESC`, from, to),
     all(`SELECT k, COUNT(*) AS n, COUNT(DISTINCT id) AS nguoi FROM su_kien WHERE e = 'open' AND ngay BETWEEN ?1 AND ?2 GROUP BY k ORDER BY n DESC`, from, to),
     one(`SELECT SUM(n) AS giay, COUNT(DISTINCT id || ngay) AS luot FROM su_kien WHERE e = 'time' AND ngay BETWEEN ?1 AND ?2`, from, to),
     // người mới theo ngày (ngày đầu tiên từng thấy mã này)
@@ -101,6 +109,12 @@ export async function stats(db, days = 30, now = Date.now()) {
                 SUM(d0 <= date(?2, '-7 day')) AS du7, SUM(d0 <= date(?2, '-7 day') AND EXISTS (SELECT 1 FROM co WHERE co.id = dau.id AND co.ngay BETWEEN date(d0, '+7 day') AND date(d0, '+13 day'))) AS lai7
          FROM dau`, from, to),
     one(`SELECT SUM(e = 'share') AS chia_se, SUM(e = 'second_run') AS van_hai FROM su_kien WHERE e IN ('share', 'second_run') AND ngay BETWEEN ?1 AND ?2`, from, to),
+    // lên tầng 2: người có kết cục Junior ở tầng Intern trong khoảng này, và bao nhiêu người trong số đó đã bắt đầu một ván tầng Junior
+    // (hai tập nhỏ đọc qua chỉ mục (e, ngay), không quét cả bảng). nguoi_junior: mọi người bắt đầu ván Junior trong khoảng này.
+    one(`WITH dat AS (SELECT DISTINCT id FROM su_kien WHERE e = 'run_end' AND k = 'junior' AND tang IS NOT 'junior' AND ngay BETWEEN ?1 AND ?2),
+              vao AS (SELECT DISTINCT id FROM su_kien WHERE e = 'run_start' AND tang = 'junior' AND ngay >= ?1)
+         SELECT (SELECT COUNT(*) FROM dat) AS dat, (SELECT COUNT(*) FROM dat WHERE id IN vao) AS vao,
+                (SELECT COUNT(DISTINCT id) FROM su_kien WHERE e = 'run_start' AND tang = 'junior' AND ngay BETWEEN ?1 AND ?2) AS nguoi_junior`, from, to),
     all(`SELECT sao, COUNT(*) AS n FROM gop_y WHERE an = 0 AND sao IS NOT NULL AND ngay BETWEEN ?1 AND ?2 GROUP BY sao ORDER BY sao`, from, to),
     all(`SELECT nhan, COUNT(*) AS n FROM gop_y WHERE an = 0 AND ngay BETWEEN ?1 AND ?2 GROUP BY nhan ORDER BY n DESC`, from, to),
     all(`SELECT rowid AS so, t, sao, nhan, noi_dung, day, ket_cuc, trang FROM gop_y WHERE an = 0 AND ngay BETWEEN ?1 AND ?2 ORDER BY t DESC LIMIT 100`, from, to),
@@ -109,9 +123,9 @@ export async function stats(db, days = 30, now = Date.now()) {
   return {
     from, to, days,
     perDay: perDay.map(r => ({...r, moi: newByDay[r.ngay] || 0})),
-    funnel, quit, endings, kpi, minigames, buys, pages,
+    runDays, endings, kpi, minigames, buys, pages,
     time: {giay: time?.giay || 0, luot: time?.luot || 0},
-    retention: back || {}, others: others || {},
+    retention: back || {}, others: others || {}, up: up || {},
     feedback: {stars: fbStars, tags: fbTags, list: fbList},
   };
 }
