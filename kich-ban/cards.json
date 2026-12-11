@@ -4671,6 +4671,16 @@
       "intro": "08:29, đoàn kiểm toán đến, mượn luôn căng tin làm chỗ ngồi. Chị Mai ôm ba chồng hồ sơ: \"Hôm nay ai rảnh tay thì xuống sảnh giúp chị với.\"",
       "choices": [
         {
+          "label": "Xuống sảnh bê hồ sơ giúp chị ngay",
+          "effects": {
+            "xp": 0,
+            "pin": -3,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Bạn bê hai chồng, chị Mai bê một chồng. Đoàn kiểm toán tưởng bạn là nhân viên chính thức."
+        },
+        {
           "label": "Cất hết giấy tờ cá nhân khỏi bàn",
           "effects": {
             "xp": 0,

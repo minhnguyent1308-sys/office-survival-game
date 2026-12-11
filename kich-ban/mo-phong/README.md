@@ -113,3 +113,6 @@ Chạy: `N=2000 node choi-thu-junior.mjs` và `N=2000 SEED=77 node choi-thu-juni
 - Senior mở trung vị ngày 54, như bản mô phỏng, nhưng trước ngày 60 nhiều hơn khoảng 6–10 điểm. Chưa tìm ra nguyên nhân: chỉ số ngày 40 của hai bên gần như bằng nhau (XP 87 so với 89, Uy tín 78,5 so với 78, sổ tay 8,3 so với 8,4); đã thử bỏ `countsAs` của HH_A_HOI thì không đổi (65,5% / 64,9%). Nên chốt mốc Senior theo số của engine.
 - Sa thải chỉ đến với bot cố tình làm tụt Quan hệ: 47,5%, trung vị ngày 38 (mô phỏng 47% / 46%, ngày 38). Burnout dưới 1%.
 - Na: bot hầu như không dạy (xahoi) đưa Na qua thử việc ở 51% ván (tính cả lần ngày 75), Na đi du học 49% (mô phỏng 51% / 50%).
+
+## Ngày kiểm toán có lựa chọn giúp chị Mai (11/12)
+`SD_KIEM_TOAN` trước chỉ có một lựa chọn ("Cất hết giấy tờ cá nhân khỏi bàn") không trả lời lời nhờ của chị Mai; thêm lựa chọn đầu "Xuống sảnh bê hồ sơ giúp chị ngay" (Pin −3, Quan hệ +2, thân thiết với chị Mai), giống mẫu hai lựa chọn của các ngày đặc biệt khác ở tầng Intern. 2×2500 ván: chăm chỉ lên Junior 40,6% (SEED=0, không đổi) và 39,4% (SEED=77, trước 39,7%); lối quan hệ không đổi kết cục quá 0,2 điểm. Mô phỏng tầng Junior và ba script kiểm tra (nội thất, Junior, Giếng thần) cho kết quả y hệt trước khi sửa.
