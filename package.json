@@ -1,0 +1,13 @@
+{
+  "name": "song-sot-noi-cong-so",
+  "private": true,
+  "description": "Chỉ để Cloudflare dùng đúng bản wrangler hỗ trợ môi trường test (wrangler preview cần 4.135 trở lên). Game không cần cài gì.",
+  "scripts": {
+    "build": "sh build.sh",
+    "dev": "wrangler dev",
+    "preview": "wrangler preview"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

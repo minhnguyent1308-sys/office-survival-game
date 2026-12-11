@@ -22,5 +22,11 @@
       "database_name": "so-lieu",
       "database_id": "3236c588-c74d-4e4b-8c91-439aefcd7fba"
     }
-  ]
+  ],
+  // Môi trường test (Cloudflare Worker Previews): đẩy một nhánh khác main lên GitHub là Cloudflare tạo một link test riêng
+  // cho nhánh đó, không đụng tới bản người chơi thật. Bản test KHÔNG dùng chung cấu hình ở trên: chỉ những gì khai trong
+  // khối này. Hiện để trống, tức là bản test không gắn database D1 nên không ghi gì vào số liệu thật (game vẫn chơi bình
+  // thường, chỉ hộp góp ý báo "chưa gửi được"). Muốn thử cả số liệu trên bản test thì gắn một D1 RIÊNG (xem README),
+  // tuyệt đối không chép database_id của "so-lieu" vào đây.
+  "previews": {}
 }
