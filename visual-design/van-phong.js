@@ -1169,7 +1169,9 @@ hbBtn.onclick = () => {
     const done = S.missionsDone.includes(m.id), [a, b] = G.missionProgress(S, m.goal);
     const row = el('div', 'mission' + (done ? ' done' : ''));
     row.innerHTML = `<i class="tick">${done ? '✓' : ''}</i><span></span><small>${done ? effectText(m.reward) : b > 1 ? `${a}/${b}` : ''}</small>`;
-    row.querySelector('span').textContent = m.title; list.appendChild(row);
+    row.querySelector('span').textContent = m.title;
+    if (!done && m.hint) row.querySelector('span').appendChild(el('em', 'how', m.hint));   // handbook.json hint: how to do it (Lily 11/12)
+    list.appendChild(row);
   }
   let armed = false;
   modal({eyebrow: UP ? 'Đủ sổ tay là một điều kiện lên Senior' : 'Xong cả 10 mới được lên Junior', title: UP ? 'Sổ tay Junior' : 'Sổ tay nhân viên mới', nodes:[list, ...(UP ? endingsOpen() : [])], actions:[
