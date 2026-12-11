@@ -1139,7 +1139,7 @@ function updateCoach(){
 
 
 /* -- handbook + closeness panels -- */
-// tầng Junior's Sổ tay, "Kết cục đang mở" (Plan story): every invitation, its state, what it still needs; an open one can be taken from here
+// tầng Junior's Sổ tay, "Kết cục đang mở" (Plan story): every invitation that came, its state, what it still needs; an open one can be taken from here
 const STATE_NAME = {open:'Đang mở', paused:'Tạm treo', taken:'Đã nhận', locked:'Chưa mở'};
 function missingText(m){
   if (m.kind === 'stat') return `${G.STAT_NAME[m.key]} ${m.have}/${m.need}`;
@@ -1149,10 +1149,11 @@ function missingText(m){
   if (m.kind === 'day') return `Từ ngày ${m.need}`;
   return null;                                                   // flags: the hint says it in words
 }
+// Lily 11/12: an ending shows only once its invitation came (open, paused, taken); a locked one stays hidden, name and conditions too
 function endingsOpen(){
-  const list = G.offerList(S), box = el('div');
+  const list = G.offerList(S), seen = list.filter(o => o.state !== 'locked'), hidden = list.length - seen.length, box = el('div');
   box.appendChild(el('h3', 'eyebrow', `Kết cục đang mở · ${list.filter(o => o.state === 'open').length}/${list.length}`));
-  for (const {ending: e, state, missing} of list) {
+  for (const {ending: e, state, missing} of seen) {
     const row = el('div', 'mission'), left = missing.map(missingText).filter(Boolean).join(' · ');
     row.innerHTML = `<i class="tick">${state === 'taken' ? '✓' : state === 'open' ? '!' : ''}</i><span></span><small class="state ${state}"></small>`;
     row.querySelector('small').textContent = STATE_NAME[state];
@@ -1160,6 +1161,7 @@ function endingsOpen(){
     if (state === 'open' && S.part !== 'over') { const b = el('button', 'btn', 'Nhận'); b.onclick = () => confirmOffer(e); t.append(el('br'), b); }
     box.appendChild(row);
   }
+  if (hidden) box.appendChild(el('p', 'note', `Còn ${hidden} kết cục chưa lộ diện. Đủ điều kiện thì sẽ có người tìm tới mời bạn.`));
   return [box];
 }
 hbBtn.onclick = () => {
