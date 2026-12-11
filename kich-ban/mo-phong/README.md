@@ -116,3 +116,6 @@ Chạy: `N=2000 node choi-thu-junior.mjs` và `N=2000 SEED=77 node choi-thu-juni
 
 ## Ngày kiểm toán có lựa chọn giúp chị Mai (11/12)
 `SD_KIEM_TOAN` trước chỉ có một lựa chọn ("Cất hết giấy tờ cá nhân khỏi bàn") không trả lời lời nhờ của chị Mai; thêm lựa chọn đầu "Xuống sảnh bê hồ sơ giúp chị ngay" (Pin −3, Quan hệ +2, thân thiết với chị Mai), giống mẫu hai lựa chọn của các ngày đặc biệt khác ở tầng Intern. 2×2500 ván: chăm chỉ lên Junior 40,6% (SEED=0, không đổi) và 39,4% (SEED=77, trước 39,7%); lối quan hệ không đổi kết cục quá 0,2 điểm. Mô phỏng tầng Junior và ba script kiểm tra (nội thất, Junior, Giếng thần) cho kết quả y hệt trước khi sửa.
+
+## Mất điện buổi chiều có hai lựa chọn (11/12)
+`SD_MAT_DIEN` trước chỉ có câu xác nhận "Dạ, em biết rồi ạ"; Lily chọn thêm lựa chọn đầu "Tranh thủ làm cho xong việc trước 13 giờ" (Pin −3, Uy tín +1), câu cũ thành lựa chọn B. Từ đây mọi lá tầng Intern có ít nhất hai lựa chọn. 2×2500 ván: chăm chỉ lên Junior 40,4% (SEED=0, trước 40,6%) và 40,0% (SEED=77, trước 39,4%); lối quan hệ không đổi. Mô phỏng tầng Junior và ba script kiểm tra không đổi.
