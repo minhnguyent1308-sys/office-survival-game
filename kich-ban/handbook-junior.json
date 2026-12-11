@@ -30,7 +30,7 @@
     },
     {
       "id": 3,
-      "title": "Dạy Na 5 lần",
+      "title": "Dạy Na",
       "goal": {
         "type": "action_count",
         "action": "day_intern",
@@ -39,7 +39,7 @@
     },
     {
       "id": 4,
-      "title": "Giao việc cho Na 5 lần",
+      "title": "Giao việc cho Na",
       "goal": {
         "type": "action_count",
         "action": "giao_viec",
@@ -48,7 +48,7 @@
     },
     {
       "id": 5,
-      "title": "1:1 với chị Vy 4 lần",
+      "title": "1:1 với chị Vy",
       "goal": {
         "type": "action_count",
         "action": "mot_mot",
@@ -65,7 +65,7 @@
     },
     {
       "id": 7,
-      "title": "Nhận và đạt KPI 3 tuần",
+      "title": "Nhận và đạt KPI tuần",
       "goal": {
         "type": "kpi_done",
         "count": 3
@@ -73,7 +73,7 @@
     },
     {
       "id": 8,
-      "title": "Đạt mini-game một lần",
+      "title": "Đạt một mini-game",
       "goal": {
         "type": "minigame_grade",
         "grades": [
@@ -101,7 +101,7 @@
     },
     {
       "id": 10,
-      "title": "Vẫn xuống ăn cơm cô Ba 3 lần",
+      "title": "Vẫn xuống ăn cơm cô Ba",
       "goal": {
         "type": "action_count",
         "action": "an_trua_co_ba",

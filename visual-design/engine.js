@@ -1091,7 +1091,8 @@ export function missionProgress(s, g) {
     case 'gossip_distinct_npcs': return [Math.min(g.count, s.counters.gossipWith.length), g.count];
     case 'kpi_done': return [Math.min(g.count, kpiOkCount(s)), g.count];
     case 'minigame_grade': return [Math.min(g.count, gradeCount(s, g.grades)), g.count];
-    default: return [missionDone(s, g) ? 1 : 0, 1];
+    case 'closeness_any': return [Math.min(g.min, Math.max(0, ...Object.entries(s.close).filter(([n]) => !g.npcs || g.npcs.includes(n)).map(([, v]) => v))), g.min];   // người thân nhất / mốc thân
+    default: return [missionDone(s, g) ? 1 : 0, 1];                      // việc làm một lần (cờ, mini-game theo ngày): 0/1 → 1/1
   }
 }
 // Call after anything changes; returns newly finished missions (rewards already applied).
