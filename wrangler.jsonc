@@ -8,6 +8,9 @@
   // Giữ các biến đặt trên trang Cloudflare (ví dụ KHOA_DASHBOARD kiểu Text) khi deploy. Thiếu dòng này, mỗi lần merge
   // `wrangler deploy` xóa mọi biến không có trong file này. Biến kiểu Secret thì không bao giờ bị xóa.
   "keep_vars": true,
+  // Bật link test dạng <tên-nhánh>-song-sot-noi-cong-so.<...>.workers.dev cho môi trường test (khối "previews" ở cuối file).
+  // Chỉ có hiệu lực sau lần deploy bản thật kế tiếp (merge vào main); không đổi gì với link chơi chính.
+  "preview_urls": true,
   "build": {
     "command": "sh build.sh"
   },
@@ -22,5 +25,11 @@
       "database_name": "so-lieu",
       "database_id": "3236c588-c74d-4e4b-8c91-439aefcd7fba"
     }
-  ]
+  ],
+  // Môi trường test (Cloudflare Worker Previews): đẩy một nhánh khác main lên GitHub là Cloudflare tạo một link test riêng
+  // cho nhánh đó, không đụng tới bản người chơi thật. Bản test KHÔNG dùng chung cấu hình ở trên: chỉ những gì khai trong
+  // khối này. Hiện để trống, tức là bản test không gắn database D1 nên không ghi gì vào số liệu thật (game vẫn chơi bình
+  // thường, chỉ hộp góp ý báo "chưa gửi được"). Muốn thử cả số liệu trên bản test thì gắn một D1 RIÊNG (xem README),
+  // tuyệt đối không chép database_id của "so-lieu" vào đây.
+  "previews": {}
 }

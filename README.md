@@ -37,6 +37,23 @@ Muốn thử trên máy đúng như trên Cloudflare: `npx wrangler dev` rồi m
 
 Lưu ý: địa chỉ `phong-tro.html` sẽ hiện thành `/phong-tro` (Cloudflare tự bỏ đuôi `.html`); game vẫn chạy bình thường. Save nằm trong trình duyệt của người chơi, nên đổi tên miền sau này thì save cũ không theo sang.
 
+## Môi trường test (chơi thử trước khi merge)
+
+Mỗi nhánh khác `main` đẩy lên GitHub đều được Cloudflare build thành một **bản test riêng** (Cloudflare gọi là Worker Preview), có link riêng, không đụng bản người chơi thật. Chỉ merge vào `main` mới cập nhật bản thật.
+
+- **Link test:** `https://<tên-nhánh>-song-sot-noi-cong-so.minhnguyen-t-1308.workers.dev`. Ví dụ nhánh `test` → https://test-song-sot-noi-cong-so.minhnguyen-t-1308.workers.dev. Trong PR, mục Checks "Workers Builds" cũng dẫn tới link này. Đẩy thêm commit vào nhánh thì link tự cập nhật sau 1 đến 2 phút.
+- **Muốn thử nhiều thay đổi cùng lúc:** gộp các nhánh đó vào nhánh `test` (`git checkout test && git merge nhanh-a nhanh-b && git push`), rồi chơi ở link của nhánh `test`.
+- **Save tách riêng:** save nằm trong trình duyệt theo từng địa chỉ, nên save ở link test không lẫn với save ở bản thật.
+- **Số liệu không lẫn:** bản test đọc cấu hình trong khối `previews` của `wrangler.jsonc`, không dùng chung database `so-lieu`. Hiện khối này để trống nên bản test không ghi số liệu nào (hộp góp ý trên bản test báo "chưa gửi được", đó là đúng).
+- **Link theo tên nhánh** chỉ bật sau lần merge vào `main` đầu tiên có dòng `"preview_urls": true` trong `wrangler.jsonc`. Trước đó, dùng link "Preview" mà bot Cloudflare ghi trong PR (dạng `https://<mã>-song-sot-noi-cong-so.minhnguyen-t-1308.workers.dev`).
+- **Nhánh cũ** (tạo trước khi có khối `previews`) build test sẽ báo lỗi trên Cloudflare; không sao, bản thật không bị ảnh hưởng. Nhánh mới tách từ `main` thì chạy bình thường.
+
+Tùy chọn, nếu muốn thử cả bộ đếm, hộp góp ý và trang `/so-lieu` trên bản test:
+
+1. **Storage & Databases** → **D1 SQL database** → **Create**, đặt tên `so-lieu-test` (database riêng, khác `so-lieu`). Chép **Database ID** của nó.
+2. Sửa khối `previews` trong `wrangler.jsonc` thành `"previews": {"d1_databases": [{"binding": "DB", "database_name": "so-lieu-test", "database_id": "<ID vừa chép>"}]}`.
+3. Khóa dashboard cho bản test: **Workers & Pages** → `song-sot-noi-cong-so` → **Settings** → **Variables and Secrets**, chuyển sang **Previews Base** (không phải Production), thêm Secret `KHOA_DASHBOARD`. Khóa này chỉ áp cho bản test tạo sau đó.
+
 ## Số liệu người chơi và góp ý
 
 Game đếm lượt chơi ẩn danh (không tên, không IP, không cookie) và có hộp góp ý. Máy nhận là `worker/index.js`, dữ liệu nằm trong database D1 `so-lieu` của tài khoản Cloudflare. Xem số liệu ở trang `/so-lieu` (cần khóa).
@@ -66,4 +83,5 @@ Giới hạn gói miễn phí D1: 100.000 dòng ghi và 5 triệu dòng đọc m
 | `kich-ban/mo-phong/` | Bot chơi thử để cân bằng game: `node kich-ban/mo-phong/mo-phong.mjs` (cần Node 18+) |
 | `build.sh` | Tạo thư mục `dist/` chơi được |
 | `worker/index.js` | Máy chủ nhỏ: nhận sự kiện ẩn danh, góp ý, trả số liệu cho trang `/so-lieu` |
-| `wrangler.jsonc` | Cấu hình deploy lên Cloudflare |
+| `wrangler.jsonc` | Cấu hình deploy lên Cloudflare (bản thật) và khối `previews` (bản test) |
+| `package.json` | Chỉ ghim phiên bản wrangler cho Cloudflare; game không cần cài gì |
