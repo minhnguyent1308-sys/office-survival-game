@@ -1205,6 +1205,12 @@ function gameTalk(id){
   if (id === questId && S.part === 'morning' && !S.today.cardDone) { openCard(id); return true; }
   return false;
 }
+// people of other departments (F.EXTRAS, ban-do-*.js): only on the runs the map names, to keep a floor from looking empty. Background only: no tag, no talk
+if (F.EXTRAS?.runs.includes(RUN_FLOOR)) { for (const e of F.EXTRAS.people) {
+  const c = makeChar(e.look), st = e.seat != null ? SEATS[e.seat] : null, [x, z, rot] = st || [...e.at, e.rot];
+  c.g.position.set(x, 0, z); c.g.rotation.y = rot; sitPose(c, !!st || !!e.sit, e.sit || .45);
+  if (st) taken.add(e.seat); else blockers.push({x0:x-.4, z0:z-.4, x1:x+.4, z1:z+.4}); }   // a stool stays theirs (the seniors' gossip skips it); a standing one is in the way
+  buildGrid(); }
 wearLook(G.lookOf(S));
 for (const id of Object.keys(HOT).filter(k => HOT[k].lock)) HOT[id].text = CARD_DATA.rooms?.lockedSigns?.[HOT[id].lock] || 'Phòng này chưa mở.';
 applyRooms(); dressForToday();
