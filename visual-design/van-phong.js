@@ -1170,8 +1170,8 @@ hbBtn.onclick = () => {
   for (const m of HANDBOOK.missions) {
     const done = S.missionsDone.includes(m.id), [a, b] = G.missionProgress(S, m.goal);
     const row = el('div', 'mission' + (done ? ' done' : ''));
-    row.innerHTML = `<i class="tick">${done ? '✓' : ''}</i><span></span><small>${done ? effectText(m.reward) : b > 1 ? `${a}/${b}` : ''}</small>`;
-    row.querySelector('span').textContent = m.title;
+    row.innerHTML = `<i class="tick">${done ? '✓' : ''}</i><span></span><small>${done && m.reward ? effectText(m.reward) : `${a}/${b}`}</small>`;
+    row.querySelector('span').textContent = m.title;   // Lily 11/12: mọi ô có bộ đếm a/b ở cột phải; tên không ghi số lần (số nằm ở bộ đếm)
     if (!done && m.hint) row.querySelector('span').appendChild(el('em', 'how', m.hint));   // handbook.json hint: how to do it (Lily 11/12)
     list.appendChild(row);
   }
