@@ -10,7 +10,7 @@ export function gonHUD(){
   const mini = document.createElement('div'); mini.className = 'hud mini';
   mini.innerHTML = `<div class="card mini-bar"><button class="mini-day" aria-expanded="false" aria-label="Xem đủ thông tin ngày"><b></b><span></span></button>`
     + `<div class="mini-st" aria-hidden="true"></div><button class="card mini-menu" aria-expanded="false" aria-label="Menu">☰<em hidden></em></button></div>`
-    + `<button class="card mini-goal" aria-expanded="false" hidden><b>▸</b><span></span><b>▾</b></button>`;
+    + `<button class="card mini-goal" aria-expanded="false" hidden><span></span><b>▾</b></button>`;
   tl.before(mini);
   const $ = s => mini.querySelector(s), dayBtn = $('.mini-day'), goalBtn = $('.mini-goal'), menuBtn = $('.mini-menu'), body = document.body;
   const txt = id => { const e = document.getElementById(id); return e && !e.hidden ? e.textContent.trim() : ''; };

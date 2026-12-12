@@ -82,8 +82,8 @@
   .mini-menu{flex:none;width:34px;height:34px;padding:0;font-size:16px;color:var(--ink);display:grid;place-items:center;position:relative;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
   .mini-menu em{position:absolute;top:-7px;right:-7px;background:var(--accent);color:#fff;font:600 9px var(--font-body);font-style:normal;border-radius:99px;padding:1px 4px;border:1.5px solid var(--ink)}
   .mini-menu.flash{animation:flash 1s steps(2) infinite}
-  .mini-goal{display:flex;gap:6px;max-width:100%;box-sizing:border-box;padding:4px 10px;font:600 12px var(--font-body);color:var(--accent);text-align:left;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
-  .mini-goal span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-goal{display:flex;gap:6px;width:100%;box-sizing:border-box;padding:4px 10px;font:600 12px var(--font-body);color:var(--accent);text-align:left;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+  .mini-goal span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mini-goal b{color:var(--ink)}
   body.hud-mo .mini-goal{display:none}
   .hud.tl,.hud.tr{display:none}
