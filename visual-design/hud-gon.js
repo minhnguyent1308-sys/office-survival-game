@@ -25,7 +25,8 @@ export function gonHUD(){
     const cells = [...document.querySelectorAll('#stats > span')], st = $('.mini-st'); st.replaceChildren();
     for (let i = 0; i + 2 < cells.length; i += 3) {
       const [name, bar, val] = cells.slice(i, i + 3), s = document.createElement('span');
-      s.className = val.classList.contains('warn') ? 'warn' : '';
+      const focus = document.getElementById('stats').dataset.focus;                          // hướng dẫn chơi nói về một chỉ số: các chỉ số khác mờ đi
+      s.className = [val.classList.contains('warn') && 'warn', focus && !name.classList.contains('on') && 'dim'].filter(Boolean).join(' ');
       s.innerHTML = `<small></small>${val.textContent}<i style="--c:${bar.style.getPropertyValue('--c')}"><i style="width:${bar.querySelector('i')?.style.width || 0}"></i></i>`;
       s.querySelector('small').textContent = SHORT_STAT[name.textContent] || name.textContent; st.appendChild(s);
     }
@@ -37,8 +38,10 @@ export function gonHUD(){
     const badge = menuBtn.querySelector('em'), n = hb && !hb.hidden && hb.textContent.match(/\d+\/\d+/);
     badge.hidden = !n; badge.textContent = n ? n[0] : '';
     menuBtn.classList.toggle('flash', !!hb && !hb.hidden && hb.classList.contains('flash'));
-    // hướng dẫn chơi khoanh một thứ đang thu gọn: mở ra cho người chơi thấy
-    if (tl.querySelector('.coach-ring')) setOpen(true);
+    // hướng dẫn chơi khoanh một thứ đang thu gọn: mở ra cho người chơi thấy; thanh chỉ số chỉ còn ở hàng gọn nên khoanh hàng gọn
+    const statsRing = !!document.querySelector('#stats.coach-ring');
+    st.classList.toggle('coach-ring', statsRing);
+    if (!statsRing && tl.querySelector('.coach-ring')) setOpen(true);
     if (tr?.querySelector('.coach-ring')) setMenu(true);
   }
   function setOpen(on){ body.classList.toggle('hud-mo', on); dayBtn.setAttribute('aria-expanded', on); goalBtn.setAttribute('aria-expanded', on); if (on) setMenu(false); }
@@ -48,6 +51,13 @@ export function gonHUD(){
   menuBtn.onclick = () => setMenu(!body.classList.contains('hud-menu-mo'));
   tr?.addEventListener('click', e => { if (e.target.closest('button')) setMenu(false); });   // chọn một nút: đóng menu
   document.getElementById('stage')?.addEventListener('pointerdown', () => { setOpen(false); setMenu(false); });   // chạm cảnh: đóng cả hai
+
+  // vị trí hàng gọn, để thẻ mở rộng nối liền bên dưới và menu canh theo nút ☰ (dien-thoai.css)
+  const bar = $('.mini-bar'), root = document.documentElement.style;
+  const measure = () => { const r = bar.getBoundingClientRect(); if (!r.width) return;
+    root.setProperty('--mini-l', r.left + 'px'); root.setProperty('--mini-w', r.width + 'px');
+    root.setProperty('--mini-b', r.bottom + 'px'); root.setProperty('--mini-r', innerWidth - r.right + 'px'); };
+  new ResizeObserver(measure).observe(bar); addEventListener('resize', measure);
 
   let queued = false;
   const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
