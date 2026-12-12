@@ -64,3 +64,32 @@
   .book .tab{padding:10px 6px}
   .book .page header{padding-bottom:6px}
 }
+
+/* HUD gọn trên điện thoại (hướng A, Lily 12/12, hud-gon.js): một hàng ngày giờ + 4 chỉ số, một dòng mục tiêu, nút ☰.
+   Thẻ đầy đủ (.hud.tl) và các nút góc phải (.hud.tr) vẫn là của bản máy tính, chỉ ẩn đi cho tới khi người chơi chạm mở. */
+.hud.mini{display:none}
+@media (max-width:640px),(max-height:500px){
+  .hud.mini{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;justify-items:start;top:calc(8px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px))}
+  .mini-bar{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;width:100%;box-sizing:border-box}
+  .mini-day{display:grid;line-height:1.15;font:400 11px var(--font-body);color:var(--muted);border:0;background:none;padding:0;text-align:left;cursor:pointer;white-space:nowrap}
+  .mini-day b{font:800 15px var(--font-display);color:var(--ink)}
+  .mini-st{display:flex;gap:6px;flex:1;justify-content:center;min-width:0}
+  .mini-st span{display:grid;gap:2px;font:600 11px var(--font-body);text-align:center;min-width:36px;font-variant-numeric:tabular-nums}
+  .mini-st small{font-weight:400;color:var(--muted);font-size:10px;white-space:nowrap}
+  .mini-st span > i{display:block;height:4px;border-radius:9px;background:var(--rule);overflow:hidden}
+  .mini-st span > i > i{display:block;height:100%;background:var(--c)}
+  .mini-st .warn{color:var(--accent);animation:flash 1s steps(2) infinite}
+  .mini-menu{flex:none;width:34px;height:34px;padding:0;font-size:16px;color:var(--ink);display:grid;place-items:center;position:relative;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+  .mini-menu em{position:absolute;top:-7px;right:-7px;background:var(--accent);color:#fff;font:600 9px var(--font-body);font-style:normal;border-radius:99px;padding:1px 4px;border:1.5px solid var(--ink)}
+  .mini-menu.flash{animation:flash 1s steps(2) infinite}
+  .mini-goal{display:flex;gap:6px;max-width:100%;box-sizing:border-box;padding:4px 10px;font:600 12px var(--font-body);color:var(--accent);text-align:left;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+  .mini-goal span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-goal b{color:var(--ink)}
+  body.hud-mo .mini-goal{display:none}
+  .hud.tl,.hud.tr{display:none}
+  body.hud-mo .hud.tl{display:flex;top:calc(56px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px))}
+  body.hud-menu-mo .hud.tr{display:flex;flex-direction:column;align-items:stretch;top:calc(52px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:7}
+  body.hud-menu-mo .hud.tr > *{min-width:150px}
+  .toast{top:calc(96px + env(safe-area-inset-top,0px))}
+}
+@media (max-height:500px) and (orientation:landscape){.hud.mini{right:auto;width:min(420px,calc(100% - 16px))}}

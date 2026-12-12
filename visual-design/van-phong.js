@@ -7,6 +7,7 @@ import * as Op from './mo-dau.js';      // opening screens, Day-1 tutorial, firs
 import * as Card from './the-ket-cuc.js'; // the shareable end card (canvas picture)
 import * as Ho from './ho-so.js';      // player profile across runs: collection, gifts, share card, counters
 import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
+import {gonHUD} from './hud-gon.js'; // phone: compact HUD row (Lily 12/12)
 import {runMinigame, validateMinigames} from './minigames.js'; // mini-game screens; content in minigames.json  // palette, builders, characters, walk grid shared with the rented room
 
 export async function startOffice(F){
@@ -37,6 +38,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="row"><button class="btn" id="sheet-close">Đóng</button></div>
 </div>
 `);
+gonHUD(); // phone only (dien-thoai.css): one compact row, the full HUD opens on tap
 
 const P = Wd.P; // one palette for every map
 const {W, D, ROOMS} = F; // floor size in tiles (x, z) and its rooms
