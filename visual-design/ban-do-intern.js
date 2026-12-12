@@ -137,6 +137,16 @@ export const NPCS = { // each person gets one signature look so the player can t
   chef:   {at:[20.0, 8.5],  rot:0,       look:{shirt:'#ffffff', pants:'#4a4a4a', chefHat:true, apron:true, style:'short', hair:'#6b6b6b', blush:true, scale:[1.08,1,1.08]}},
   letan:  {at:[15.75, 2.15], rot:0,      look:Wd.NPC_LOOKS.mai},
 };
+// tầng 1 in a Junior run (Lily 11/12): chị Linh and anh Tùng moved up, Phòng Intern is closed, so people of other departments fill the floor.
+// Background only: no tag, no talk, no rule. seat: a canteen stool (index in build()'s seats) or a desk chair height; at/rot: standing
+export const EXTRAS = {runs:['junior'], people:[
+  {at:[2.0, 15.85], rot:Math.PI, sit:.53, look:{shirt:'#ffd8a8', pants:'#3a3f55', hair:'#2b1d16', style:'short', lanyard:true, blush:true}},           // the new interns, at chị Hằng's and anh Minh's old desks
+  {at:[8.8, 15.85], rot:Math.PI, sit:.53, look:{shirt:'#d6f0c2', pants:'#2b2f3a', hair:'#5a3322', style:'ponytail', lanyard:true, clip:'#7a5cc2'}},
+  {seat:0, look:{shirt:'#9fc5e8', pants:'#2b2f3a', hair:'#1f1a17', style:'spiky', glasses:'#222'}},                                         // coffee in the canteen
+  {seat:2, look:{shirt:'#f4b6c2', pants:'#4a3b52', hair:'#3a2418', style:'long', blush:true}},
+  {at:[22.7, 9.5], rot:Math.PI, look:{shirt:'#e8d5a3', pants:'#3a4660', hair:'#6b6b6b', style:'bald', tie:'#3d5a80'}},                         // at the water cooler
+  {at:[13.6, 2.0], rot:.4, look:{shirt:'#c3b1e1', pants:'#2f3542', hair:'#2b1d16', style:'bob', scarf:'#e3b23c'}},                          // lobby, waiting for the elevator
+]};
 export const CLIENT = {look:{shirt:'#30343f', pants:'#30343f', tie:P.yellow, hair:'#9a9a9a', style:'short', bag:true, sunglasses:true}, desk:[14.9, 4.3], sofa:[10.35, 5.0]}; // the random client: signs in, waits on the sofa
 export const PEOPLE = ['boss','hang','linh','minh','tung','letan','client']; // no name tags over people
 // seniors who wander: sometimes sit in the canteen (that opens gossip mode), or stand by the water cooler
