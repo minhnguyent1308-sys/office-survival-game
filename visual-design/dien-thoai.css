@@ -87,9 +87,22 @@
   .mini-goal b{color:var(--ink)}
   body.hud-mo .mini-goal{display:none}
   .hud.tl,.hud.tr{display:none}
-  body.hud-mo .hud.tl{display:flex;top:calc(56px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px))}
-  body.hud-menu-mo .hud.tr{display:flex;flex-direction:column;align-items:stretch;top:calc(52px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:7}
-  body.hud-menu-mo .hud.tr > *{min-width:150px}
+  .mini-st .dim{opacity:.35}                                   /* hướng dẫn chơi đang nói về một chỉ số */
+  /* Thẻ mở rộng (H1, Lily 12/12): nối liền dưới hàng gọn, rộng bằng nó; 4 thanh chỉ số đã có trên hàng gọn nên ẩn đi.
+     --mini-l/--mini-w/--mini-b/--mini-r: vị trí hàng gọn, hud-gon.js đo và ghi vào :root. */
+  body.hud-mo .mini-bar{border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:none}
+  body.hud-mo .hud.tl{display:flex;gap:0;top:calc(var(--mini-b) - 2px);left:var(--mini-l);width:var(--mini-w)}
+  .hud.tl .stats{display:none}
+  body.hud-mo .where{width:100%;box-sizing:border-box;border-radius:0 0 12px 12px;border-top:1px dashed var(--lock);padding:8px 12px 4px}
+  body.hud-mo .where #day-line{display:none}
+  body.hud-mo .where > span{max-width:none}
+  body.hud-mo .where::after{content:"▴ Thu gọn";text-align:center;color:var(--muted);font-size:11px;padding-top:4px;margin-top:4px;border-top:1px solid var(--rule)}
+  /* Menu ☰: một thẻ thả xuống, mũi nhọn chỉ vào ☰, các nút thành dòng có gạch ngăn */
+  body.hud-menu-mo .hud.tr{display:flex;flex-direction:column;align-items:stretch;gap:0;top:calc(var(--mini-b) + 6px);right:var(--mini-r);z-index:7;min-width:170px;padding:4px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+  body.hud-menu-mo .hud.tr::before{content:"";position:absolute;top:-8px;right:12px;width:12px;height:12px;background:var(--paper);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
+  body.hud-menu-mo .hud.tr > *{height:40px;border:0;border-radius:8px;box-shadow:none;background:none;justify-content:space-between}
+  body.hud-menu-mo .hud.tr > *:not([hidden]) ~ *{border-top:1px solid var(--rule);border-radius:0}
+  body.hud-menu-mo .hud.tr > *::after{content:"›";color:var(--muted);font-size:16px;margin-left:12px}
   .toast{top:calc(96px + env(safe-area-inset-top,0px))}
 }
 @media (max-height:500px) and (orientation:landscape){.hud.mini{right:auto;width:min(420px,calc(100% - 16px))}}
