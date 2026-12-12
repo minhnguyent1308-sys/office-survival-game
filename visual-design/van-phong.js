@@ -46,11 +46,7 @@ await Promise.race([document.fonts?.load('800 60px "Baloo 2"').catch(()=>{}), ne
 
 /* ---------- Renderer, scene, camera ---------- */
 const stage = document.getElementById('stage');
-const renderer = new T.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-renderer.outputColorSpace = T.SRGBColorSpace;
-stage.appendChild(renderer.domElement);
+const renderer = Wd.makeRenderer(stage);   // shared setup (world.js): lighter on phones
 const scene = new T.Scene(); scene.background = new T.Color(getComputedStyle(document.documentElement).getPropertyValue('--ground').trim()); // one source: the CSS token
 const cam = new T.OrthographicCamera(-1,1,1,-1,0.1,200);
 const camOffset = new T.Vector3(20, 19, 20);
@@ -59,7 +55,7 @@ const camTarget = CENTER.clone();
 const hemi = new T.HemisphereLight('#ffffff', '#c9b89b', 1.6); scene.add(hemi);
 const sun = new T.DirectionalLight('#fff5e3', 2.15);
 sun.position.set(W/2 + 8, 18, D/2 - 6); sun.target.position.set(W/2, 0, D/2); scene.add(sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006;
+sun.castShadow = true; sun.shadow.mapSize.setScalar(Wd.shadowSize(2048)); sun.shadow.bias = -0.0006;
 Object.assign(sun.shadow.camera, {left:-21, right:21, top:21, bottom:-21, near:1, far:80}); scene.add(sun);
 
 /* ---------- Builders: one helper for every prop, shared with every map (world.js) ---------- */
@@ -1261,7 +1257,9 @@ const v3 = new T.Vector3();
 const place = (el, x, y, z) => { v3.set(x, y, z).project(cam);
   el.style.left = ((v3.x+1)/2*innerWidth) + 'px'; el.style.top = ((1-v3.y)/2*innerHeight) + 'px';
   return Math.abs(v3.x) <= 1 && v3.y <= .97 && v3.y >= -1; };
+const frameDue = Wd.frameCap();
 function tick(now){
+  if (!frameDue(now)) { requestAnimationFrame(tick); return; }   // phones: 30 fps (world.js frameCap)
   const dt = Math.min(.05, (now - t0)/1000); t0 = now; elapsed += dt; const speed = 3.4; let moving = false;
   const pos = player.g.position;
   let kx = 0, kz = 0;
