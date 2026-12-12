@@ -20,6 +20,31 @@ export const P = {
 export const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const reduce = reduceMotion;
 
+/* ---------- Renderer: one setup for every 3D page (tầng Intern, tầng Junior, phòng trọ, quán trà sữa) ----------
+   Phones (Lily 12/12, "chơi trên điện thoại 1 lúc thì game bị đơ"): the floor draws ~750 times a frame (scene + shadow) at 60 fps,
+   so a phone heats up and slows down after a few minutes. On a touch screen the game draws at most 30 frames a second,
+   at 1.5× pixels instead of 2×, with a lighter shadow (same look, softer edge). Computers keep everything as before.
+   Movement uses real time (dt), so walking speed and every timer stay the same at 30 fps. */
+export const PHONE = matchMedia('(pointer: coarse)').matches;
+export function makeRenderer(stage){
+  const r = new T.WebGLRenderer({antialias:true});
+  r.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 2));
+  r.shadowMap.enabled = true; r.shadowMap.type = PHONE ? T.PCFShadowMap : T.PCFSoftShadowMap;
+  r.outputColorSpace = T.SRGBColorSpace;
+  stage.appendChild(r.domElement);
+  // leaving the page (next scene, next day): give the GPU memory back now, the phone keeps old pages around for a while.
+  // If the browser brings this page back from its cache (Back button), the 3D is gone: load it fresh, the save is in storage.
+  addEventListener('pagehide', () => { r.dispose(); r.forceContextLoss(); });
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  return r;
+}
+export const shadowSize = n => PHONE ? n / 2 : n;   // shadow map side: half on phones
+// frame cap: frameDue(now) is false for a frame that comes too soon after the last one (phones: 30 fps; computers: every frame)
+export function frameCap(fps = PHONE ? 30 : 0){
+  let last = -Infinity; const gap = fps ? 1000 / fps - 2 : 0;   // 2 ms slack: a 60 Hz screen's every other frame always passes
+  return now => { if (now - last < gap) return false; last = now; return true; };
+}
+
 // icon labels share one stroke style so they read as one set
 export const ICON = {
   // rounded speech bubble, tail at bottom-left, small ellipsis (from Lily's reference)
