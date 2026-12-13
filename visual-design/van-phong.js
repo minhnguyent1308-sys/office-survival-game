@@ -85,7 +85,7 @@ arriveByElevator();
 const NPCS = F.NPCS; // each person: {at, rot, look}; the page adds c (the character), wander, quest
 for (const [id, n] of Object.entries(NPCS)) {
   n.c = makeChar(n.look); n.c.g.position.set(n.at[0], 0, n.at[1]); n.c.g.rotation.y = n.rot; tagHot(n.c, id);
-  blockers.push({x0:n.at[0]-.45, z0:n.at[1]-.4, x1:n.at[0]+.45, z1:n.at[1]+.4});   // room for the big voxel head: walking up to someone never pushes into their face
+  if (n.runs?.length !== 0) blockers.push({x0:n.at[0]-.45, z0:n.at[1]-.4, x1:n.at[0]+.45, z1:n.at[1]+.4});   // room for the big voxel head: walking up to someone never pushes into their face (a guest of no run, runs:[], never stands there)
 }
 const client = makeChar(F.CLIENT?.look || {});   // the random client (tầng 1 only: maps without CLIENT never call one)
 client.g.visible = false; tagHot(client, 'client');
@@ -470,7 +470,7 @@ function setupMorning(){
 function waitFor(npc, room){
   if (!onMap(room)) return;
   if (npc === 'client' && F.CLIENT) { questId = 'client'; summonClient(WAIT[room]); }
-  else if (!npc || !NPCS[id3d(npc)]) questId = ROOM_SPOT[room];                  // nobody of this map (sếp tổng, chị Hiền): the card opens at the room's spot
+  else if (!npc || !NPCS[id3d(npc)]) questId = ROOM_SPOT[room];                  // nobody of this map: the card opens at the room's spot
   else { questId = id3d(npc); const n = NPCS[questId];
     const guest = n.runs && !n.runs.includes(RUN_FLOOR);                           // works on another floor this run (chị Linh, anh Tùng moved up): comes down by elevator, like the client
     if (guest && !n.quest) { n.c.g.position.set(ELEV[0], 0, ELEV[1]); n.c.g.rotation.y = 0; }
