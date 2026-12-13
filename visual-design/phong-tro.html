@@ -167,6 +167,7 @@ import * as Ho from './ho-so.js';      // player profile across runs (the collec
 import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
 import * as NTm from './noi-that.js';  // furniture models (data in noi-that.json, Lily 17/11)
 import {gonHUD} from './hud-gon.js'; // phone: compact HUD row, same as the office floors (Lily 12/12)
+import {makeZoom} from './phong-to.js'; // zoom the map, same as the office floors (Lily 13/12)
 gonHUD();
 
 const P = Wd.P; // one palette for every map (home tokens included)
@@ -197,6 +198,7 @@ const cam = new T.OrthographicCamera(-1,1,1,-1,0.1,200);
 const camOffset = new T.Vector3(20, 19, 20);
 const CENTER = new T.Vector3(WX/2, 0, D/2 - .1);
 const camTarget = CENTER.clone();
+const STAGE_ZOOM = 1.45;   // a staged event's close-up
 let stageTime = null, camFocus = null;   // a staged event: the HUD clock shows its time, the camera leans on its spot
 // evening: same bright look, a touch warmer; lamps come with the furniture (nightstand, floor lamp)
 const hemi = new T.HemisphereLight('#fff8ef', '#c9b89b', 1.5); scene.add(hemi);
@@ -545,7 +547,7 @@ const ray = new T.Raycaster(), ndc = new T.Vector2(), floorPlane = new T.Plane(n
 function walkTo(x, z, hot=null){ if (busy()) return; if (walkPlan(player, x, z)) { pendingHot = hot; closeSheet();
   if (hot && !player.path.length) { pendingHot = null; openSheet(hot); } } } // already standing there: open it right away
 const goHot = id => walkTo(...hotAt(id), id);
-renderer.domElement.addEventListener('pointerdown', e => {
+const zoom = makeZoom({canvas: renderer.domElement, cam, span: 10 * ZOOM, onTap: e => {   // a click, or a touch that was a tap (not a pinch)
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
   ray.setFromCamera(ndc, cam);
@@ -553,7 +555,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   const hit = ray.intersectObjects(hotMeshes, false).find(h => shown(h.object));
   if (hit) { goHot(hit.object.userData.hot); return; }
   const p = new T.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) walkTo(p.x, p.z);
-});
+}});
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('button, input')) return;
   const k = e.key.toLowerCase();
@@ -1011,7 +1013,7 @@ async function runStage(c){
     stageTime = st.time; renderHUD();
     const all = [p, ...extras.map(ch => ({x:ch.g.position.x, z:ch.g.position.z}))];
     camFocus = new T.Vector3(all.reduce((a, q) => a + q.x, 0) / all.length + .9, 0, all.reduce((a, q) => a + q.z, 0) / all.length + .9);   // +x+z = lower on screen, so the spot sits above the docked story
-    cam.zoom = 1.45; cam.updateProjectionMatrix();
+    cam.zoom = STAGE_ZOOM; cam.updateProjectionMatrix();
   });
   await wait(600);
   const eyebrow = `${G.dayName(S)} · ${st.time} · ${sp.name}`;                      // 4. the story
@@ -1021,7 +1023,7 @@ async function runStage(c){
       closeModal(); staging = false;
       for (const ch of extras) ch.g.removeFromParent();                            // guests leave, lights back on
       if (dark) { hemi.intensity = 1.5; sun.intensity = 1.9; }
-      stageTime = null; camFocus = null; cam.zoom = 1; cam.updateProjectionMatrix();
+      stageTime = null; camFocus = null;   // the camera eases back to the player's zoom (tick)
       renderHUD();
     }}]});
   })]});
@@ -1057,6 +1059,7 @@ function resize(){
   Object.assign(cam, {left:-f*a, right:f*a, top:f+sh, bottom:-f+sh}); cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
+cam.zoom = zoom.level; cam.updateProjectionMatrix();   // the zoom kept from the last scene, from the first frame
 let doorArmed = false, nearId = null, t0 = performance.now(), lastRoom = null;
 const v3 = new T.Vector3();
 const place = (e, x, y, z) => { v3.set(x, y, z).project(cam);
@@ -1088,8 +1091,10 @@ function tick(now){
   updateSlots();
   const room = roomAt(pos.x, pos.z), rn = room && room.id !== 'home' ? ROOM.name + ' · ' + room.name : ROOM.name;   // ROOM.name: "Phòng trọ", or "Phòng trọ rộng" after moving
   if (rn !== lastRoom) { lastRoom = rn; document.getElementById('room-name').textContent = rn; }
-  if (camFocus) v3.copy(camFocus); else v3.set(CENTER.x + (pos.x - CENTER.x)*followK, 0, CENTER.z + (pos.z - CENTER.z)*followK);
+  const fk = zoom.follow(followK);                                         // zoomed in: the camera keeps you in frame
+  if (camFocus) v3.copy(camFocus); else v3.set(CENTER.x + (pos.x - CENTER.x)*fk, 0, CENTER.z + (pos.z - CENTER.z)*fk);
   camTarget.lerp(v3, reduce ? 1 : Math.min(1, dt*3));
+  zoom.apply(camFocus ? STAGE_ZOOM : zoom.level, dt, !!camFocus);           // a staged event keeps its own framing; else the player's zoom
   cam.position.copy(camTarget).add(camOffset); cam.lookAt(camTarget);
   // nearest hotspot + chips: the night's goal lights up (laptop "!" or the bed), everything else shows only when close
   nearId = null; let best = 1.4;
