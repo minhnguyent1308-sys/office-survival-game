@@ -201,7 +201,7 @@ function openSheet(id){
     // ground floor: the milk tea shop, known once a colleague has taken you there (cards with sceneAt "trasua")
     const known = !!S.rooms?.includes('trasua'), open = known && G.teaOpen(S);
     const row = document.createElement('div'); row.className = 'floor' + (open ? ' go' : '');
-    row.innerHTML = `<span class="n">T</span><span>Tầng trệt · Quán trà sữa<br><small>${!known ? 'Chưa ai rủ bạn xuống' : open ? (S.today.tea ? 'Hôm nay bạn mua rồi, vẫn xuống được' : 'Mua cho mình hoặc cho đồng nghiệp') : G.isLastDay(S) ? 'Hôm nay không phải lúc' : 'Xong chuyện buổi sáng rồi hẵng xuống'}</small></span><span>${open ? '▼' : 'Khóa'}</span>`;
+    row.innerHTML = `<span class="n">T</span><span>Tầng trệt · Quán trà sữa<br><small>${!known ? (UP ? 'Chưa ai rủ bạn xuống. Thân với ai đủ 40, người đó sẽ rủ' : 'Chưa ai rủ bạn xuống') : open ? (S.today.tea ? 'Hôm nay bạn mua rồi, vẫn xuống được' : 'Mua cho mình hoặc cho đồng nghiệp') : G.isLastDay(S) ? 'Hôm nay không phải lúc' : 'Xong chuyện buổi sáng rồi hẵng xuống'}</small></span><span>${open ? '▼' : 'Khóa'}</span>`;
     list.appendChild(row);
     if (open) sheetAction('Xuống quán trà sữa', () => goShop());
   } else {

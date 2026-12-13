@@ -250,24 +250,20 @@ ok(G.cardIntro(s, byId('NA_NHAM')) === G.cardIntro(s, byId('NA_NHAM')) && byId('
 for (let g = 0; g < 600; g++) { if (s.part === 'morning' && s.today.cardId && byId(s.today.cardId)?.phases?.includes(4)) rep4++; step(s, r); }
 ok(rep4 > 5 && s.part !== 'over', 'giai đoạn 4: lá lặp lại vẫn ra, ván chạy tiếp không có ngày cuối');
 
-// Quán trà sữa tầng Junior (Lily 13/12): mở như tầng Intern (lá sceneAt "trasua"), lá mở quán TS_VY_KHAO có ngày riêng (3) nên ván nào cũng mở
+// Quán trà sữa tầng Junior (Lily 13/12): mở như tầng Intern (lá sceneAt "trasua"); người rủ phải thân với bạn từ 40 (Lily chọn "Theo thân thiết")
 { const TS = CARDS.filter(c => c.sceneAt === 'trasua');
-  ok(TS.length >= 5 && TS.every(c => c.sceneLine && c.npc && c.room && c.choices.length === 3), 'có lá rủ xuống quán (sceneAt trasua), lá nào cũng có câu ở quán, người rủ, chỗ chờ, 3 lựa chọn ' + TS.map(c => c.id));
-  ok(byId('TS_VY_KHAO').day === 3 && byId('TS_VY_KHAO').sceneAt === 'trasua', 'TS_VY_KHAO: sáng ngày 3 chị Vy dẫn xuống quán');
+  ok(TS.length >= 5 && TS.every(c => c.sceneLine && c.npc && c.room && c.choices.length === 3 && c.requires?.closeness?.[c.npc] === 40 && c.day == null),
+    'có lá rủ xuống quán (sceneAt trasua), người rủ phải thân 40, lá nào cũng có câu ở quán, chỗ chờ, 3 lựa chọn ' + TS.map(c => c.id));
   let {s, r} = fresh(31);
   ok(!s.rooms.includes('trasua') && !G.requiresOk(s, byId('EO_THANG_MAY').requires), 'ván mới chưa biết quán; "Thang máy dừng ở tầng 1" (bấm nút Quán trà sữa) chưa ra được');
-  G.startMorning(s, CARDS, r); toMorning(s, r, 3);
-  const c = G.todaysCard(s, CARDS);
-  ok(s.day === 3 && c?.id === 'TS_VY_KHAO' && !s.rooms.includes('trasua'), 'sáng ngày 3: lá buổi sáng là TS_VY_KHAO, quán chưa mở trước khi xuống');
-  G.chooseOption(s, c, 0);
+  G.startMorning(s, CARDS, r); toMorning(s, r, 4);
+  ok(!s.rooms.includes('trasua') && !TS.some(c => s.used.includes(c.id)), 'chưa thân ai đủ 40: không ai rủ xuống quán');
+  s.close.vy = 40; const c = byId('TS_VY_KHAO');
+  ok(G.requiresOk(s, c.requires) && !G.requiresOk(s, byId('TS_KHOA').requires), 'thân chị Vy 40: chị Vy rủ được, Khoa thì chưa');
+  s.today.cardId = c.id; s.today.cardDone = false; G.chooseOption(s, c, 0);
   ok(s.rooms.includes('trasua') && G.requiresOk(s, byId('EO_THANG_MAY').requires), 'chọn xong ở quán: quán mở cho cả ván, lá thang máy ra được');
   if (s.part === 'morning') G.endMorning(s);
-  ok(s.part === 'afternoon' && G.teaOpen(s) && G.buyTea(s, 'self') && !G.buyTea(s, 'self'), 'chiều ngày 3 xuống quán mua được, mỗi ngày một ly');
-  let opened = 0, later = 0, N = 60;
-  for (let seed = 0; seed < N; seed++) { const f = fresh(500 + seed); G.startMorning(f.s, CARDS, f.r); toMorning(f.s, f.r, 4); opened += f.s.rooms.includes('trasua');
-    toMorning(f.s, f.r, 40); later += f.s.used.filter(id => byId(id)?.sceneAt === 'trasua' && id !== 'TS_VY_KHAO').length; }
-  ok(opened === N, `${N} ván: sáng ngày 4 ván nào cũng đã mở quán (${opened}/${N})`);
-  ok(later / N >= 1, `sau đó vẫn có người rủ xuống quán: trung bình ${(later / N).toFixed(1)} lần mỗi ván tới ngày 40`); }
+  ok(s.part === 'afternoon' && G.teaOpen(s) && G.buyTea(s, 'self') && !G.buyTea(s, 'self'), 'chiều hôm đó xuống quán mua được, mỗi ngày một ly'); }
 
 // Sổ tay "Về thăm tầng 1": ai trong nhiệm vụ cũng đứng ở một phòng tầng 1 mở cho ván Junior (trước đây họ ở Phòng sếp, Phòng Intern đang đóng: 0/3 mãi)
 { const BI = fs.readFileSync(new URL('../../visual-design/ban-do-intern.js', import.meta.url), 'utf8'), to3d = {tuan: 'boss', mai: 'letan', coba: 'chef'};

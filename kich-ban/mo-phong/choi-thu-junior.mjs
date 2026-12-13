@@ -64,6 +64,7 @@ export function run(kind, seed) {
   G.startMorning(s, CARDS, R);
   for (let guard = 0; guard < 2000 && s.part !== 'over' && s.day <= DAYS; guard++) {
     for (const [id, st] of Object.entries(s.offers || {})) if (!(id in firstOpen) && st.state !== 'locked') firstOpen[id] = s.day;
+    if (log.tea == null && s.rooms.includes('trasua')) log.tea = s.day;   // quán trà sữa (Lily 13/12: mở khi thân 40 với người rủ)
     if (s.sack?.step >= 1) log.yellow = true; if (s.sack?.step >= 2) log.record = true;
     if (s.part === 'morning') {
       for (const n of NC.tang2) if (n !== 'na' || G.naHere(s)) G.recordTalk(s, n);
@@ -112,6 +113,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`Na qua thử việc: ${pct(na.filter(n => n.trial === 'pass').length, N)} · trượt hai lần: ${pct(na.filter(n => n.trial === 'fail2').length, N)} · đi du học: ${pct(runs.filter(r => G.hasFlag(r.s, 'na_di_du_hoc')).length, N)}`);
     const by = e => runs.filter(r => r.end === e);
     console.log(`Burnout: ${pct(by('burnout').length, N)} (trung vị ngày ${median(by('burnout').map(r => r.endDay))}) · Sa thải: ${pct(by('fired').length, N)} (trung vị ngày ${median(by('fired').map(r => r.endDay))}) · có thẻ vàng: ${pct(runs.filter(r => r.log.yellow).length, N)} · có biên bản: ${pct(runs.filter(r => r.log.record).length, N)}`);
+    { const td = runs.map(r => r.log.tea).filter(x => x != null), le = D => pct(td.filter(x => x <= D).length, N);
+      console.log(`Mở quán trà sữa: trước ngày 20 ${le(20)} · trước ngày 40 ${le(40)} · trước ngày ${DAYS} ${le(DAYS)} · ngày mở trung vị ${median(td)}`); }
     console.log('Kết cục mở (lời mời đến) | trước ngày 40 | trước ngày 60 | trước ngày ' + DAYS + ' | ngày mở trung vị');
     for (const e of RV.endings) {
       const days = runs.map(r => r.firstOpen[e.id]).filter(x => x !== undefined), le = D => pct(days.filter(x => x <= D).length, N);

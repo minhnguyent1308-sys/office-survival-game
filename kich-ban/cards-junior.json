@@ -3814,13 +3814,19 @@
       "id": "TS_VY_KHAO",
       "title": "Lần này chị bao",
       "type": "normal",
-      "day": 3,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 4,
       "heavy": false,
       "repeatable": false,
       "npc": "vy",
       "room": "vy",
       "sceneAt": "trasua",
-      "intro": "Chị Vy gõ nhẹ vào vách ngăn: \"Mừng em lên Junior, xuống quán chị bao. Tầng 2 có lệ thế này: ai có chuyện vui thì mời cả nhóm. Hôm nay chuyện vui là em.\"",
+      "intro": "Chị Vy gõ nhẹ vào vách ngăn: \"Xuống quán, chị bao. Tầng 2 có lệ thế này: ai có chuyện vui thì mời cả nhóm. Hôm nay chuyện vui của chị là có em trong nhóm.\"",
       "sceneLine": "Quán trà sữa dưới tòa nhà vẫn y như hồi bạn còn là intern. Chị Thu nhìn chiếc thẻ mới trên ngực bạn: \"Lên chức rồi à? Vẫn trân châu đường đen chứ?\" Chị Vy gọi luôn mười bốn ly cho cả nhóm, rồi quay sang bạn: \"Lần sau đến lượt em nhé. Chị đùa đấy.\"",
       "choices": [
         {
@@ -3853,7 +3859,12 @@
           },
           "comment": "Chị Vy gật: \"Ừ, em lên trước đi.\" Mười bốn ly, chị tự xách. Lúc lên tới nơi, chị không nhắc gì."
         }
-      ]
+      ],
+      "requires": {
+        "closeness": {
+          "vy": 40
+        }
+      }
     },
     {
       "id": "TS_KHOA",
@@ -3861,16 +3872,20 @@
       "type": "normal",
       "phases": [
         1,
-        2
+        2,
+        3,
+        4
       ],
-      "weight": 3,
+      "weight": 4,
       "heavy": false,
       "repeatable": false,
       "npc": "khoa",
       "room": "junior",
       "sceneAt": "trasua",
       "requires": {
-        "minDay": 4
+        "closeness": {
+          "khoa": 40
+        }
       },
       "intro": "Khoa đứng dậy, cầm điện thoại: \"Xuống quán với tôi. Tôi cần đối chiếu số ly với hóa đơn tuần này. Đi một mình thì không có ai làm chứng.\"",
       "sceneLine": "Khoa mở file LuotBao_Q3.xlsx ngay tại quầy, dò từng dòng với xấp hóa đơn chị Thu đưa. \"Lệch một ly. Thứ Tư, trân châu đường đen, ít đá.\" Khoa ngước lên nhìn bạn.",
@@ -3914,9 +3929,10 @@
       "phases": [
         1,
         2,
-        3
+        3,
+        4
       ],
-      "weight": 3,
+      "weight": 4,
       "heavy": false,
       "repeatable": false,
       "npc": "na",
@@ -3926,7 +3942,10 @@
         "minDay": 6,
         "notFlags": [
           "na_di_du_hoc"
-        ]
+        ],
+        "closeness": {
+          "na": 40
+        }
       },
       "intro": "Na ghé sang bàn bạn, nói rất nhỏ: \"{Anh_chi} ơi, xuống quán với em năm phút được không ạ? Em có chuyện muốn hỏi mà trên này ai cũng nghe thấy.\"",
       "sceneLine": "Na gọi ly nhỏ nhất, không topping, rồi xoay ly mãi không uống: \"{Anh_chi} ơi, hồi còn intern {anh_chi} có sợ hỏi lại không ạ? Em không hiểu task mà không dám hỏi, sợ bị nghĩ là chậm.\"",
@@ -3970,16 +3989,19 @@
       "phases": [
         1,
         2,
-        3
+        3,
+        4
       ],
-      "weight": 2,
+      "weight": 4,
       "heavy": false,
       "repeatable": false,
       "npc": "tung",
       "room": "junior",
       "sceneAt": "trasua",
       "requires": {
-        "minDay": 4
+        "closeness": {
+          "tung": 40
+        }
       },
       "intro": "Anh Tùng gõ nhẹ vào vách: \"Xuống quán năm phút không em? Con anh vừa được giấy khen, anh muốn kể cho ai đó không nằm trong nhóm Zalo phụ huynh.\"",
       "sceneLine": "Anh Tùng chìa điện thoại: tờ giấy khen \"Bé ngoan tháng này\", chụp mười hai kiểu. Rồi anh thở dài: \"Hôm phát giấy khen anh họp đến 7 giờ. Vợ anh chụp hộ.\"",
@@ -4022,9 +4044,10 @@
       "type": "normal",
       "phases": [
         2,
-        3
+        3,
+        4
       ],
-      "weight": 2,
+      "weight": 4,
       "heavy": false,
       "repeatable": false,
       "npc": "thao",
@@ -4063,7 +4086,12 @@
           },
           "comment": "Chị Thảo cười: \"Để chị biết ai ẩn danh.\" Bạn uống hết ly mà vẫn chưa hiểu câu đó."
         }
-      ]
+      ],
+      "requires": {
+        "closeness": {
+          "thao": 40
+        }
+      }
     },
     {
       "id": "EO_TRUC",
