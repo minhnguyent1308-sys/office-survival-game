@@ -250,5 +250,12 @@ ok(G.cardIntro(s, byId('NA_NHAM')) === G.cardIntro(s, byId('NA_NHAM')) && byId('
 for (let g = 0; g < 600; g++) { if (s.part === 'morning' && s.today.cardId && byId(s.today.cardId)?.phases?.includes(4)) rep4++; step(s, r); }
 ok(rep4 > 5 && s.part !== 'over', 'giai đoạn 4: lá lặp lại vẫn ra, ván chạy tiếp không có ngày cuối');
 
+// Sổ tay "Về thăm tầng 1": ai trong nhiệm vụ cũng đứng ở một phòng tầng 1 mở cho ván Junior (trước đây họ ở Phòng sếp, Phòng Intern đang đóng: 0/3 mãi)
+{ const BI = fs.readFileSync(new URL('../../visual-design/ban-do-intern.js', import.meta.url), 'utf8'), to3d = {tuan: 'boss', mai: 'letan', coba: 'chef'};
+  const runAt = Object.fromEntries([...(BI.match(/RUN_AT = \{junior:\{([\s\S]*?)\}\};/)?.[1] || '').matchAll(/^  (\w+): *\{.*room:'(\w+)'/gm)].map(m => [m[1], m[2]]));
+  const tang1 = HB.missions.find(m => m.title === 'Về thăm tầng 1').goal.npcs, home = {letan: 'lobby', chef: 'canteen'};
+  const stuck = tang1.filter(n => !CD.rooms.start.includes(runAt[to3d[n] || n] || home[to3d[n] || n]));
+  ok(!stuck.length, 'Về thăm tầng 1: anh Tuấn, chị Hằng, anh Minh đứng ở phòng tầng 1 mở cho ván Junior ' + JSON.stringify(stuck)); }
+
 console.log(fail ? `${fail} mục sai` : 'Tất cả đều đúng');
 process.exit(fail ? 1 : 0);

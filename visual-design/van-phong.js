@@ -1204,6 +1204,11 @@ function gameTalk(id){
   if (id === questId && S.part === 'morning' && !S.today.cardDone) { openCard(id); return true; }
   return false;
 }
+// people this run puts somewhere else on the map (F.RUN_AT, ban-do-*.js): their spot, home room and click point move there, and they stand still (no wandering)
+for (const [id, p] of Object.entries(F.RUN_AT?.[RUN_FLOOR] || {})) { const n = NPCS[id];
+  n.at = p.at; n.rot = p.rot; n.c.g.position.set(p.at[0], 0, p.at[1]); n.c.g.rotation.y = p.rot; delete n.wander;
+  HOME_ROOM[id] = p.room; HOT[id] = {...HOT[id], at:[p.at[0] + .7, p.at[1] + .75]};
+  blockers.push({x0:p.at[0]-.45, z0:p.at[1]-.4, x1:p.at[0]+.45, z1:p.at[1]+.4}); buildGrid(); }
 // people of other departments (F.EXTRAS, ban-do-*.js): only on the runs the map names, to keep a floor from looking empty. Background only: no tag, no talk
 if (F.EXTRAS?.runs.includes(RUN_FLOOR)) { for (const e of F.EXTRAS.people) {
   const c = makeChar(e.look), st = e.seat != null ? SEATS[e.seat] : null, [x, z, rot] = st || [...e.at, e.rot];
