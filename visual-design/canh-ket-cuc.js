@@ -6,6 +6,7 @@
 //   tang    (optional) the floor it plays on when not the run's own (a Junior ending in the tầng 1 lobby): the elevator takes you there first
 //   opens   (optional) rooms opened for the scene (a Junior run finds Phòng Intern and the meeting room downstairs closed)
 //   from    (optional) a hotspot id: you start there and walk to the spot (cảm ơn em: from your desk to the lobby)
+//   wear    (optional) what you wear in the scene (OUTFITS below): Về quê nuôi gà puts you in áo bà ba and a nón lá
 //   props   [{id, on}] a prop in someone's hands (on: "player" or a story id), or [{id, at, hidden}] on a spot's anchor
 //   beats   the scene's text, cut in order: {text, who?, give?: {props, to}, show?, focus?, flash?}. Joined with spaces they
 //           must equal the ending's own scene text (one source: the end card and the share picture keep using "scene")
@@ -21,6 +22,18 @@ const P = Wd.P;
 // walk-ons who are nobody's colleague on that floor
 export const LOOKS = {
   intern_moi: {shirt:'#ffd8a8', pants:'#3a3f55', hair:'#2b1d16', style:'short', lanyard:true, blush:true, scale:[.95,.92,.95]},
+};
+
+// what you wear in a scene (canh.wear): the base goes to playerLook like phong-tro's pajamas, trim adds the details on the body
+// ba_ba (Lily 13/12, Về quê nuôi gà): a long blue áo bà ba over black trousers, centre buttons, two low pockets, a nón lá
+export const OUTFITS = {
+  ba_ba: {base:{shirt:'#6d8fb3', pants:'#2b2b33', lanyard:false}, trim(c, mat){
+    const add = (w, h, d, x, y, z, col, parent = c.g) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(col)); m.position.set(x, y + h/2, z); m.castShadow = true; parent.add(m); return m; };
+    add(.64, .16, .4, 0, .28, 0, '#6d8fb3');                                        // the top runs past the hips, over the belt line
+    add(.16, .05, .02, 0, .8, .185, P.skin);                                       // round neck
+    [.7, .58, .46].forEach(y => add(.05, .05, .02, 0, y, .19, '#f4ecd8'));          // buttons
+    [-.17, .17].forEach(x => add(.14, .1, .02, x, .32, .21, '#5a7aa0'));            // pockets
+    const hat = new T.Mesh(new T.ConeGeometry(.78, .42, 24), mat('#e9d59c')); hat.position.set(0, 1.22, 0); hat.castShadow = true; c.parts.head.add(hat); } },   // nón lá
 };
 
 // props: small voxel things, built around the point where hands hold them (in front of the chest), or standing on a spot's anchor
@@ -74,6 +87,7 @@ export function checkEndScenes(endings, spots, people){
   for (const e of endings) { const c = e.canh; if (!c) continue;
     const at = `${e.id}.canh`;
     if (!spots[c.spot]?.player) bad.push(`${at}: spot "${c.spot}" không có trên bản đồ`);
+    if (c.wear && !OUTFITS[c.wear]) bad.push(`${at}: bộ đồ "${c.wear}" chưa có`);
     for (const p of c.people || []) if (!people.includes(p) && !LOOKS[p]) bad.push(`${at}: người "${p}" không có trên tầng và không có trong LOOKS`);
     const held = new Set(['player', ...(c.people || [])]);
     for (const p of c.props || []) { if (!BUILD[p.id]) bad.push(`${at}: đạo cụ "${p.id}" chưa có`);
@@ -97,26 +111,100 @@ export function checkEndScenes(endings, spots, people){
    (Chuyên viên sửa một chút). Returns named spots, the same shape as a map's SPOTS (outside: true = no floor name on the HUD). */
 export const OUT_X = 40;   // how far from the floor's origin the set starts (the floors are 28 wide)
 export function buildOutside(k, ox = OUT_X){
-  const {box, sign, plant, mat, desk, scene} = k;
-  const flat = (x, z, w, d, c) => box(x, z, -.02, w, d, .04, c, {round:0, cast:false});
-  // the countryside: grass, a dirt yard, a little house with a red roof, a coop, a fence, a tree, chickens
-  flat(ox - 2, -2, 11, 14, '#a8d67f'); flat(ox + .6, 2.6, 6.6, 4.4, '#e2bd86');
-  box(ox + .4, .2, 0, 4.2, 2.1, 1.7, '#f6e7c8', {round:.02}); box(ox + .2, 0, 1.7, 4.6, 2.5, .3, '#c9504a', {round:.03});
-  box(ox + 1.9, 2.28, 0, .8, .04, 1.25, P.woodDark, {round:0}); box(ox + .9, 2.28, .7, .7, .04, .55, P.sky, {round:0}); box(ox + 3.2, 2.28, .7, .7, .04, .55, P.sky, {round:0});
-  box(ox + 5.4, .6, 0, 1.7, 1.3, .8, P.wood, {round:.02}); box(ox + 5.3, .5, .8, 1.9, 1.5, .18, '#c9504a', {round:.02}); box(ox + 6.0, 1.88, 0, .5, .04, .5, P.dark, {round:0});
-  for (let i = 0; i < 10; i++) box(ox - .4 + i * .85, 7.4, 0, .12, .12, .62, '#efdcb4', {round:.02});
-  box(ox - .4, 7.42, .36, 8.2, .08, .08, '#efdcb4', {round:0});
-  plant(ox + 7.4, 3.6, 1.7); plant(ox - 1.2, 4.6, 1.2);
-  const chicken = (x, z, turn) => { const g = new T.Group(), c = (px, py, pz, w, h, d, col) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(col)); m.position.set(px, py + h/2, pz); m.castShadow = true; g.add(m); };
-    c(0, .08, 0, .26, .22, .34, '#fdfdfb'); c(0, .28, .14, .16, .16, .14, '#fdfdfb'); c(0, .44, .14, .05, .06, .1, P.red); c(0, .3, .24, .06, .05, .08, P.yellow);
-    c(-.06, 0, 0, .04, .08, .04, P.yellow); c(.06, 0, 0, .04, .08, .04, P.yellow); c(0, .2, -.2, .14, .14, .06, '#e9e2d6');
-    g.position.set(x, 0, z); g.rotation.y = turn; scene.add(g); };
-  [[ox + 4.6, 5.6, .6], [ox + 5.4, 4.6, 2.2], [ox + 3.6, 6.2, -.8], [ox + 6.2, 5.9, 3.6]].forEach(a => chicken(...a));
-  const cx = ox + 12; newCompany(k, cx);   // the new company (công ty mới có bể cá): see newCompany below
+  const {scene, mat} = k;
+  const g = new T.Group(); scene.add(g); countryside(NT.kitFor(g, mat), g, mat, ox, QUE);
+  const cx = ox + 26; newCompany(k, cx);   // the new company (công ty mới có bể cá): see newCompany below
   return {
-    que:         {name:'Quê nhà', outside:true, player:{x:ox + 3, z:4.4, rot:Math.PI/4}, people:[], focus:[ox + 3.4, 3.6], half:[4.6, 3.8], phoneShift:1},
+    que:         {name:'Quê nhà', outside:true, bg:QUE.bg, player:{x:ox + 3, z:4.4, rot:Math.PI/4}, people:[], focus:[ox + 3.2, 3.4], half:[5.8, 4.8], phoneShift:.3},
     cong_ty_moi: {name:'Công ty mới', outside:true, player:{x:cx + 2, z:5.6, rot:Math.PI/4}, people:[{x:cx + 4, z:4.4, rot:facing(cx + 4, 4.4, [cx + 2, 5.6])}], focus:[cx + 3, 3.2], half:[4.6, 3.8], phoneShift:1},
   };
+}
+
+/* ---------- Quê nhà (Lily 13/12, bản 2: "Làng quê Bắc Bộ", chosen from three looks) ----------
+   A small diorama island floating on a misty morning colour: yellow lime walls, a stepped terracotta roof, a red brick yard,
+   bamboo behind, a lotus pond, a well, haystacks, a strip of young rice; hens, chicks and the rooster crowing on the fence. */
+const QUE = {bg:'#dcebe4', grass:['#9fcf78', '#8cc069'], soil:['#b98a5e', '#9c7049'], yard:'#c9745a', yardLine:'#e3a088',
+  wall:'#f1d27a', roof:['#cf5b3f', '#b84a31'], door:'#7a4a2a', win:'#7a4a2a', coop:[P.wood, '#cf5b3f'], fence:'#d7b98a'};
+function countryside({box, cyl, ball}, g, mat, ox, L){
+  const X0 = ox - 4.5, Z0 = -3.5, W = 15, D = 13;
+  // the island: two layers of soil under a grass top, so the edge reads as a cut of earth, not a sheet floating in space
+  box(X0, Z0, -.9, W, D, .45, L.soil[1], {round:.08}); box(X0, Z0, -.48, W, D, .4, L.soil[0], {round:.04}); box(X0, Z0, -.1, W, D, .1, L.grass[0], {round:.03, cast:false});
+  for (let i = 0; i < 40; i++) { const a = i * 2.39, r = 2.5 + (i * 7 % 11) * .5;   // grass tufts
+    const tx = ox + 3 + Math.cos(a) * r * 1.2, tz = 3 + Math.sin(a) * r;
+    if (tx > X0 + .3 && tx < X0 + W - .3 && tz > Z0 + .3 && tz < Z0 + D - .3) [[0, 0, .16], [.08, .05, .11], [-.07, .04, .12]].forEach(([dx, dz, h]) => box(tx + dx, tz + dz, 0, .05, .05, h, L.grass[1], {round:0, cast:false})); }
+  // the yard in front of the house
+  box(ox - .2, 2.6, -.02, 6.6, 4.2, .05, L.yard, {round:0, cast:false});
+  for (let i = 1; i < 7; i++) box(ox - .2, 2.6 + i * .6, .03, 6.6, .03, .005, L.yardLine, {round:0, cast:false});   // brick courses
+  for (let i = 1; i < 11; i++) box(ox - .2 + i * .6, 2.6, .03, .03, 4.2, .005, L.yardLine, {round:0, cast:false});
+  house({box}, ox + .4, .2, L);
+  coop({box}, ox + 5.4, .6, L);
+  // the fence along the front, and the rooster crowing on its post
+  const fence = L.fence;
+  for (let i = 0; i < 9; i++) box(ox - .4 + i * .85, 7.4, 0, .14, .14, .62, fence, {round:.03});
+  box(ox - .4, 7.42, .22, 7, .06, .08, fence, {round:0}); box(ox - .4, 7.42, .46, 7, .06, .08, fence, {round:0});
+  chicken(g, mat, ox + 2.995, 7.47, .64, .2, 'rooster');
+  [[ox + 4.4, 5.4, .6, 'hen'], [ox + 5.4, 4.4, 2.2, 'henW'], [ox + 3.4, 6.1, -.8, 'hen'], [ox + 5.9, 5.8, 3.6, 'henW'],
+   [ox + 4.8, 6.0, 1.0, 'chick'], [ox + 4.6, 6.3, .4, 'chick'], [ox + 5.1, 6.2, 2.6, 'chick']].forEach(([x, z, r, kind]) => chicken(g, mat, x, z, 0, r, kind));
+  for (let i = 0; i < 14; i++) box(ox + 4.7 + (i * 37 % 7) * .09, 4.8 + (i * 53 % 9) * .07, .03, .04, .04, .02, '#f2e3a8', {round:0, cast:false});   // a scatter of grain
+  const tree = (x, z, s = 1, leaf = ['#5fae5a', '#4e9a4b']) => { box(x - .1*s, z - .1*s, 0, .2*s, .2*s, 1.0*s, P.woodDark, {round:.03});
+    [[0, 1.25, 0, .62], [.32, 1.0, .2, .42], [-.3, 1.05, -.1, .44], [0, 1.7, .05, .44]].forEach(([dx, y, dz, r], i) => ball(x + dx*s, y*s, z + dz*s, r*s, leaf[i % 2], [1, .9, 1], {ico:1})); };
+  // bamboo grove behind the house (lũy tre), a lotus pond front-left, a haystack, a well, a strip of young rice at the back
+  for (let i = 0; i < 22; i++) { const x = ox - 3.8 + (i % 11) * .62 + (i > 10 ? .3 : 0), z = -2.9 + (i > 10 ? .5 : 0), h = 1.6 + (i * 5 % 7) * .18;
+    box(x, z, 0, .09, .09, h, i % 3 ? '#7fae4a' : '#6c9a3e', {round:0});
+    [[0, h, 0, .4], [.12, h * .7, .1, .3]].forEach(([dx, y, dz, r], j) => ball(x + .05 + dx, y, z + .05 + dz, r + (i % 3) * .06, (i + j) % 2 ? '#6fa84d' : '#5c9442', [1, 1.4, 1], {ico:1})); }
+  box(ox - 4.2, 3.0, -.03, 3.3, 3.9, .06, '#6fbad0', {round:.2, cast:false}); box(ox - 4.35, 2.85, -.05, 3.6, 4.2, .06, '#8a6b4a', {round:.2, cast:false});
+  [[-3.6, 3.6], [-2.6, 4.4], [-3.3, 5.4], [-1.9, 5.9], [-2.4, 3.5], [-3.8, 6.3]].forEach(([dx, z], i) => { cyl(ox + dx, .05, z, .26, .26, .03, '#4f9a4b');
+    if (i % 2 === 0) { ball(ox + dx, .2, z, .13, '#f59ab0', [1, .9, 1], {ico:0}); ball(ox + dx, .26, z, .07, '#fbd2dd', [1, 1, 1], {ico:0}); } });
+  hay({cyl}, ox + 8.2, 2.2); hay({cyl}, ox + 8.6, 3.4, .8);
+  cyl(ox + 7.6, .3, 5.6, .42, .45, .6, '#b9b2a6'); cyl(ox + 7.6, .58, 5.6, .32, .32, .05, '#3d6f88', {cast:false});   // the well
+  box(ox + 7.2, 5.2, 0, .08, .08, 1.3, P.woodDark, {round:0}); box(ox + 7.95, 5.2, 0, .08, .08, 1.3, P.woodDark, {round:0}); box(ox + 7.2, 5.2, 1.25, .84, .08, .08, P.woodDark, {round:0});
+  paddy({box}, ox + 6.8, -3.2, 3.6, 3.4, ['#8ccf5c', '#79bb4c'], '#8fd0e0');
+  tree(ox + 9.4, 6.8, 1.1); tree(ox - 2.0, 7.6, .9);
+}
+// a house: walls, a door and two windows on the front (+z), a stepped voxel gable roof along x
+function house({box}, x, z, L){
+  const w = 4.2, d = 2.1, h = 1.7;
+  box(x, z, 0, w, d, .14, '#b9b2a6', {round:.02});   // plinth
+  box(x, z, .1, w, d, h - .1, L.wall, {round:.02});
+  box(x + 1.75, z + d, 0, .75, .05, 1.3, L.door, {round:.01}); box(x + 1.6, z + d, 0, 1.05, .08, .08, '#b9b2a6', {round:0});   // door, step
+  for (const wx of [.5, 3.0]) { box(x + wx, z + d, .65, .72, .04, .6, P.sky, {round:0}); box(x + wx - .06, z + d, .6, .84, .05, .06, '#ffffff', {round:0});
+    for (let i = 0; i < 4; i++) box(x + wx + .08 + i * .17, z + d, .65, .05, .06, .6, L.win, {round:0}); }   // wooden bars
+  roof({box}, x - .25, z - .3, w + .5, d + .6, h, L.roof, 5);
+  box(x - .3, z + d * .5 + .2, h + 5 * .13, w + .6, .2, .12, L.roof[1], {round:.03});   // ridge
+}
+// stepped gable roof: each layer narrower front to back, alternating two shades (the tile courses)
+function roof({box}, x, z, w, d, y, [a, b], n){
+  const step = d / 2 / n;
+  for (let i = 0; i < n; i++) box(x, z + i * step, y + i * .13, w, d - 2 * i * step, .14, i % 2 ? b : a, {round:.03});
+}
+// the coop: a little wooden house on legs, a ramp, a roof like the house's
+function coop({box}, x, z, L){
+  [[0, 0], [1.5, 0], [0, 1.1], [1.5, 1.1]].forEach(([dx, dz]) => box(x + dx, z + dz, 0, .12, .12, .35, P.woodDark, {round:0}));
+  box(x - .05, z - .05, .35, 1.72, 1.3, .9, L.coop[0], {round:.03});
+  box(x + .55, z + 1.25, .45, .5, .04, .5, P.dark, {round:0});   // the hatch
+  box(x + .55, z + 1.25, 0, .5, .9, .06, P.woodDark, {round:0}).rotation.x = -.45;   // the ramp
+  roof({box}, x - .2, z - .2, 2.02, 1.7, 1.25, [L.coop[1], L.coop[1]], 3);
+}
+function hay({cyl}, x, z, s = 1){ cyl(x, .45 * s, z, .55 * s, .65 * s, .9 * s, '#e9c25f'); cyl(x, 1.08 * s, z, .05, .56 * s, .45 * s, '#ddb24a'); cyl(x, 1.4 * s, z, .03, .03, .3 * s, P.woodDark); }
+// a paddy: raised rows of rice with water lines between, inside a low bund
+function paddy({box}, x, z, w, d, [a, b], water){
+  box(x, z, -.04, w, d, .08, water, {round:0, cast:false});
+  const rows = Math.floor(d / .32);
+  for (let i = 0; i < rows; i++) box(x + .1, z + .12 + i * .32, 0, w - .2, .16, .2 + (i % 3) * .03, i % 2 ? b : a, {round:.03, cast:false});
+}
+// chickens: hen (brown), henW (white), rooster (red-gold, tall tail, crowing: head up), chick (tiny, yellow)
+function chicken(g0, mat, x, z, y, turn, kind){
+  const g = new T.Group(), c = (px, py, pz, w, h, d, col) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(col)); m.position.set(px, py + h/2, pz); m.castShadow = true; g.add(m); };
+  if (kind === 'chick') { c(0, .02, 0, .12, .1, .14, '#fbe17a'); c(0, .1, .06, .08, .08, .08, '#fbe17a'); c(0, .12, .11, .03, .02, .04, '#f49b3f'); }
+  else { const rooster = kind === 'rooster', body = rooster ? '#c8553d' : kind === 'henW' ? '#fdfdfb' : '#c98a4b', head = rooster ? '#e9a13f' : body;
+    c(-.06, 0, 0, .04, .1, .04, P.yellow); c(.06, 0, 0, .04, .1, .04, P.yellow);
+    c(0, .1, 0, .28, .24, .36, body); c(0, .3, .14, .17, rooster ? .24 : .17, .15, head);
+    c(0, rooster ? .54 : .47, .14, .05, rooster ? .1 : .06, rooster ? .16 : .1, P.red); c(0, rooster ? .4 : .32, .25, .06, .05, .08, P.yellow);
+    c(0, .26, .23, .04, .07, .03, P.red);   // wattle
+    if (rooster) { c(0, .22, -.22, .12, .34, .1, '#2f5a3a'); c(0, .34, -.3, .1, .3, .08, '#3a7a4a'); }
+    else c(0, .22, -.2, .14, .16, .06, kind === 'henW' ? '#e9e2d6' : '#a86d36'); }
+  if (kind === 'rooster') g.children.forEach(m => { if (m.position.z > .05) { m.position.y += .02; } });
+  g.position.set(x, y, z); g.scale.setScalar(1.25); g.rotation.y = turn; if (kind === 'rooster') g.rotation.x = -.25; g0.add(g);
 }
 const facing = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
 
