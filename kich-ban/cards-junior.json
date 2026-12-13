@@ -3770,6 +3770,11 @@
       "repeatable": false,
       "npc": null,
       "room": "lobby",
+      "requires": {
+        "rooms": [
+          "trasua"
+        ]
+      },
       "intro": "Bạn bấm nút Quán trà sữa. Thang máy dừng ở tầng 1, cửa mở: cả phòng intern mới đang xếp hàng, đồng loạt nhìn chiếc thẻ Junior trên ngực bạn. Một bạn thì thầm: \"Người này lên được rồi đấy.\"",
       "choices": [
         {
@@ -3802,6 +3807,261 @@
             "qh": 0
           },
           "comment": "Cửa vẫn đóng chậm như mọi khi. Bốn giây dài nhất tuần."
+        }
+      ]
+    },
+    {
+      "id": "TS_VY_KHAO",
+      "title": "Lần này chị bao",
+      "type": "normal",
+      "day": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "vy",
+      "room": "vy",
+      "sceneAt": "trasua",
+      "intro": "Chị Vy gõ nhẹ vào vách ngăn: \"Mừng em lên Junior, xuống quán chị bao. Tầng 2 có lệ thế này: ai có chuyện vui thì mời cả nhóm. Hôm nay chuyện vui là em.\"",
+      "sceneLine": "Quán trà sữa dưới tòa nhà vẫn y như hồi bạn còn là intern. Chị Thu nhìn chiếc thẻ mới trên ngực bạn: \"Lên chức rồi à? Vẫn trân châu đường đen chứ?\" Chị Vy gọi luôn mười bốn ly cho cả nhóm, rồi quay sang bạn: \"Lần sau đến lượt em nhé. Chị đùa đấy.\"",
+      "choices": [
+        {
+          "label": "Cảm ơn chị, nhận ly của mình thật vui",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Chị Vy gật đầu: \"Đúng rồi. Mời là để vui, không phải để ghi sổ.\" Phải mấy tuần sau bạn mới hiểu hết câu này."
+        },
+        {
+          "label": "\"Lần sau em bao lại cả nhóm ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Chị Vy cười: \"Ừ, khi nào em thấy thoải mái.\" Bạn đã bắt đầu nhẩm mười bốn nhân bốn mươi lăm nghìn."
+        },
+        {
+          "label": "Cầm ly của mình lên trước, task còn dở",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": -2
+          },
+          "comment": "Chị Vy gật: \"Ừ, em lên trước đi.\" Mười bốn ly, chị tự xách. Lúc lên tới nơi, chị không nhắc gì."
+        }
+      ]
+    },
+    {
+      "id": "TS_KHOA",
+      "title": "Đối chiếu hóa đơn",
+      "type": "normal",
+      "phases": [
+        1,
+        2
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "khoa",
+      "room": "junior",
+      "sceneAt": "trasua",
+      "requires": {
+        "minDay": 4
+      },
+      "intro": "Khoa đứng dậy, cầm điện thoại: \"Xuống quán với tôi. Tôi cần đối chiếu số ly với hóa đơn tuần này. Đi một mình thì không có ai làm chứng.\"",
+      "sceneLine": "Khoa mở file LuotBao_Q3.xlsx ngay tại quầy, dò từng dòng với xấp hóa đơn chị Thu đưa. \"Lệch một ly. Thứ Tư, trân châu đường đen, ít đá.\" Khoa ngước lên nhìn bạn.",
+      "choices": [
+        {
+          "label": "\"Không phải ly của mình đâu\", rồi lên trước",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": -2
+          },
+          "comment": "Khoa ghi vào ô ghi chú: \"Chưa xác minh.\" Ô đó được tô vàng."
+        },
+        {
+          "label": "Ngồi soát lại cùng Khoa từng dòng",
+          "effects": {
+            "xp": 1,
+            "pin": -3,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Hóa ra ly lệch là của chính Khoa. Khoa im lặng sửa file, rồi gọi thêm cho bạn một ly. Không ghi vào đâu cả."
+        },
+        {
+          "label": "Hỏi Khoa: sao phải ghi kỹ thế?",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Khoa nhìn ly trà một lúc: \"Hồi mới vào, tôi bao cả phòng xong ăn mì gói nửa tháng. Ghi lại để không ai phải như thế nữa.\""
+        }
+      ]
+    },
+    {
+      "id": "TS_NA",
+      "title": "Size nhỏ nhất",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "weight": 3,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "na",
+      "room": "junior",
+      "sceneAt": "trasua",
+      "requires": {
+        "minDay": 6,
+        "notFlags": [
+          "na_di_du_hoc"
+        ]
+      },
+      "intro": "Na ghé sang bàn bạn, nói rất nhỏ: \"{Anh_chi} ơi, xuống quán với em năm phút được không ạ? Em có chuyện muốn hỏi mà trên này ai cũng nghe thấy.\"",
+      "sceneLine": "Na gọi ly nhỏ nhất, không topping, rồi xoay ly mãi không uống: \"{Anh_chi} ơi, hồi còn intern {anh_chi} có sợ hỏi lại không ạ? Em không hiểu task mà không dám hỏi, sợ bị nghĩ là chậm.\"",
+      "choices": [
+        {
+          "label": "Kể thật chuyện hồi mình thử việc",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Na cười lần đầu trong tuần: \"Hóa ra {anh_chi} cũng thế ạ?\" Rồi Na gọi thêm trân châu."
+        },
+        {
+          "label": "Chỉ Na cách hỏi lại cho gọn",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 1,
+            "qh": 2
+          },
+          "comment": "Na ghi vào ghi chú điện thoại: \"Hỏi lại sớm = tiết kiệm thời gian cho cả hai.\" Gạch chân hai lần."
+        },
+        {
+          "label": "\"Em cứ hỏi chị Vy ấy, giờ mình đang bận\"",
+          "effects": {
+            "xp": 0,
+            "pin": 1,
+            "ut": 1,
+            "qh": -2
+          },
+          "comment": "Na gật đầu rất nhanh: \"Dạ, em xin lỗi.\" Ly trà của Na vẫn còn nguyên lúc lên tới tầng 2."
+        }
+      ]
+    },
+    {
+      "id": "TS_TUNG_JR",
+      "title": "Bé ngoan tháng này",
+      "type": "normal",
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": "junior",
+      "sceneAt": "trasua",
+      "requires": {
+        "minDay": 4
+      },
+      "intro": "Anh Tùng gõ nhẹ vào vách: \"Xuống quán năm phút không em? Con anh vừa được giấy khen, anh muốn kể cho ai đó không nằm trong nhóm Zalo phụ huynh.\"",
+      "sceneLine": "Anh Tùng chìa điện thoại: tờ giấy khen \"Bé ngoan tháng này\", chụp mười hai kiểu. Rồi anh thở dài: \"Hôm phát giấy khen anh họp đến 7 giờ. Vợ anh chụp hộ.\"",
+      "choices": [
+        {
+          "label": "Khen từng tấm, không bỏ tấm nào",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 0,
+            "qh": 4
+          },
+          "comment": "Anh Tùng cười suốt từ quầy lên tận tầng 2. Chị Thu hỏi bạn có phải cô giáo của bé không."
+        },
+        {
+          "label": "Hỏi anh cách về sớm mà không bị để ý",
+          "effects": {
+            "xp": 1,
+            "pin": 0,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Anh Tùng: \"Báo trước, làm xong, và đừng xin lỗi.\" Anh nói như người đã thử cả hai cách."
+        },
+        {
+          "label": "Gật gù, tranh thủ trả lời email",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": -2
+          },
+          "comment": "Anh Tùng cất điện thoại. Từ quầy lên tầng 2, anh không kể thêm tấm nào."
+        }
+      ]
+    },
+    {
+      "id": "TS_THAO",
+      "title": "Khảo sát ẩn danh",
+      "type": "normal",
+      "phases": [
+        2,
+        3
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "thao",
+      "room": "junior",
+      "sceneAt": "trasua",
+      "intro": "Chị Thảo dừng ở bàn bạn: \"Xuống quán với chị chút. Chị mời, nhưng có kèm một cái khảo sát nhỏ thôi.\"",
+      "sceneLine": "Chị Thảo đặt lên bàn tờ \"Khảo sát mức độ gắn bó (ẩn danh)\". Ở góc trên, tên bạn đã được điền sẵn. \"Em cứ thoải mái nhé. Ẩn danh mà.\"",
+      "choices": [
+        {
+          "label": "Khoanh điểm 5 hết",
+          "effects": {
+            "xp": 0,
+            "pin": -1,
+            "ut": 2,
+            "qh": 0
+          },
+          "comment": "Chị Thảo gật đầu hài lòng. Tờ giấy về một ngăn kéo dán nhãn \"Gắn bó\"."
+        },
+        {
+          "label": "Viết thật một góp ý nhỏ",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -1,
+            "qh": 3
+          },
+          "comment": "Chị Thảo đọc, im một lúc, rồi gấp đôi tờ giấy cho vào túi áo. Không phải vào ngăn kéo."
+        },
+        {
+          "label": "\"Ẩn danh mà sao có tên em ạ?\"",
+          "effects": {
+            "xp": 0,
+            "pin": 2,
+            "ut": 1,
+            "qh": -2
+          },
+          "comment": "Chị Thảo cười: \"Để chị biết ai ẩn danh.\" Bạn uống hết ly mà vẫn chưa hiểu câu đó."
         }
       ]
     },

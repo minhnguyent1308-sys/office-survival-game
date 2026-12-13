@@ -320,7 +320,7 @@ const TO_3D = F.TO_3D || {}, FROM_3D = Object.fromEntries(Object.entries(TO_3D).
 const id3d = n => TO_3D[n] || n, storyId = id => FROM_3D[id] || id;
 // the run's own talk lines (cau-thoai-junior.json): tang2 upstairs, tang1 for the people downstairs once you are Junior
 for (const [n, lines] of Object.entries(TALK?.[F.TALK || 'tang1'] || {})) LINES[id3d(n)] = lines;
-const ROOM_NAME = {...F.OTHER_ROOMS, ...Object.fromEntries(ROOMS.map(r => [r.id, r.name.toLowerCase()]))};   // rooms of the other floor too (cards name them; the elevator goes there)
+const ROOM_NAME = {...F.OTHER_ROOMS, ...Object.fromEntries(ROOMS.map(r => [r.id, r.name.replace(/^./, ch => ch.toLowerCase())]))};   // only the first letter: "phòng chị Vy", "khu Junior"   // rooms of the other floor too (cards name them; the elevator goes there)
 const onMap = room => ROOMS.some(r => r.id === room);
 const WAIT = F.WAIT;
 const HOME_ROOM = F.HOME_ROOM;

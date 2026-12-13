@@ -274,8 +274,15 @@ const REGULAR_LINES = {
   minh: ['Anh Minh tháo một bên tai nghe, gật đầu với bạn, rồi đeo lại.', 'Anh Minh: "Không đường." Đó là toàn bộ câu chuyện.'],
   tung: ['Anh Tùng: "Anh trốn xuống đây năm phút. Nếu sếp hỏi thì anh đang đi photo."', 'Anh Tùng: "Lên Junior rồi vẫn phải tự xuống mua trà sữa nhé em."'],
   mai:  ['Chị Mai: "Chị thấy em xuống đây ba lần tuần này rồi đấy. Chị chỉ ghi lại thôi."', 'Chị Mai: "Quầy lễ tân không bỏ trống được lâu. Chị mua mang về."'],
+  // tầng Junior (Lily 13/12): the people of floor 2 come down too
+  vy:   ['Chị Vy: "Chị xuống lấy ly cho cả nhóm. Lượt hôm nay của ai thì chị không ghi đâu, Khoa ghi rồi."', 'Chị Vy: "Ở đây chị không phải lead. Ở đây chị là người gọi size L."'],
+  khoa: ['Khoa: "Tôi chỉ đứng đây xem bảng giá. Giá ly size M tăng hai nghìn. Tôi đã cập nhật file."', 'Khoa gật đầu với bạn, tay cầm ly trà không đường: "Đường là chi phí ẩn."'],
+  na:   ['Na: "{Anh_chi} ơi, em gọi giống ly của {anh_chi} hôm trước. Ngon thật ạ."', 'Na: "Em xuống mua cho cả bàn mình. Em ghi order vào giấy rồi, không sai đâu ạ."'],
+  thao: ['Chị Thảo: "Chị xuống đây để quan sát mức độ gắn bó của mọi người với trà sữa. Theo hướng tích cực."', 'Chị Thảo: "Quán này có gói thanh toán cho doanh nghiệp không em nhỉ? Chị hỏi cho phúc lợi quý sau."'],
 };
-const REGULARS = Object.keys(REGULAR_LINES);
+const FLOOR1_REGULARS = ['hang', 'linh', 'minh', 'tung', 'mai'];
+// who may be in the shop: floor 1's people; on a Junior run floor 2's people too (Na while she is here, engine naHere)
+const regulars = () => !UP ? FLOOR1_REGULARS : [...FLOOR1_REGULARS, 'vy', 'khoa', 'thao', ...(G.naHere(S) ? ['na'] : [])];
 const SPOTS = {queue:[2.8, 3.4, Math.PI], pickup:[6.6, 1.3, Math.PI]}; // where a regular waits (x, z, facing)
 const ANCHOR = {counter:[2.8, Wd.TAG_Y, .95], shelf:[6.6, 1.85, .35], table:[2.3, 1.2, 4.6], shipper:[5.0, Wd.TAG_Y, 7.15], exit:[7.3, 2.25, 6.55]};
 const anchorOf = id => { const c = id === 'guest' ? guest?.c : id === 'regular' ? regular?.c : null;
@@ -354,9 +361,10 @@ const fromHash = () => { try { const m = location.hash.match(/s=([^&]+)/); retur
 const store = new G.BrowserSaveStore();
 let S = (await store.load()) || fromHash();
 const RUN = G.filesOf(S), UP = G.floorOf(S) !== 'intern';   // the run's floor picks the data (engine FLOOR_FILES)
-const [CARD_DATA, HANDBOOK, MINIGAMES, PERKS] = await Promise.all([RUN.cards, RUN.handbook, 'minigames.json', 'than-thiet.json'].map(u => fetch(u).then(r => r.json())));
+const [CARD_DATA, HANDBOOK, MINIGAMES, PERKS, RHYTHM, REVIEW] = await Promise.all([RUN.cards, RUN.handbook, 'minigames.json', 'than-thiet.json', RUN.rhythm, UP && RUN.review].map(u => u ? fetch(u).then(r => r.json()) : null));
 const CARDS = CARD_DATA.cards;
-G.useMinigames(MINIGAMES); G.usePerks(PERKS);
+G.useMinigames(MINIGAMES); G.usePerks(PERKS); G.useRhythm(RHYTHM);   // same rule set as the office and the rented room: the run's phases, KPI and midday events
+if (UP) G.useReview(REVIEW, HANDBOOK);   // tầng Junior: a choice here may move bé Na, an invitation or the dismissal chain, as upstairs
 { const bad = UP ? [] : G.validateCards(CARD_DATA); if (bad.length) console.warn('cards.json:', bad); }
 const PROFILE = await Ho.open({badges: CARD_DATA.flagsBadges});
 const save = () => store.save(S);
@@ -389,7 +397,7 @@ const modalWrap = document.getElementById('modal-wrap');
 function choiceList(c, onPick){
   const box = el('div', 'choices');
   if (G.autoResolves(S, c)) { const b = el('button', 'choice', 'Tiếp'); b.onclick = () => onPick(0); box.appendChild(b); return box; }
-  c.choices.forEach((ch, i) => { const b = el('button', 'choice'); b.innerHTML = `<b>${'ABC'[i]}</b>`; b.append(G.fillName(ch.label, S)); b.onclick = () => onPick(i); box.appendChild(b); });
+  G.choicesFor(S, c).forEach((ch, k) => { const b = el('button', 'choice'); b.innerHTML = `<b>${'ABCD'[k]}</b>`; b.append(G.fillName(ch.label, S)); b.onclick = () => onPick(ch.index); box.appendChild(b); });   // same as the office: only choices whose requires hold
   return box;
 }
 function resultNodes(res){
@@ -420,7 +428,7 @@ function openEvent(){
 }
 function spawnRegular(){
   if (Math.random() < .4) return;
-  const npc = REGULARS[Math.floor(Math.random() * REGULARS.length)], spot = Math.random() < .5 ? SPOTS.queue : SPOTS.pickup;
+  const pool = regulars(), npc = pool[Math.floor(Math.random() * pool.length)], spot = Math.random() < .5 ? SPOTS.queue : SPOTS.pickup;
   const c = makeChar(Wd.NPC_LOOKS[npc]); tagHot(c, 'regular'); c.g.position.set(spot[0], 0, spot[1]); c.g.rotation.y = spot[2];
   HOT.regular.tag = G.NPC_NAME[npc]; HOT.regular.title = G.NPC_NAME[npc]; HOT.regular.lines = REGULAR_LINES[npc];
   regular = {c, npc};
