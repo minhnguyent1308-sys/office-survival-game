@@ -329,6 +329,36 @@ export const MODELS = {
     shell.scale.set(1, 1.3, 1); shell.rotation.y = Math.PI*3/4; shell.position.set(.45, .95, .45); shell.castShadow = true; g.add(shell);
     cyl(.45, .72, .47, .33, .33, .1, '#5fb36a', {seg: 22}); box(.25, .25, .8, .4, .14, .3, '#7cc58a', {round: .06});
   },
+  // Rừng: bird of paradise, tall paddle leaves fanning up from a dark pot
+  cayThienDieu(g, mat){ const {cyl, ball} = kitFor(g, mat);
+    cyl(.3, .2, .3, .24, .19, .4, '#3b3b3b'); cyl(.3, .41, .3, .22, .22, .02, '#6b4a2f');
+    [[-.5, .1, 1.5], [-.2, -.3, 1.75], [.15, .25, 1.6], [.45, -.1, 1.4], [0, .05, 1.9], [-.35, .3, 1.25], [.3, -.35, 1.2]].forEach(([tx, tz, h]) => {
+      const x = .3 + tx*.45, z = .3 + tz*.45, st = cyl((.3 + x)/2, (.42 + h - .35)/2, (.3 + z)/2, .015, .02, h - .75, '#4f8a3f', {seg: 6}); st.rotation.set(tz*.5, 0, -tx*.5);
+      const l = ball(x, h - .12, z, .26, '#2f7a45', [.55, 1, .08]); l.rotation.set(tz*.5, Math.PI/4 + tx*.8, -tx*.5);
+    });
+  },
+  // Rừng: areca palm, arching fronds of thin leaflets
+  cayCo(g, mat){ const {cyl, ball} = kitFor(g, mat);
+    cyl(.3, .18, .3, .22, .18, .36, '#c99a5b'); cyl(.3, .37, .3, .2, .2, .02, '#6b4a2f');
+    for (let k = 0; k < 8; k++) { const a = k/8*Math.PI*2 + .3, h = 1.0 + (k % 3)*.25, r = .35 + (k % 2)*.15;
+      const tip = new T.Vector3(.3 + Math.cos(a)*r*1.6, .38 + h*.85, .3 + Math.sin(a)*r*1.6), mid = new T.Vector3(.3 + Math.cos(a)*r*.7, .38 + h, .3 + Math.sin(a)*r*.7);
+      const st = cyl(.3, .38 + h/2, .3, .012, .02, h, '#6f9a3a', {seg: 5}); st.rotation.set(Math.sin(a)*r*.5, 0, -Math.cos(a)*r*.5);
+      const f = ball(mid.x, mid.y, mid.z, .34, k % 2 ? '#3f9a4f' : '#5fb36a', [.32, .04, 1], {cast: false}); f.lookAt(tip); }   // a frond: a long flat leaf arching out
+  },
+  // Rừng: a group of three floor pots: snake plant, round fern, small rubber plant
+  cumChau(g, mat){ const {cyl, ball} = kitFor(g, mat);
+    cyl(.18, .2, .25, .16, .13, .4, '#efe6d6'); for (let k = 0; k < 7; k++) { const b = ball(.18 + (k - 3)*.035, .6 + (k % 3)*.06, .25, .03, '#3f7a3a', [1, 9, .5]); b.rotation.z = (k - 3)*.12; }
+    cyl(.5, .1, .28, .14, .12, .2, '#c8663f'); for (let k = 0; k < 9; k++) { const a = k*.7; ball(.5 + Math.cos(a)*.09, .3 + (k % 3)*.04, .28 + Math.sin(a)*.09, .09, k % 2 ? '#5fb36a' : '#3f9a4f', [1, .55, 1], {ico: 0}); }
+    cyl(.78, .14, .22, .1, .08, .28, '#2f7f7a'); cyl(.78, .42, .22, .015, .015, .3, '#4f6a3a', {seg: 5});
+    [[.06, .4, .03], [-.06, .48, -.02], [.05, .55, -.04], [-.04, .62, .04], [0, .68, 0]].forEach(([dx, y, dz]) => ball(.78 + dx, y, .22 + dz, .07, '#1f5a3a', [1, .3, 1.6], {ico: 0}));
+  },
+  // Rừng: pothos vines climbing the wall from a pot on the floor
+  dayLeo(g, mat){ const {cyl, ball} = kitFor(g, mat);
+    cyl(.15, .1, .1, .1, .08, .2, '#c8663f');
+    [[.15, 0], [.15, 1], [.15, 2]].forEach(([x0], v) => { let x = x0, y = .2;
+      for (let k = 0; k < 16; k++) { x += [.09, .06, .1][v] + Math.sin(k*1.3 + v)*.04; y += [.14, .11, .07][v] + Math.cos(k + v)*.02; if (x > 1.55) break;
+        ball(x, y, .05, .06, k % 3 ? '#3f9a4f' : '#7cc58a', [1, .8, .35], {ico: 0, cast: false}); } });
+  },
   // Rừng: leaf-shaped rug, green with light veins
   thamLa(g, mat){ const {cyl, box} = kitFor(g, mat), f = {cast: false};
     const m = cyl(.9, .01, .6, .55, .55, .02, '#3f9a4f', {seg: 32, ...f}); m.scale.set(1.6, 1, 1);

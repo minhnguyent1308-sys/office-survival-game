@@ -927,6 +927,63 @@
       "slot": null
     },
     {
+      "id": "cay_thien_dieu",
+      "name": "Cây thiên điểu",
+      "price": 190,
+      "model": "cayThienDieu",
+      "size": [
+        0.6,
+        0.6
+      ],
+      "category": "cay",
+      "perk": "Cây xanh cao gần hai mét.",
+      "desc": "Lá dài như mái chèo, xòe ra như đang thuyết trình. Đứng góc phòng là phòng thành resort, trừ tiếng hàng xóm.",
+      "slot": null
+    },
+    {
+      "id": "cay_co",
+      "name": "Cây cau cảnh",
+      "price": 150,
+      "model": "cayCo",
+      "size": [
+        0.6,
+        0.6
+      ],
+      "category": "cay",
+      "perk": "Cây xanh; lá rủ mềm.",
+      "desc": "Cau cảnh chậu mây, tàu lá cong rủ. Gió quạt thổi qua là lá đung đưa, bạn tưởng mình đang nghỉ phép.",
+      "slot": null
+    },
+    {
+      "id": "cum_chau",
+      "name": "Cụm ba chậu cây",
+      "price": 110,
+      "model": "cumChau",
+      "size": [
+        0.9,
+        0.45
+      ],
+      "category": "cay",
+      "perk": "Ba chậu: lưỡi hổ, dương xỉ, cây đa búp đỏ.",
+      "desc": "Ba chậu to nhỏ đứng sát nhau cho đỡ cô đơn. Chịu được người chủ hay quên tưới.",
+      "slot": null
+    },
+    {
+      "id": "day_leo",
+      "name": "Dây trầu bà leo tường",
+      "price": 60,
+      "model": "dayLeo",
+      "size": [
+        1.6,
+        0.1
+      ],
+      "wall": true,
+      "category": "cay",
+      "perk": "Treo sát tường; dây leo bò lên tường.",
+      "desc": "Một chậu trầu bà dưới chân, ba nhánh bò lên tường. Lên nhanh hơn bạn lên lương.",
+      "slot": null
+    },
+    {
       "id": "tuong_la_nhiet_doi",
       "name": "Giấy dán tường lá nhiệt đới",
       "price": 250,
