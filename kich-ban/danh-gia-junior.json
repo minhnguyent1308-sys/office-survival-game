@@ -104,7 +104,41 @@
       },
       "verdict": "Em không cần cười ít đi. Em chỉ cần cười trên khổ A0.",
       "scene": "Poster khổ lớn ở sảnh: bạn cười, dưới ghi \"Chúng tôi cười có kế hoạch\". Chị Thảo ký duyệt ở góc phải. Chị Mai đứng dưới poster, so mặt bạn với ảnh, bảo: \"Ngoài đời em cười to hơn.\"",
-      "hint": "Bị báo cáo vì cười, nhưng đừng thôi cười."
+      "hint": "Bị báo cáo vì cười, nhưng đừng thôi cười.",
+      "canh": {
+        "tang": "1",
+        "spot": "ket_poster",
+        "when": "Tháng sau",
+        "time": "08:25",
+        "people": [
+          "thao",
+          "mai"
+        ],
+        "props": [
+          {
+            "id": "poster",
+            "at": "ket_poster",
+            "rot": 0.785
+          },
+          {
+            "id": "giay",
+            "on": "thao"
+          }
+        ],
+        "beats": [
+          {
+            "text": "Poster khổ lớn ở sảnh: bạn cười, dưới ghi \"Chúng tôi cười có kế hoạch\"."
+          },
+          {
+            "who": "thao",
+            "text": "Chị Thảo ký duyệt ở góc phải."
+          },
+          {
+            "who": "mai",
+            "text": "Chị Mai đứng dưới poster, so mặt bạn với ảnh, bảo: \"Ngoài đời em cười to hơn.\""
+          }
+        ]
+      }
     },
     {
       "id": "intern_nho",
@@ -130,7 +164,36 @@
       },
       "verdict": "Người bạn kèm sẽ nhớ bạn lâu hơn sếp.",
       "scene": "Na lên Junior, đứng đúng chỗ anh Tùng từng đứng ở tầng 1: \"Giờ {anh_chi} có em để nhờ rồi đấy.\" Có một intern mới đứng sau Na, tay cầm cái cốc in chữ.",
-      "hint": "Người bạn kèm sẽ nhớ bạn lâu hơn sếp."
+      "hint": "Người bạn kèm sẽ nhớ bạn lâu hơn sếp.",
+      "canh": {
+        "tang": "1",
+        "spot": "ket_intern_cu",
+        "opens": [
+          "intern"
+        ],
+        "when": "Đợt sau",
+        "time": "08:30",
+        "people": [
+          "na",
+          "intern_moi"
+        ],
+        "props": [
+          {
+            "id": "coc",
+            "on": "intern_moi"
+          }
+        ],
+        "beats": [
+          {
+            "who": "na",
+            "text": "Na lên Junior, đứng đúng chỗ anh Tùng từng đứng ở tầng 1: \"Giờ {anh_chi} có em để nhờ rồi đấy.\""
+          },
+          {
+            "who": "intern_moi",
+            "text": "Có một intern mới đứng sau Na, tay cầm cái cốc in chữ."
+          }
+        ]
+      }
     },
     {
       "id": "nhay_viec",
@@ -156,7 +219,53 @@
       },
       "verdict": "Công ty mới có bể cá ở tầng 1.",
       "scene": "Bạn trả thẻ tầng 2 cho chị Mai. Cô Ba giúi cho một hộp cơm: \"Bên đó có bể cá, chứ có canh chua không?\" Na đứng ở cửa thang máy vẫy tay, không dám khóc.",
-      "hint": "Khi lương và giải thưởng đều đang chờ duyệt, hãy đọc tin nhắn lạ."
+      "hint": "Khi lương và giải thưởng đều đang chờ duyệt, hãy đọc tin nhắn lạ.",
+      "canh": {
+        "tang": "1",
+        "spot": "ket_chia_tay",
+        "time": "17:58",
+        "people": [
+          "mai",
+          "coba",
+          "na"
+        ],
+        "props": [
+          {
+            "id": "the",
+            "on": "player"
+          },
+          {
+            "id": "hop_com",
+            "on": "coba"
+          }
+        ],
+        "beats": [
+          {
+            "who": "mai",
+            "give": {
+              "props": [
+                "the"
+              ],
+              "to": "mai"
+            },
+            "text": "Bạn trả thẻ tầng 2 cho chị Mai."
+          },
+          {
+            "who": "coba",
+            "give": {
+              "props": [
+                "hop_com"
+              ],
+              "to": "player"
+            },
+            "text": "Cô Ba giúi cho một hộp cơm: \"Bên đó có bể cá, chứ có canh chua không?\""
+          },
+          {
+            "who": "na",
+            "text": "Na đứng ở cửa thang máy vẫy tay, không dám khóc."
+          }
+        ]
+      }
     },
     {
       "id": "chuyen_gia_ai",
@@ -185,7 +294,39 @@
       },
       "verdict": "Từ mai em đào tạo AI cho cả công ty. Không dùng AI để làm việc này nhé.",
       "scene": "Phòng họp tầng 1 kín chỗ. Hàng đầu là anh Minh, mang theo cái macro bốn năm tuổi. Hàng cuối là cô Ba, ghi chép rất chăm, vẫn muốn biết AI có nấu canh chua được không.",
-      "hint": "Dùng công cụ mới, nhưng tự kiểm tra con số."
+      "hint": "Dùng công cụ mới, nhưng tự kiểm tra con số.",
+      "canh": {
+        "tang": "1",
+        "spot": "meeting",
+        "opens": [
+          "meeting"
+        ],
+        "when": "Tuần sau",
+        "time": "09:00",
+        "people": [
+          "minh",
+          "hang",
+          "sep_tong",
+          "thao",
+          "coba",
+          "mai",
+          "tuan"
+        ],
+        "props": [],
+        "beats": [
+          {
+            "text": "Phòng họp tầng 1 kín chỗ."
+          },
+          {
+            "who": "minh",
+            "text": "Hàng đầu là anh Minh, mang theo cái macro bốn năm tuổi."
+          },
+          {
+            "who": "coba",
+            "text": "Hàng cuối là cô Ba, ghi chép rất chăm, vẫn muốn biết AI có nấu canh chua được không."
+          }
+        ]
+      }
     },
     {
       "id": "truong_ban",
@@ -397,7 +538,46 @@
       "verdict": "Em không sai gì lớn. Em chỉ sai nhiều lần nhỏ.",
       "scene": "Chị Mai nhận lại thẻ tầng 2, đưa cho bạn thẻ intern cũ vẫn còn trong ngăn kéo: \"Chị giữ phòng khi.\" Bạn là người duy nhất cầm cả hai.",
       "stats": "Quan hệ cuối cùng: {qh}. Cao nhất từng đạt: {qhPeak}. Thẻ vàng ngày {d1}, biên bản ngày {d2}.",
-      "hint": "Quan hệ tụt quá nhanh, sau hai lần nhắc nhở."
+      "hint": "Quan hệ tụt quá nhanh, sau hai lần nhắc nhở.",
+      "canh": {
+        "tang": "1",
+        "spot": "ket_le_tan",
+        "time": "17:58",
+        "people": [
+          "mai"
+        ],
+        "props": [
+          {
+            "id": "the",
+            "on": "player"
+          },
+          {
+            "id": "the_cu",
+            "on": "mai"
+          }
+        ],
+        "beats": [
+          {
+            "who": "mai",
+            "give": {
+              "props": [
+                "the"
+              ],
+              "to": "mai"
+            },
+            "text": "Chị Mai nhận lại thẻ tầng 2, đưa cho bạn thẻ intern cũ vẫn còn trong ngăn kéo: \"Chị giữ phòng khi.\""
+          },
+          {
+            "give": {
+              "props": [
+                "the_cu"
+              ],
+              "to": "player"
+            },
+            "text": "Bạn là người duy nhất cầm cả hai."
+          }
+        ]
+      }
     }
   ],
   "na": {
