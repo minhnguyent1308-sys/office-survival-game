@@ -135,9 +135,10 @@ function decor(k){
     box(x0 - .06, .26, y0 - .06, x1 - x0 + .12, .05, .06, '#ffffff', {round:0, cast:false}); box(x0 - .06, .26, y1, x1 - x0 + .12, .05, .06, '#ffffff', {round:0, cast:false});
     for (let x = x0 - .06; x <= x1 + .01; x += (x1 - x0) / Math.round((x1 - x0) / 1.1)) box(x, .26, y0, .06, .05, y1 - y0, '#ffffff', {round:0, cast:false}); };
   win(1.0, 3.9); win(14.6, 16.8, 1.25); win(23.6, 27.6);
-  // blackboard on the left wall of khu Junior, behind the front row (Lily 13/12: a board, not a moss wall): wooden frame, chalk title, chalk notes
-  box(0, 14.1, .55, .05, 3.6, 1.9, C.wood, {round:0, cast:false});
-  sign(.02, 14.2, .65, .05, 3.4, 1.7, 'KẾ HOẠCH TUẦN', L.board[0], L.board[1], 0, 56, 768, 384);
+  // blackboard on the left wall of khu Junior, behind the front row (Lily 13/12: a board, not a moss wall): wooden frame, chalk title, chalk notes.
+  // It is the floor's Bảng KPI (Lily 13/12): click it (or E) to read chị Vy's OKR lines of the week (van-phong.js kpiBoard)
+  box(0, 14.1, .55, .05, 3.6, 1.9, C.wood, {round:0, cast:false, hot:'kpi'});
+  sign(.02, 14.2, .65, .05, 3.4, 1.7, 'OKR TUẦN', L.board[0], L.board[1], 0, 56, 768, 384);
   [[14.5, 1.25, 2.4], [14.5, 1.05, 1.8], [14.5, .85, 2.1]].forEach(([z, y, w]) => box(.08, z, y, .02, w, .04, L.board[1], {round:0, cast:false}));   // chalk lines under the title
   // planters on the half walls: a trough on the top, low leaves (people behind stay visible)
   const trough = (x0, z, x1) => { box(x0 + .1, z - .17, 1.11, x1 - x0 - .2, .34, .2, L.pot, {round:.04});
@@ -212,6 +213,7 @@ export const HOT = {
   hien:     {at:[11.3,12.8], tag:'Chị Hiền', eyebrow:'Junior', title:'Chị Hiền', text:'"Chị về rồi đây. Để chị xem bàn chị còn không đã."'},
   sep_tong: {at:[11.3,2.4],  tag:'Sếp tổng', eyebrow:'Ban giám đốc', title:'Sếp tổng', text:'Sếp tổng gật đầu với bạn một cái, không nói gì thêm.'},
   thao:     {at:[14.1,16.6], tag:'Chị Thảo', eyebrow:'Nhân sự', title:'Chị Thảo, Nhân sự', intro:'"Chị là Thảo, Nhân sự. Em cười đẹp đấy. Chị chỉ nói vậy thôi, chưa ghi vào đâu."'},
+  kpi:      {at:[0.8,13.6],  tag:'Bảng KPI', where:'Bảng KPI ở khu Junior', eyebrow:'Khu Junior · Bảng KPI', title:'Bảng KPI tuần', kpi:true},
   elevator: {at:[11.3,1.2],  tag:'Thang máy', act:'Đi thang máy', eyebrow:'Di chuyển giữa các tầng', title:'Thang máy', elevator:true},
   pantry:   {at:[16.4,1.6],  tag:'Pantry', act:'Pha cà phê', eyebrow:'Pantry tầng 2', title:'Quầy pantry', text:'Máy pha cà phê, ấm siêu tốc và ba cái cốc không ai nhận là của mình.'},
   mot1:     {at:[25.6,4.4],  tag:'Buồng 1:1', act:'Ngồi thử', eyebrow:'Buồng 1:1', title:'Buồng 1:1', text:'Hai cái ghế, một cái bàn nhỏ, một chậu lưỡi hổ. Vách kính, nên ai đi ngang cũng thấy ai đang được gọi vào.'},
@@ -221,7 +223,7 @@ export const HOT = {
   lock_pantry:  {at:[17,6.7],   lock:'pantry', tag:'Chưa mở', act:'Xem biển', eyebrow:'Pantry · tạm đóng', title:'Cửa pantry'},
   lock_mot1:    {at:[25.5,6.7], lock:'mot1',   tag:'Chưa mở', act:'Xem biển', eyebrow:'Buồng 1:1 · tạm đóng', title:'Cửa buồng 1:1'},
 };
-export const ANCHOR = {mot1:[25.6,1.6,2.9], cauthang:[23.2,1.4,16.4], desk:[4.2,2.0,10.7], elevator:[11.3,2.95,.1], pantry:[16.4,1.7,.5], lock_junior:[8,1.25,8], lock_vy:[7,1.25,3], lock_pantry:[17,1.25,6], lock_mot1:[25.5,1.25,6]};
+export const ANCHOR = {kpi:[.1,1.0,15.4], mot1:[25.6,1.6,2.9], cauthang:[23.2,1.4,16.4], desk:[4.2,2.0,10.7], elevator:[11.3,2.95,.1], pantry:[16.4,1.7,.5], lock_junior:[8,1.25,8], lock_vy:[7,1.25,3], lock_pantry:[17,1.25,6], lock_mot1:[25.5,1.25,6]};
 export const WAIT = {junior:[7.6, 12.9], vy:[4.6, 4.2], mot1:[25.6, 4.4], pantry:[16.8, 5.0], cauthang:[23.2, 11.0]}; // where a summoned person stands
 export const HOME_ROOM = {vy:'vy', na:'junior', khoa:'junior', tung:'junior', linh:'junior', thao:'junior'};
 export const ROOM_SPOT = {junior:'desk', vy:'vy', pantry:'pantry', mot1:'mot1', cauthang:'cauthang'};                // a card with no person opens here

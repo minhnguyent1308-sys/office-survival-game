@@ -192,7 +192,7 @@ export function perkGame(s, game) {
 }
 // everything a page should say after a change: perks just unlocked, once-per-run perks used, and the heads-up messages (one list, same on every map)
 export function perkNews(s, cards) {
-  return [...newPerks(s).map(p => `Thân với ${NPC_NAME[p.npc]}: ${p.name}`), ...takeNews(s), ...headsUp(s, cards)];
+  return [...newPerks(s).map(p => `Thân với ${NPC_NAME[p.npc]}: ${p.name}`), ...takeNews(s), ...headsUp(s, cards), ...kpiNews(s)];   // every page's news line: KPI tasks met too (Lily 13/12)
 }
 // messages that arrive before a day: tomorrow's mini-game (evening), tomorrow's special day (evening), today's midday event (morning). Once each per day.
 export function headsUp(s, cards) {
@@ -620,6 +620,19 @@ export function kpiLine(s) {
 }
 // the full HUD block: the short line, then one line a task (a single task: the short line only)
 export function kpiLines(s) { const st = kpiStatus(s); return !st ? [] : st.b === 1 ? [kpiLine(s)] : [kpiLine(s), ...st.tasks.map(t => t.line)]; }
+// Lily 13/12 ("KPI thành bảng trong văn phòng và một tab trong Sổ tay, không hiện lên HUD"): the list is read on the board or in the Sổ tay.
+// Opened: the player has read this week's list there (until then the board says "KPI mới!" and the KPI button blinks).
+export function kpiOpened(s) { if (s.week && !s.week.kpiOpened) { s.week.kpiOpened = true; return true; } return false; }
+export const kpiFresh = s => !!kpiStatus(s) && !s.week.scored && !s.week.kpiOpened;
+// a task met since the last check: one toast each, once a week (tasks that hold until broken, "giữ Pin", "tám không quá 1", are met from Monday: not news)
+const KPI_HOLDS = ['stat_min', 'action_max'];
+function kpiNews(s) {
+  const st = kpiStatus(s); if (!st || s.week.scored) return [];
+  const told = (s.week.told ||= []), out = [];
+  for (const t of st.tasks) if (t.done && !KPI_HOLDS.includes(t.task.goal.type) && !told.includes(t.task.id)) { told.push(t.task.id); out.push(`KPI: xong "${t.task.title}" · ${st.a}/${st.b}`); }
+  if (st.done && st.b > 1 && !told.includes('*')) { told.push('*'); out.push(`KPI tuần ${s.week.n}: đạt cả ${st.b} việc ✓`); }
+  return out;
+}
 // Friday night, before the weekend: the KPI is scored. Reward if met; nothing lost if not (Lily 15/11: keep it relaxed). An ignored KPI is not scored.
 function scoreWeek(s) {
   const st = kpiStatus(s); if (!st || s.week.scored) return null;

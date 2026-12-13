@@ -30,14 +30,14 @@ export function gonHUD(){
       s.innerHTML = `<small></small>${val.textContent}<i style="--c:${bar.style.getPropertyValue('--c')}"><i style="width:${bar.querySelector('i')?.style.width || 0}"></i></i>`;
       s.querySelector('small').textContent = SHORT_STAT[name.textContent] || name.textContent; st.appendChild(s);
     }
-    const kpi = document.getElementById('kpi-line'), goal = txt('goal') || (kpi && !kpi.hidden ? kpi.dataset.short || kpi.textContent.trim() : '');   // KPI tuần: the short line, not every task
+    const kpi = document.getElementById('kpi-line'), goal = txt('goal') || (kpi && !kpi.hidden ? kpi.dataset.short || kpi.textContent.trim() : '');   // KPI tuần: only where to read it (Lily 13/12)
     goalBtn.hidden = !goal; goalBtn.querySelector('span').textContent = goal;
-    // ☰: chỉ hiện khi góc phải có nút; số Sổ tay làm huy hiệu, nhấp nháy theo nút Sổ tay
+    // ☰: chỉ hiện khi góc phải có nút; số Sổ tay làm huy hiệu, nhấp nháy khi một nút trong đó nhấp nháy (Sổ tay cuối ván, KPI mới)
     const tools = tr ? [...tr.children].filter(b => !b.hidden) : [], hb = document.getElementById('open-handbook');
     menuBtn.hidden = !tools.length;
     const badge = menuBtn.querySelector('em'), n = hb && !hb.hidden && hb.textContent.match(/\d+\/\d+/);
     badge.hidden = !n; badge.textContent = n ? n[0] : '';
-    menuBtn.classList.toggle('flash', !!hb && !hb.hidden && hb.classList.contains('flash'));
+    menuBtn.classList.toggle('flash', tools.some(b => b.classList.contains('flash')));
     // hướng dẫn chơi khoanh một thứ đang thu gọn: mở ra cho người chơi thấy; thanh chỉ số chỉ còn ở hàng gọn nên khoanh hàng gọn
     const statsRing = !!document.querySelector('#stats.coach-ring');
     st.classList.toggle('coach-ring', statsRing);

@@ -10,6 +10,7 @@ import * as Ho from './ho-so.js';      // player profile across runs: collection
 import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
 import {gonHUD} from './hud-gon.js'; // phone: compact HUD row (Lily 12/12)
 import {makeZoom} from './phong-to.js'; // zoom the map: wheel, + / −, pinch, two buttons (Lily 13/12)
+import * as Kpi from './kpi-the.js';     // KPI tuần: the board, the Sổ tay tab, the KPI button, the HUD hint (Lily 13/12)
 import {runMinigame, validateMinigames} from './minigames.js'; // mini-game screens; content in minigames.json  // palette, builders, characters, walk grid shared with the rented room
 
 export async function startOffice(F){
@@ -22,6 +23,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="card stats" id="stats" aria-label="Chỉ số"></div>
 </div>
 <div class="hud tr">
+  <button class="card tool" id="open-kpi" hidden>KPI</button>
   <button class="card tool" id="open-handbook" hidden>Sổ tay</button>
   <button class="card tool" id="open-friends">Thân thiết</button>
   <!-- Bộ sưu tập shown again (Lily 17/11); Mini-game stays hidden for now -->
@@ -184,12 +186,21 @@ function wellGuide(body){
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
   sheet.hidden = false; document.getElementById('hint').hidden = true;
 }
+// Bảng KPI (Lily 13/12): the week's list on the wall of the floor's main room, in the Sổ tay's rows
+function kpiBoard(body){
+  body.append(...Kpi.kpiNodes(S)); afterChange();
+  const t = G.kpiStatus(S); if (t && !S.week.scored) document.getElementById('sheet-title').textContent = t.kpi.title;
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  sheet.hidden = false; document.getElementById('hint').hidden = true;
+  const a = anchorOf('kpi'); player.g.rotation.y = Math.atan2(a[0] - player.g.position.x, a[2] - player.g.position.z);
+}
 function openSheet(id){
   if (gameTalk(id)) return; // today's card takes over the conversation
   talkId = id; sheetAction(null);
   const h = HOT[id]; document.getElementById('sheet-eyebrow').textContent = h.eyebrow; document.getElementById('sheet-title').textContent = h.title;
   const body = document.getElementById('sheet-body'); body.replaceChildren();
   if (h.guide) return wellGuide(body);
+  if (h.kpi) return kpiBoard(body);
   if (h.elevator){
     const list = document.createElement('div'); list.className = 'floors';
     const rides = G.mapsOf(S).map(String);
@@ -387,7 +398,8 @@ function summonClient(spot){
 
 /* -- HUD -- */
 const statsEl = document.getElementById('stats'), goalEl = document.getElementById('goal');
-const hbBtn = document.getElementById('open-handbook');
+const hbBtn = document.getElementById('open-handbook'), kpiBtn = document.getElementById('open-kpi');
+const boardWhere = () => HOT.kpi && hotActive('kpi') ? HOT.kpi.where : null;   // this floor's Bảng KPI, when this run can reach it
 function renderHUD(){
   document.getElementById('day-line').textContent = `${G.dayLine(S)} · ${G.weekdayName(S.day)}, ${stageTime || TIME[S.part]}`;
   const row = (k, max, extra = '') => { const v = S.stats[k], warn = k === 'pin' && v < 20;
@@ -399,8 +411,10 @@ function renderHUD(){
   hbBtn.textContent = `Sổ tay ${S.missionsDone.length}/${HANDBOOK.missions.length}`;
   hbBtn.classList.toggle('flash', S.day >= 30 && S.missionsDone.length < HANDBOOK.missions.length);
   goalEl.textContent = goalText();
-  const k = G.kpiStatus(S), kEl = document.getElementById('kpi-line');
-  kEl.hidden = !k || S.part === 'over'; if (k) { lines(kEl, G.kpiLines(S)); kEl.dataset.short = G.kpiLine(S); kEl.classList.toggle('done', k.done); }   // KPI tuần: one line a task (Lily 13/12)
+  // KPI tuần (Lily 13/12): never the list on the HUD, only where to read it (the KPI button, this floor's board); the button blinks until it is read
+  const hint = S.part === 'over' || standIn ? '' : Kpi.kpiHint(S, boardWhere()), kEl = document.getElementById('kpi-line');
+  kEl.hidden = !hint; kEl.textContent = kEl.dataset.short = hint;
+  kpiBtn.hidden = !hint; kpiBtn.textContent = Kpi.kpiShort(S); kpiBtn.classList.toggle('flash', G.kpiFresh(S));
   const note = G.todaysSpecial(S, CARDS) ? null : G.cardById(CARDS, S.today.specialId)?.note, nEl = document.getElementById('day-note');
   nEl.hidden = !note; nEl.textContent = note || '';
   const ev = standIn || S.part === 'over' ? [] : G.eventLines(S), eEl = document.getElementById('event-line');
@@ -505,7 +519,7 @@ function showKpi(k){
   const reward = effectText(k.reward), [lo, hi] = G.KPI_IGNORE_COST, eyebrow = `${G.dayName(S)} · KPI tuần ${S.week.n}`, many = k.tasks.length > 1;
   const note = el('p', 'quote'); lines(note, many ? [...k.tasks.map(t => `• ${t.title}`), 'Hạn: 17:55 thứ Sáu.'] : [`"${k.title}. Hạn: 17:55 thứ Sáu."`]);
   modal({eyebrow, title:k.title, nodes:[el('p', null, RHYTHM.kpi.intro), note,
-      el('p', 'note', `Nhận việc · Đạt${many ? ` (xong cả ${k.tasks.length} việc)` : ''}: ${reward}. Chưa đạt: không sao, tuần sau làm tiếp.`),
+      el('p', 'note', `Nhận việc · Đạt${many ? ` (xong cả ${k.tasks.length} việc)` : ''}: ${reward}. Chưa đạt: không sao, tuần sau làm tiếp. Danh sách được ghim lên ${boardWhere() || 'bảng KPI'} và trong Sổ tay (nút KPI).`),
       el('p', 'note', `Làm lơ · Tuần này không có KPI, nhưng mất ngay ${lo}–${hi} điểm của một chỉ số ngẫu nhiên (${G.KPI_IGNORE_STATS.map(x => G.STAT_NAME[x]).join(', ')}).`)],
     actions:[{label:'Nhận việc', onClick:() => { G.kpiSeen(S); save(); closeModal(); setupMorning(); }},
              {label:'Làm lơ', ghost:true, onClick:() => {
@@ -1253,8 +1267,9 @@ function endingsOpen(){
   if (hidden) box.appendChild(el('p', 'note', `Còn ${hidden} kết cục chưa lộ diện. Đủ điều kiện thì sẽ có người tìm tới mời bạn.`));
   return [box];
 }
-hbBtn.onclick = () => {
-  tut.done.add('handbook');
+// Sổ tay (Lily 13/12): two tabs, the missions and this week's KPI (the same list as the board). The KPI button opens it on the KPI tab;
+// before the Sổ tay is given (co_so_tay) the KPI tab is all there is.
+function missionList(){
   const list = el('div');
   for (const m of HANDBOOK.missions) {
     const done = S.missionsDone.includes(m.id), [a, b] = G.missionProgress(S, m.goal);
@@ -1264,11 +1279,24 @@ hbBtn.onclick = () => {
     if (!done && m.hint) row.querySelector('span').appendChild(el('em', 'how', m.hint));   // handbook.json hint: how to do it (Lily 11/12)
     list.appendChild(row);
   }
+  return [list, ...(UP ? endingsOpen() : [])];
+}
+function openHandbook(tab = 'missions'){
+  const book = G.hasFlag(S, 'co_so_tay'); if (!book) tab = 'kpi';
+  if (tab === 'missions') tut.done.add('handbook');
+  const kpi = tab === 'kpi', k = G.kpiStatus(S), kpiTitle = k && !S.week.scored ? k.kpi.title : 'KPI tuần';
+  const nodes = kpi ? Kpi.kpiNodes(S) : missionList(); if (kpi) afterChange();   // reading the KPI marks it read (before the tab's label is written)
+  const tabs = el('div', 'seg card book-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Sổ tay');
+  for (const [id, label] of [['missions', `Nhiệm vụ ${S.missionsDone.length}/${HANDBOOK.missions.length}`], ['kpi', Kpi.kpiShort(S) || 'KPI tuần']]) {
+    const b = el('button', null, label); b.setAttribute('aria-pressed', id === tab); b.onclick = () => openHandbook(id); tabs.appendChild(b); }
   let armed = false;
-  modal({eyebrow: UP ? 'Đủ sổ tay là một điều kiện lên Senior' : 'Xong cả 10 mới được lên Junior', title: UP ? 'Sổ tay Junior' : 'Sổ tay nhân viên mới', nodes:[list, ...(UP ? endingsOpen() : [])], actions:[
-    {label:'Chơi lại từ đầu', ghost:true, onClick:e => { if (armed) { PROFILE.forgetEvents(); return restart(); } armed = true; e.target.textContent = 'Bấm lần nữa để xóa ván này'; }},
+  modal({eyebrow: kpi ? 'KPI tuần · cùng danh sách với bảng KPI' : UP ? 'Đủ sổ tay là một điều kiện lên Senior' : 'Xong cả 10 mới được lên Junior',
+    title: kpi ? kpiTitle : UP ? 'Sổ tay Junior' : 'Sổ tay nhân viên mới', nodes:[...(book ? [tabs] : []), ...nodes], actions:[
+    ...(kpi ? [] : [{label:'Chơi lại từ đầu', ghost:true, onClick:e => { if (armed) { PROFILE.forgetEvents(); return restart(); } armed = true; e.target.textContent = 'Bấm lần nữa để xóa ván này'; }}]),
     {label:'Đóng', onClick:closeModal}]});
-};
+}
+hbBtn.onclick = () => openHandbook('missions');
+kpiBtn.onclick = () => openHandbook('kpi');
 document.getElementById('open-friends').onclick = () => {
   const list = el('div'), tiers = G.perkData().tiers;
   for (const n of UP ? Object.keys(S.close) : G.NPC_IDS) { const v = S.close[n], row = el('div', 'friend');
@@ -1408,9 +1436,9 @@ function tick(now){
     const intro = id === 'desk' && elapsed < INTRO_S && !near && S.day === 1;
     const quest = id === questId && S.part === 'morning' && !S.today.cardDone;                    // today's card: bouncing "!"
     const task = !quest && S.part === 'afternoon' && !S.today.action && !!TASK_TAG[id] && actionsFor(id).length > 0;   // afternoon places light up (the run's own: a Junior run downstairs has only the canteen)
-    const gos = !quest && isGossip(id) && (near || NPCS[id].wander.sitAge < 3), state = [near, gos, intro, quest, task].join('|'); // bubble shows 3 s after sitting down, then hides (back when you walk up)
-    if (el.dataset.state !== state) { el.dataset.state = state; el.classList.toggle('near', near); el.classList.toggle('gossip', gos); el.classList.toggle('intro', intro); el.classList.toggle('quest', quest); el.classList.toggle('task', task);
-      const label = quest ? ICON.alert : task ? TASK_TAG[id] : PEOPLE.has(id) ? (gos ? ICON.dots : 'Nói chuyện') : intro ? HOT[id].tag : HOT[id].act || HOT[id].tag;
+    const gos = !quest && isGossip(id) && (near || NPCS[id].wander.sitAge < 3), board = id === 'kpi' && Kpi.kpiShort(S), state = [near, gos, intro, quest, task, board].join('|'); // bubble shows 3 s after sitting down, then hides (back when you walk up)
+    if (el.dataset.state !== state) { el.dataset.state = state; el.classList.toggle('near', near); el.classList.toggle('gossip', gos); el.classList.toggle('intro', intro); el.classList.toggle('quest', quest); el.classList.toggle('task', task || !!board);
+      const label = quest ? ICON.alert : board ? board : task ? TASK_TAG[id] : PEOPLE.has(id) ? (gos ? ICON.dots : 'Nói chuyện') : intro ? HOT[id].tag : HOT[id].act || HOT[id].tag;
       el.innerHTML = label + (near && !gos && !quest ? '<kbd> · E / chạm</kbd>' : ''); }
     if ((PEOPLE.has(id) || HOT[id].act) && !near && !gos && !intro && !quest && !task) el.hidden = true; // no floating label; prompt only when close
     if (cutscene) el.hidden = true;                                                     // verdict scene: no prompts over the meeting
