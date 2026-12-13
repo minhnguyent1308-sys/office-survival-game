@@ -29,6 +29,15 @@
 .modal{max-height:calc(100dvh - 32px)}
 .book{height:min(680px,calc(100dvh - 32px))}
 
+/* Nút phóng to / thu nhỏ bản đồ (phong-to.js, Lily 13/12): một thẻ hai nút + −, mép phải giữa màn, nơi không HUD nào chiếm
+   (thẻ ngày giờ bên trái, nút góc trên phải, Tan làm / Chợ Trọ góc dưới phải, gợi ý và hộp thoại ở giữa dưới). */
+.hud.zoom{top:50%;transform:translateY(-50%);right:max(16px,env(safe-area-inset-right,0px))}
+.hud.zoom .card{display:flex;flex-direction:column;overflow:hidden}
+.hud.zoom .tool{width:40px;height:40px;padding:0;justify-content:center;border:0;background:none;font:800 22px/1 var(--font-display)}
+.hud.zoom .tool + .tool{border-top:1px solid var(--rule)}
+.hud.zoom .tool:disabled{color:var(--lock);cursor:default}
+.hud.zoom .tool:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+
 /* Điện thoại: chữ co lại, khung HUD và hộp thoại gọn hơn, hộp thoại dài thì cuộn bên trong thay vì tràn khỏi màn */
 @media (max-width:640px),(max-height:500px){
   :root{--chu:.7}
@@ -36,6 +45,8 @@
   .hud.tr{gap:6px}
   .hud.tr > *,.hud.br > *{height:34px}
   .tool{padding:0 10px}
+  .hud.zoom{right:max(8px,env(safe-area-inset-right,0px))}
+  .hud.zoom .tool{width:34px;height:34px;font-size:19px}
   .seg button{padding:5px 10px}
   .where{padding:6px 10px}
   .where .goal,.where .kpi,.where .event,.where .today{max-width:min(290px,calc(100vw - 56px));line-height:1.3}

@@ -9,6 +9,7 @@ import * as KC from './canh-ket-cuc.js'; // each ending's own scene: props, walk
 import * as Ho from './ho-so.js';      // player profile across runs: collection, gifts, share card, counters
 import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
 import {gonHUD} from './hud-gon.js'; // phone: compact HUD row (Lily 12/12)
+import {makeZoom} from './phong-to.js'; // zoom the map: wheel, + / −, pinch, two buttons (Lily 13/12)
 import {runMinigame, validateMinigames} from './minigames.js'; // mini-game screens; content in minigames.json  // palette, builders, characters, walk grid shared with the rented room
 
 export async function startOffice(F){
@@ -129,14 +130,14 @@ let cutscene = false; // day 40 gathering: the player is walked to their spot, i
 function walkTo(x, z, hot=null){ if (cutscene) return; if (planPath(player, x, z)) { pendingHot = hot; closeSheet();
   if (hot && !player.path.length) { pendingHot = null; openSheet(hot); } } } // already standing there: open it right away
 const goHot = id => walkTo(...hotAt(id), id);
-renderer.domElement.addEventListener('pointerdown', e => {
+const zoom = makeZoom({canvas: renderer.domElement, cam, span: 19, onTap: e => {   // a click, or a touch that was a tap (not a pinch)
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
   ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(hotMeshes, false).find(h => h.object.visible && hotActive(h.object.userData.hot));
   if (hit) { goHot(hit.object.userData.hot); return; }
   const p = new T.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) walkTo(p.x, p.z);
-});
+}});
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('button')) return;
   const k = e.key.toLowerCase();
@@ -1344,6 +1345,7 @@ function resize(){
   Object.assign(cam, {left:-f*a, right:f*a, top:f, bottom:-f}); cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
+cam.zoom = zoom.level; cam.updateProjectionMatrix();   // the zoom kept from the last scene, from the first frame
 let nearId = null, t0 = performance.now(), lastRoom = null, elapsed = 0, evIdle = 0;
 const INTRO_S = 10; // the desk label shows (bouncing) for the first 10 s, then behaves like every other spot
 const v3 = new T.Vector3();
@@ -1392,10 +1394,10 @@ function tick(now){
   const room = roomAt(pos.x, pos.z), rn = outsideAt || (room ? room.name : 'Hành lang');
   if (rn !== lastRoom) { lastRoom = rn; document.getElementById('room-name').textContent = outsideAt || F.label + ' · ' + rn; if (room) { G.recordRoom(S, room.id); afterChange(); } }
   // camera follow
-  if (camFocus) v3.copy(camFocus); else v3.set(CENTER.x + (pos.x - CENTER.x)*followK, 0, CENTER.z + (pos.z - CENTER.z)*followK);
+  const fk = zoom.follow(followK);                                         // zoomed in: the camera keeps you in frame
+  if (camFocus) v3.copy(camFocus); else v3.set(CENTER.x + (pos.x - CENTER.x)*fk, 0, CENTER.z + (pos.z - CENTER.z)*fk);
   camTarget.lerp(v3, reduce ? 1 : Math.min(1, dt*3));
-  const zoomTo = camFocus ? focusZoom() : 1;                                   // verdict scene: the meeting room fills the screen
-  if (Math.abs(cam.zoom - zoomTo) > .002) { cam.zoom += (zoomTo - cam.zoom) * (reduce ? 1 : Math.min(1, dt*2)); cam.updateProjectionMatrix(); }
+  zoom.apply(camFocus ? focusZoom() : zoom.level, dt, !!camFocus);       // verdict scene: the meeting room fills the screen; else the player's zoom
   cam.position.copy(camTarget).add(camOffset); cam.lookAt(camTarget);
   // nearest hotspot
   nearId = null; let best = 1.4;

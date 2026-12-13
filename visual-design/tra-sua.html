@@ -120,6 +120,7 @@ import * as G from './engine.js'; // same rules as tầng Intern; buying tea is 
 import * as Ho from './ho-so.js';  // player profile across runs
 import * as Wd from './world.js';  // palette, builders, characters, walk grid shared with every map
 import {gonHUD} from './hud-gon.js'; // phone: compact HUD row, same as the office floors (Lily 12/12)
+import {makeZoom} from './phong-to.js'; // zoom the map, same as the office floors (Lily 13/12)
 gonHUD();
 
 const P = Wd.P; // one palette for every map
@@ -303,14 +304,14 @@ const ray = new T.Raycaster(), ndc = new T.Vector2(), floorPlane = new T.Plane(n
 function walkTo(x, z, hot=null){ if (busy()) return; if (planPath(player, x, z)) { pendingHot = hot; closeSheet();
   if (hot && !player.path.length) { pendingHot = null; openSheet(hot); } } }
 const goHot = id => walkTo(...hotAt(id), id);
-renderer.domElement.addEventListener('pointerdown', e => {
+const zoom = makeZoom({canvas: renderer.domElement, cam, span: 10, onTap: e => {   // a click, or a touch that was a tap (not a pinch)
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
   ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(hotMeshes, false)[0];
   if (hit) { goHot(hit.object.userData.hot); return; }
   const p = new T.Vector3(); if (ray.ray.intersectPlane(floorPlane, p)) walkTo(p.x, p.z);
-});
+}});
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('button')) return;
   if (busy()) return;
@@ -490,6 +491,7 @@ function resize(){
   Object.assign(cam, {left:-f*a, right:f*a, top:f+sh, bottom:-f+sh}); cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
+cam.zoom = zoom.level; cam.updateProjectionMatrix();   // the zoom kept from the last scene, from the first frame
 let nearId = null, t0 = performance.now(), lastRoom = null;
 const v3 = new T.Vector3();
 const place = (e, x, y, z) => { v3.set(x, y, z).project(cam);
@@ -520,8 +522,10 @@ function tick(now){
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.hidden = true; }
   const room = roomAt(pos.x, pos.z), rn = room?.id === 'walk' ? 'Quán trà sữa · Vỉa hè' : 'Quán trà sữa';
   if (rn !== lastRoom) { lastRoom = rn; document.getElementById('room-name').textContent = rn; }
-  v3.set(CENTER.x + (pos.x - CENTER.x)*followK, 0, CENTER.z + (pos.z - CENTER.z)*followK);
+  const fk = zoom.follow(followK);                                         // zoomed in: the camera keeps you in frame
+  v3.set(CENTER.x + (pos.x - CENTER.x)*fk, 0, CENTER.z + (pos.z - CENTER.z)*fk);
   camTarget.lerp(v3, reduce ? 1 : Math.min(1, dt*3));
+  zoom.apply(zoom.level, dt);
   cam.position.copy(camTarget).add(camOffset); cam.lookAt(camTarget);
   // nearest hotspot + chips: the event's "!" on whoever asked you down, the way out once you are done; the rest only when close
   nearId = null; let best = 1.4;
