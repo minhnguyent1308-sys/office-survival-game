@@ -829,8 +829,40 @@
       "slot": null
     },
     {
+      "id": "tivi_cu",
+      "name": "Tivi đời cũ",
+      "price": 140,
+      "model": "tiviCu",
+      "size": [
+        0.9,
+        0.5
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí; bấm vào để xem tivi.",
+      "desc": "Tivi màn lồi trên tủ gỗ chân cao, ăng-ten tai thỏ. Chỉ bắt được kênh thời tiết, mà thế là đủ.",
+      "lines": [
+        "Bạn chỉnh ăng-ten. Hình lên được nửa, đủ xem dự báo mưa.",
+        "Tivi rè rè. Mèo ngồi xem như phim tài liệu."
+      ],
+      "slot": null
+    },
+    {
+      "id": "dong_ho_qua_lac",
+      "name": "Đồng hồ quả lắc",
+      "price": 130,
+      "model": "dongHoQuaLac",
+      "size": [
+        0.5,
+        0.35
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí; tích tắc suốt đêm.",
+      "desc": "Tủ gỗ cao gần hai mét, mặt kem, quả lắc đồng. Mỗi tiếng gõ một lần, nhắc bạn mai còn đi làm.",
+      "slot": null
+    },
+    {
       "id": "tuong_hoa_nhi",
-      "name": "Giấy dán tường hoa nhí xanh cổ vịt",
+      "name": "Giấy dán tường vàng kem hoa nhí",
       "price": 250,
       "model": "gocPhong",
       "size": [
@@ -841,12 +873,12 @@
       "floor": "junior",
       "surface": "wall",
       "colors": [
-        "#2f6f6a",
-        "#367a74"
+        "#ecd6a6",
+        "#f1dfb8"
       ],
       "pattern": "hoa",
-      "accent": "#e0ac4a",
-      "desc": "Nền xanh cổ vịt, hoa nhí vàng mù tạt. Giống nhà bà ngoại, theo nghĩa tốt.",
+      "accent": "#dcbf86",
+      "desc": "Vàng kem như ảnh phim cũ, hoa nhí rải thưa cùng tông. Nhìn như nhà bà ngoại, nhưng sáng sủa hơn.",
       "perk": "Đổi màu hai bức tường của phòng đang ở. Mua rồi thì đổi qua lại lúc nào cũng được.",
       "slot": null
     },
@@ -985,7 +1017,7 @@
     },
     {
       "id": "tuong_la_nhiet_doi",
-      "name": "Giấy dán tường lá nhiệt đới",
+      "name": "Sơn xanh bạc hà lá nhạt",
       "price": 250,
       "model": "gocPhong",
       "size": [
@@ -996,11 +1028,11 @@
       "floor": "junior",
       "surface": "wall",
       "colors": [
-        "#2c5e43",
-        "#33684b"
+        "#d9eadb",
+        "#e3f0e3"
       ],
       "pattern": "la",
-      "desc": "Xanh rừng đậm, lá cọ lá chuối nhạt hơn. Mở mắt ra như đang ở resort, đóng mắt lại thì nghe tiếng xe máy.",
+      "desc": "Xanh bạc hà nhạt, vài chiếc lá mờ như in chìm. Để cây trong phòng làm nhân vật chính.",
       "perk": "Đổi màu hai bức tường của phòng đang ở. Mua rồi thì đổi qua lại lúc nào cũng được.",
       "slot": null
     },
@@ -1086,8 +1118,37 @@
       "slot": null
     },
     {
-      "id": "tuong_caro_do",
-      "name": "Giấy dán tường caro đỏ",
+      "id": "tuan_loc",
+      "name": "Tuần lộc gỗ",
+      "price": 90,
+      "model": "tuanLoc",
+      "size": [
+        0.85,
+        0.35
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí.",
+      "desc": "Tuần lộc gỗ thông, quàng khăn đỏ, mũi đỏ. Không kéo được xe, nhưng đứng rất có tâm.",
+      "slot": null
+    },
+    {
+      "id": "tham_tuyet",
+      "name": "Thảm lông trắng tuyết",
+      "price": 100,
+      "model": "thamTuyet",
+      "size": [
+        2.0,
+        1.6
+      ],
+      "category": "trang_tri",
+      "flat": true,
+      "perk": "Trải sàn; đi lên được.",
+      "desc": "Thảm lông trắng có hoa tuyết xanh nhạt. Tuyết duy nhất không tan ở Sài Gòn.",
+      "slot": null
+    },
+    {
+      "id": "tuong_hong_tuyet",
+      "name": "Giấy dán tường hồng phấn chấm tuyết",
       "price": 250,
       "model": "gocPhong",
       "size": [
@@ -1098,11 +1159,11 @@
       "floor": "junior",
       "surface": "wall",
       "colors": [
-        "#a8323a",
-        "#b23a40"
+        "#f0d5cf",
+        "#f5dfda"
       ],
-      "pattern": "caro",
-      "desc": "Caro đỏ sọc xanh rêu, như áo sơ mi mùa đông. Cả phòng như tấm thiệp.",
+      "pattern": "cham",
+      "desc": "Hồng phấn ấm, chấm trắng li ti như tuyết rơi. Nhẹ nhàng để cây thông và lò sưởi nổi bật.",
       "perk": "Đổi màu hai bức tường của phòng đang ở. Mua rồi thì đổi qua lại lúc nào cũng được.",
       "slot": null
     }

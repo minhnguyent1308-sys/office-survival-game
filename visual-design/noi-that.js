@@ -329,6 +329,37 @@ export const MODELS = {
     shell.scale.set(1, 1.3, 1); shell.rotation.y = Math.PI*3/4; shell.position.set(.45, .95, .45); shell.castShadow = true; g.add(shell);
     cyl(.45, .72, .47, .33, .33, .1, '#5fb36a', {seg: 22}); box(.25, .25, .8, .4, .14, .3, '#7cc58a', {round: .06});
   },
+  // Hoài cổ: old CRT television on a low cabinet, rabbit-ear antenna, a faint blue glow on the glass
+  tiviCu(g, mat){ const {box, cyl} = kitFor(g, mat), wal = '#6b4226';
+    [[.04, .04], [.8, .04], [.04, .42], [.8, .42]].forEach(([x, z]) => box(x, z, 0, .06, .06, .18, wal, {round: 0}));
+    box(0, 0, .18, .9, .5, .34, wal, {round: .03}); box(.06, .49, .24, .37, .02, .22, '#8a5a36', {round: .01, cast: false}); box(.47, .49, .24, .37, .02, .22, '#8a5a36', {round: .01, cast: false});
+    box(.12, .04, .52, .66, .44, .5, '#d9c7a3', {round: .06});
+    box(.17, .48, .58, .42, .02, .36, null, {round: .03, cast: false, material: glow(mat, '#7fa8b8', .35)});
+    box(.63, .48, .62, .1, .02, .3, '#8a5a36', {round: .01, cast: false}); [.72, .82].forEach(y => cyl(.68, y, .5, .025, .025, .02, '#3b2416', {seg: 10}).rotation.x = Math.PI/2);
+    [-.5, .5].forEach(a => { const r = cyl(.45 + a*.25, 1.2, .26, .006, .006, .45, '#9aa0a8', {seg: 4}); r.rotation.z = -a*.9; });
+  },
+  // Hoài cổ: grandfather clock, walnut case, cream face, brass pendulum behind glass
+  dongHoQuaLac(g, mat){ const {box, cyl, ball} = kitFor(g, mat), wal = '#6b4226';
+    box(0, 0, 0, .5, .35, .3, wal, {round: .02}); box(.05, .03, .3, .4, .3, 1.25, wal, {round: .02}); box(0, 0, 1.55, .5, .35, .42, wal, {round: .03}); box(.08, .05, 1.97, .34, .28, .06, '#8a5a36', {round: .02});
+    const face = cyl(.25, 1.76, .36, .15, .15, .02, '#f3e3c3', {seg: 28, cast: false}); face.rotation.x = Math.PI/2;
+    box(.24, .37, 1.76, .02, .01, .1, P.ink, {round: 0, cast: false}); box(.24, .37, 1.75, .08, .01, .02, P.ink, {round: 0, cast: false});
+    box(.1, .33, .45, .3, .02, .95, null, {round: 0, cast: false, material: new T.MeshStandardMaterial({color: '#cfe6ee', transparent: true, opacity: .25, roughness: .05, depthWrite: false})});
+    cyl(.25, 1.05, .26, .008, .008, .6, '#c9a24a', {seg: 4}); ball(.25, .72, .26, .07, '#e0b84f', [1, 1, .3]);
+  },
+  // Giáng sinh: wooden reindeer, a red scarf and a red nose
+  tuanLoc(g, mat){ const {box, cyl, ball} = kitFor(g, mat), w = '#b9874f', d = '#8a5a36';
+    [[.1, .06], [.1, .24], [.52, .06], [.52, .24]].forEach(([x, z]) => box(x, z, 0, .06, .06, .38, d, {round: .01}));
+    box(.06, .04, .36, .56, .28, .22, w, {round: .06}); box(.5, .1, .5, .12, .14, .3, w, {round: .04});
+    box(.5, .08, .78, .26, .18, .14, w, {round: .05}); ball(.78, .84, .17, .035, '#e5383b');
+    [-.06, .06].forEach(dz => { const a = cyl(.56, 1.02, .17 + dz*2, .01, .012, .22, d, {seg: 5}); a.rotation.x = dz*6;
+      const b = cyl(.6, 1.08, .17 + dz*2.6, .008, .008, .1, d, {seg: 4}); b.rotation.z = -.9; });
+    box(.47, .08, .68, .18, .18, .06, '#e5383b', {round: .02}); box(.02, .14, .5, .06, .06, .1, '#f4f1ea', {round: .03});
+  },
+  // Giáng sinh: round fluffy white rug with pale blue snowflakes
+  thamTuyet(g, mat){ const {cyl, box} = kitFor(g, mat), f = {cast: false};
+    const r = cyl(1.0, .01, .8, .78, .78, .025, '#fbfaf6', {seg: 40, ...f}); r.scale.set(1.25, 1, 1);
+    [[.55, .5], [1.4, .45], [1.0, .95], [.45, 1.1], [1.55, 1.1]].forEach(([x, z]) => [0, 1, 2].forEach(k => { const s = box(x - .09, z - .01, .02, .18, .02, .01, '#bcd7ea', {round: 0, ...f}); s.rotation.y = k*Math.PI/3; }));
+  },
   // Rừng: bird of paradise, tall paddle leaves fanning up from a dark pot
   cayThienDieu(g, mat){ const {cyl, ball} = kitFor(g, mat);
     cyl(.3, .2, .3, .24, .19, .4, '#3b3b3b'); cyl(.3, .41, .3, .22, .22, .02, '#6b4a2f');
@@ -430,12 +461,10 @@ export function surfaceTexture(item, w, h, k = 16, side = 0){
   if (item.pattern === 'cham') { x.fillStyle = '#ffffff'; for (let i = 0; i < c.width; i += u*2) for (let j = (i/(u*2)) % 2 ? u : 0; j < c.height; j += u*2) x.fillRect(i, j, Math.max(1, u >> 1), Math.max(1, u >> 1)); }
   if (item.pattern === 'van_go') for (let j = 0; j < c.height; j += u) for (let i = 0; i < c.width; i += u*4) { x.fillStyle = ((i/(u*4) + j/u) % 2) ? b : a; x.fillRect(i + ((j/u) % 2) * u*2, j, u*4, u); }
   if (item.pattern === 'gach') for (let i = 0; i < c.width; i += u*2) for (let j = 0; j < c.height; j += u*2) { x.fillStyle = ((i + j)/(u*2)) % 2 ? b : a; x.fillRect(i, j, u*2, u*2); }
-  if (item.pattern === 'hoa') { const f = item.accent || '#d9a441'; for (let i = 0; i < c.width; i += u*4) for (let j = ((i/(u*4)) % 2) * u*2; j < c.height; j += u*4) {   // small flowers (Hoài cổ)
-    x.fillStyle = f; x.fillRect(i - u/4, j, u, Math.max(1, u >> 1)); x.fillRect(i, j - u/4, Math.max(1, u >> 1), u); x.fillStyle = '#f3e3c3'; x.fillRect(i, j, Math.max(1, u >> 1), Math.max(1, u >> 1)); } }
-  if (item.pattern === 'la') { const ls = [shade(base, .6), shade(base, .3)]; for (let i = 0; i < c.width; i += u*3) for (let j = 0; j < c.height; j += u*3) {   // leaves (Rừng)
-    const o = ((i*7 + j*3)/(u*3)) % 3; x.fillStyle = ls[o % 2]; x.save(); x.translate(i + u*1.5, j + u*1.5); x.rotate(o*1.1 - 1); x.beginPath(); x.ellipse(0, 0, u*1.3, u*.55, 0, 0, 7); x.fill(); x.restore(); } }
-  if (item.pattern === 'caro') { x.fillStyle = 'rgba(30,70,45,.55)'; for (let i = 0; i < c.width; i += u*4) { x.fillRect(i, 0, u, c.height); x.fillRect(0, i, c.width, u); }   // tartan (Giáng sinh)
-    x.fillStyle = 'rgba(255,240,210,.5)'; for (let i = u*2; i < Math.max(c.width, c.height); i += u*4) { x.fillRect(i, 0, Math.max(1, u >> 2), c.height); x.fillRect(0, i, c.width, Math.max(1, u >> 2)); } }
+  if (item.pattern === 'hoa') { const f = item.accent || shade(base, -.12); for (let i = u*2; i < c.width; i += u*6) for (let j = ((i/(u*6)) % 2 ? u*3 : 0) + u*2; j < c.height; j += u*6) {   // sparse small flowers, close to the base colour (Hoài cổ)
+    x.fillStyle = f; x.fillRect(i - (u >> 1), j, u, Math.max(1, u >> 1)); x.fillRect(i, j - (u >> 1), Math.max(1, u >> 1), u); } }
+  if (item.pattern === 'la') { const l = item.accent || shade(base, -.07); x.fillStyle = l; for (let i = 0; i < c.width; i += u*6) for (let j = ((i/(u*6)) % 2) * u*3; j < c.height; j += u*6) {   // sparse faint leaves (Rừng)
+    x.save(); x.translate(i + u*3, j + u*3); x.rotate((i + j) % 3 - 1); x.beginPath(); x.ellipse(0, 0, u*1.2, u*.45, 0, 0, 7); x.fill(); x.restore(); } }
   if (item.pattern === 'tham') for (let i = 0; i < c.width; i++) for (let j = 0; j < c.height; j++) if ((i*7 + j*13) % 5 === 0) { x.fillStyle = b; x.fillRect(i, j, 1, 1); }
   const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.colorSpace = T.SRGBColorSpace; return t;
 }
