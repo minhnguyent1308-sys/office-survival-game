@@ -1,7 +1,7 @@
 // Hồ sơ người chơi (profile): what the player has collected across runs. Kept apart from the save of one run:
 // "Chơi lại" clears the run, never this. Same three-op store as the save (load / save / clear), so a server can replace it later.
 // Pure logic first (emptyProfile, sync, finish, newThisRun), then the browser store, then the collection screen.
-import {hasFlag, floorOf, FLOOR_FILES} from './engine.js';
+import {hasFlag, floorOf, FLOOR_FILES, fillName} from './engine.js';
 import {iconSvg} from './bieu-tuong.js';   // one picture per collection item; an item with none falls back to a generic one of its group
 import {feedbackNode} from './gop-y.js';
 
@@ -147,8 +147,9 @@ export async function open({badges = [], store = new BrowserProfileStore()} = {}
 // Every list: [{id, key, name, line?}] built from the game data of one floor, in the order the data has them. id: the data's own id
 // (its picture, its hint); key: the id in the profile (floorPrefix). Floor 1: danh-gia.json endings + early; tầng Junior:
 // danh-gia-junior.json endings (the 7 an invitation brings) + forced (burnout, fired).
-export function catalogue(rv, cards, floor = null) {
-  const ns = floorPrefix(floor), it = (id, name, line) => ({id, key: ns + id, name, line});
+// s (optional): the run whose name and Giới tính fill {ten} / {anh_chi} in titles and hints
+export function catalogue(rv, cards, floor = null, s = null) {
+  const ns = floorPrefix(floor), it = (id, name, line) => ({id, key: ns + id, name: fillName(name, s), line: fillName(line, s)});
   const item = c => it(c.id, c.title, c.intro);
   const byType = t => cards.filter(c => c.type === t && !c.event).map(item);   // event cards have their own list
   const ofEvent = cards.filter(c => c.event).map(item);
@@ -209,11 +210,11 @@ function moreNode(p, h, context) {
 }
 // wrap: the page's empty, hidden <div class="cat-wrap">. The book closes with × or Escape; the page reads wrap.hidden to pause the game meanwhile.
 // floor: the run's floor; the book shows that floor's collection (an upper floor names itself in the title).
-export function openCollection(wrap, p, rv, cards, runId = null, h = null, context, floor = null) {
+export function openCollection(wrap, p, rv, cards, runId = null, h = null, context, floor = null, s = null) {
   css();
   const tabList = h ? [...TABS, {name: 'Góp ý', more: true}] : TABS;
   let more = null;   // built once, so a half-written note survives switching tabs
-  const cat = catalogue(rv, cards, floor), isNew = (k, key) => runId && p.seen[keyOf(k, key)] === runId;
+  const cat = catalogue(rv, cards, floor, s), isNew = (k, key) => runId && p.seen[keyOf(k, key)] === runId;
   const hints = {...Object.fromEntries(rv.endings.filter(e => e.hint).map(e => [e.id, e.hint])), ...rv.collection?.hints};   // tầng Junior: each ending carries its hint
   const st = {tab: 0, sec: -1, sel: null};   // sec -1 = every list of the tab
   const book = mk('div', 'book'), tabs = mk('nav', 'tabs'), page = mk('div', 'page card'), x = mk('button', 'x', '×');
