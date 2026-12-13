@@ -114,8 +114,7 @@ export function build(k){
   box(15.6, 8.3, 0, 2.8, .5, 1.2, P.woodDark, {block:true});               // filing cabinets
   plant(19.0, 17.0, 1.1); plant(.4, 17.2, .8);                             // the big plant in the corner (anh Tùng's spot)
 
-  /* stairwell: exit sign, steps going down, a rail */
-  sign(22.05, 13.5, 1.9, .04, 1.6, .45, 'LỐI THOÁT HIỂM', P.green, '#fff', 0, 60, 640, 160);
+  /* stairwell: steps going down, a rail */
   for (let i = 0; i < 6; i++) box(24.2, 9.6 + i * .9, 0, 3.4, .9, .6 - i * .1, CEMENT[i % 2], {round:0, block:true});   // steps, lower towards the front
   box(24.05, 9.6, 0, .08, 5.4, 1.0, P.metalDark, {round:.02});
   box(22.6, 16.2, 0, 1.2, .5, .45, P.wood, {block:true});                  // a bench on the landing
