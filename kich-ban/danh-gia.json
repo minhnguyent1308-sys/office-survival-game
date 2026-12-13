@@ -218,7 +218,25 @@
         ]
       },
       "verdict": "Khách mời bạn về công ty họ, lương cao hơn, yêu cầu cũng \"cao hơn\".",
-      "scene": "Ngày đầu ở công ty mới. Sếp mới, tức vị khách cũ, nhắn lúc 17:55: \"Em xem giúp anh file này nhé, không gấp đâu.\""
+      "scene": "Ngày đầu ở công ty mới. Sếp mới, tức vị khách cũ, nhắn lúc 17:55: \"Em xem giúp anh file này nhé, không gấp đâu.\"",
+      "canh": {
+        "spot": "cong_ty_moi",
+        "when": "Ngày đầu ở công ty mới",
+        "time": "17:55",
+        "people": [
+          "client"
+        ],
+        "props": [],
+        "beats": [
+          {
+            "text": "Ngày đầu ở công ty mới."
+          },
+          {
+            "who": "client",
+            "text": "Sếp mới, tức vị khách cũ, nhắn lúc 17:55: \"Em xem giúp anh file này nhé, không gấp đâu.\""
+          }
+        ]
+      }
     },
     {
       "id": "phu_bep",
@@ -398,6 +416,29 @@
           "minh",
           "tung",
           "mai"
+        ]
+      },
+      "canh": {
+        "spot": "que",
+        "when": "Một tuần sau",
+        "time": "06:30",
+        "people": [],
+        "props": [
+          {
+            "id": "dien_thoai",
+            "on": "player"
+          }
+        ],
+        "beats": [
+          {
+            "text": "Một buổi sáng yên bình, gà gáy."
+          },
+          {
+            "text": "Điện thoại rung: anh Tuấn gửi một sticker."
+          },
+          {
+            "text": "Bạn không mở."
+          }
         ]
       }
     },
