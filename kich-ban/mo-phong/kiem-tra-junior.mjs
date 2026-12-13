@@ -26,6 +26,9 @@ G.useMinigames(MGD);
   ok(G.drawMinigame({day: 12, flags: [], stats: {}, close: {}, counters: {minigames: {}}}, () => 0)?.id === 'don_inbox', 'tầng Intern ngày 12 vẫn là Dọn inbox, không lẫn game tầng Junior'); }
 const BD = fs.readFileSync(new URL('../../visual-design/ban-do-junior.js', import.meta.url), 'utf8');
 ok(['vy', 'khoa', 'thao', 'tung', 'linh'].every(id => new RegExp(`^  ${id}: .*intro:'`, 'm').test(BD)) && !/^  na: .*intro:/m.test(BD), 'lời chào lần đầu cho người tầng 2 (Na chào bằng lá NA_DEN)');
+{ const onMap = new Set([...BD.matchAll(/^  (\w+): +\{at:/gm)].map(m => m[1])), floorRooms = ['vy', 'pantry', 'mot1', 'junior', 'cauthang'];   // NPCS and HOT keys of ban-do-junior.js
+  const nobody = CARDS.filter(c => c.npc && floorRooms.includes(c.room) && c.ui !== 'lockscreen' && !onMap.has(c.npc)).map(c => c.id);
+  ok(!nobody.length, 'lá buổi sáng ở tầng 2 gọi ai thì người đó có mặt trên bản đồ (Lily 13/12: chị Hiền quay lại chỉ có dấu "!") ' + JSON.stringify(nobody)); }
 ok(byId('EN_CHU_TRO_JUNIOR').choices[0].label.includes('em lên tầng chứ lương em vẫn ở tầng 1'), 'câu trả giá với chủ trọ đúng bản Lily chốt 11/12');
 ok(J('cards.json').cards.every(c => !c.trigger) && G.validateCards(J('cards.json')).length === 0, 'cards.json tầng Intern vẫn hợp lệ');
 

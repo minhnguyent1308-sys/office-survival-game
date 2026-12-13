@@ -111,8 +111,11 @@ export const NPCS = {
   tung: {at:[5.4, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.tung},
   linh: {at:[8.8, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.linh},
   thao: {at:[13.4, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.thao},
+  // only on the floor the morning their card calls them (runs:[] = a guest: up by elevator, waits, back down). Lily 13/12: chị Hiền quay lại showed a "!" with nobody under it
+  hien:     {at:[10.6, 11.95], rot:Math.PI, look:Wd.NPC_LOOKS.hien, runs:[]},   // on maternity leave (HI1), back in HI2
+  sep_tong: {at:[11.3, 1.6],   rot:0,       look:Wd.NPC_LOOKS.sep_tong, runs:[]}, // comes down to look (BB3)
 };
-export const PEOPLE = ['vy','na','khoa','tung','linh','thao'];
+export const PEOPLE = ['vy','na','khoa','tung','linh','thao','hien','sep_tong'];
 // who wanders to the pantry (sits = Tám chuyện with them), or stands by the counter
 export const WANDER = {ids:['khoa','tung','linh'], room:'pantry', stand:[16.2, 1.6]};
 export const TO_3D = {};
@@ -131,6 +134,8 @@ export const HOT = {
   khoa:     {at:[2.7,16.6],  tag:'Khoa', eyebrow:'Junior cùng đợt', title:'Khoa, Junior', intro:'"Tôi là Khoa, Junior, lên cùng đợt với bạn. Tôi lập sẵn file theo dõi rồi, bạn ở dòng 2. Dòng 1 là tôi."'},
   tung:     {at:[6.1,16.6],  tag:'Anh Tùng', eyebrow:'Junior', title:'Anh Tùng', meet:'Gặp lại ở tầng 2', intro:'"Ơ, lại ngồi gần nhau à? Anh lên Junior trước em ba tháng, nên giờ anh là Junior lâu năm."'},
   linh:     {at:[9.5,16.6],  tag:'Chị Linh', eyebrow:'Senior', title:'Chị Linh', meet:'Gặp lại ở tầng 2', intro:'"Em lên tầng 2 rồi à? Thế là phải có tiệc chào mừng. Quỹ thì em góp nhé."'},
+  hien:     {at:[11.3,12.8], tag:'Chị Hiền', eyebrow:'Junior', title:'Chị Hiền', text:'"Chị về rồi đây. Để chị xem bàn chị còn không đã."'},
+  sep_tong: {at:[11.3,2.4],  tag:'Sếp tổng', eyebrow:'Ban giám đốc', title:'Sếp tổng', text:'Sếp tổng gật đầu với bạn một cái, không nói gì thêm.'},
   thao:     {at:[14.1,16.6], tag:'Chị Thảo', eyebrow:'Nhân sự', title:'Chị Thảo, Nhân sự', intro:'"Chị là Thảo, Nhân sự. Em cười đẹp đấy. Chị chỉ nói vậy thôi, chưa ghi vào đâu."'},
   elevator: {at:[11.3,1.2],  tag:'Thang máy', act:'Đi thang máy', eyebrow:'Di chuyển giữa các tầng', title:'Thang máy', elevator:true},
   pantry:   {at:[16.4,1.6],  tag:'Pantry', act:'Pha cà phê', eyebrow:'Pantry tầng 2', title:'Quầy pantry', text:'Máy pha cà phê, ấm siêu tốc và ba cái cốc không ai nhận là của mình.'},
