@@ -2,7 +2,7 @@
 // Trang tang-junior.html gọi startOffice(F) với F là module này (van-phong.js). Cùng khung, cùng góc nhìn, cùng bảng màu với tầng 1;
 // thang máy ở đúng chỗ của tầng 1 (cùng một trục thang). Luật ở engine.js, lá ở cards-junior.json, câu thoại ở cau-thoai-junior.json.
 import * as Wd from './world.js';
-import {LINES as FLOOR1_LINES, GOSSIP as FLOOR1_GOSSIP} from './ban-do-intern.js';
+import {LINES as FLOOR1_LINES, GOSSIP as FLOOR1_GOSSIP, facing} from './ban-do-intern.js';
 
 const P = Wd.P;
 export const id = 'junior', floorNo = '2', label = 'Tầng 2';
@@ -160,6 +160,11 @@ export const SPOTS = {
   mot1:    {name:'Buồng 1:1', player:{x:24.2, z:4.6, rot:Math.PI/2}, people:[{x:26.2, z:4.6, rot:-Math.PI/2}, {x:26.6, z:1.6, rot:-Math.PI/2}], focus:[25.5, 3], half:[5.5, 4.4], phoneShift:1.2, exit:[25.5, 7]},
   cauthang:{name:'Cầu thang bộ', player:{x:23.2, z:13.5, rot:Math.PI/2}, people:[{x:23.2, z:15, rot:0}], focus:[24.5, 13], half:[6, 5]},
   junior:  {name:'Khu Junior', player:{x:4.2, z:12.5, rot:Math.PI}, crowd:true, focus:[6, 12.5], half:[8, 6]},
+  // ending scenes (canh-ket-cuc.js)
+  ket_cua_so: {name:'Góc cạnh cửa sổ', player:{x:1.0, z:13.4, rot:facing(1.0, 13.4, [4.2, 11.95])}, people:[{x:4.2, z:11.95, rot:Math.PI, sit:true, y:.53}], focus:[2.6, 13.2], half:[4.6, 3.8], phoneShift:1, anchor:[.06, .95, 15.5]},   // the window goes under the wall sign's end
+  ket_pantry: {name:'Pantry', player:{x:16.0, z:4.7, rot:facing(16.0, 4.7, [16.2, 3.3])}, people:[{x:16.2, z:3.3, rot:facing(16.2, 3.3, [16.0, 4.7])}], focus:[16.6, 3.6], half:[4.4, 3.6], phoneShift:1},
+  ket_cay_goc:{name:'Cái cây góc phòng', player:{x:18.2, z:17.4, rot:Math.PI/4}, people:[{x:15.8, z:15.0, rot:facing(15.8, 15.0, [18.2, 17.4])}, {x:16.6, z:12.8, rot:facing(16.6, 12.8, [18.2, 17.4])}], focus:[17.4, 15.8], half:[4.6, 3.8], phoneShift:1},   // you left of the plant (the camera sees both)
+  thang_may:  {name:'Thang máy', focus:[9.8, -1.1], half:[1.9, 1.5], anchor:[11.3, 2.48, .105]},   // focus sits low: the screen is high on the wall
 };
 // the faint scene (burnout): who runs over
 export const FAINT_PEOPLE = ['vy','na','khoa','thao'];

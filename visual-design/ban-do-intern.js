@@ -431,7 +431,7 @@ export const afternoonPlaces = (S, G) => G.floorOf(S) !== 'intern' ? 'Buổi chi
 const VERDICT_FRONT = {boss:[19.4, 2.45], player:[19.4, 3.55]};                  // head of the room, by the TV
 const VERDICT_SEATS = [[21.3, 1.75], [22.7, 1.75], [24.1, 1.75], [25.5, 1.75], [26.95, 3], [21.3, 4.25], [22.7, 4.25]]; // back row first (the camera sees it best)
 const VERDICT_LOOK = [19.4, 3];
-const facing = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
+export const facing = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);   // the rotation that turns someone at x, z towards a point (tầng 2 uses it too)
 export const SPOTS = {
   meeting:         {name:'Phòng họp', player:{x:VERDICT_FRONT.player[0], z:VERDICT_FRONT.player[1], rot:Math.PI/2}, lead:{x:VERDICT_FRONT.boss[0], z:VERDICT_FRONT.boss[1], rot:Math.PI/2},
                     seats:VERDICT_SEATS.map(([x, z]) => ({x, z, rot:facing(x, z, VERDICT_LOOK), sit:true})), focus:[22.8, 3.1], half:[6, 5.6], phoneShift:1.4, exit:[27.2, 7.2]},
@@ -441,6 +441,11 @@ export const SPOTS = {
   canteen_tables:  {name:'Căng tin', player:{seat:4, y:.45}, seats:[6, 7, 8, 3].map(k => ({seat:k, y:.45})), focus:[21, 12.6], half:[8.2, 6.4], phoneShift:1.2},
   boss_room:       {name:'Phòng sếp', player:{x:4.9, z:4.3, rot:-Math.PI/2}, people:[{x:3.7, z:4.3, rot:Math.PI/2}], focus:[3.8, 3.4], half:[6.4, 5]},
   canteen_counter: {name:'Quầy cơm cô Ba', player:{x:20, z:10.5, rot:Math.PI}, people:[{keep:true}], focus:[20, 10], half:[6.4, 5]},
+  // ending scenes (canh-ket-cuc.js): where each ending happens. Explicit places, not keep: after the day-40 meeting chị Mai is still in the meeting room
+  ket_canteen:     {name:'Căng tin', player:{x:20, z:10.6, rot:Math.PI}, people:[{x:20, z:8.5, rot:0}, {x:22.2, z:10.3, rot:facing(22.2, 10.3, [20, 10.6])}], focus:[20.5, 10.2], half:[4.6, 3.8], phoneShift:1},
+  ket_cua_sep:     {name:'Cửa phòng anh Tuấn', player:{x:8.2, z:1.9, rot:facing(8.2, 1.9, [7.6, 2.8])}, lead:{x:5.6, z:3.0, rot:Math.PI/2}, people:[{x:7.6, z:2.8, rot:-Math.PI/2}], focus:[6.8, 3.1], half:[4.6, 3.8], phoneShift:1},
+  ket_le_tan:      {name:'Quầy lễ tân', player:{x:13.8, z:4.3, rot:facing(13.8, 4.3, [15.75, 2.15])}, people:[{x:15.75, z:2.15, rot:0}], focus:[15, 3], half:[4.4, 3.6], phoneShift:1},   // in front of the desk, a little to the side: both faces show
+  ket_ra_sanh:     {name:'Sảnh', player:{x:11.0, z:2.3, rot:facing(11.0, 2.3, [9.7, .6])}, people:[], focus:[10.8, 2.2], half:[4.2, 3.4], phoneShift:1},   // by the elevator, looking at the plant in the corner
   // partner slots (placements.json): only an anchor on the wall, no scene
   bang_tin_sanh:   {name:'Bảng tin ở sảnh', anchor:[13.6, 2.2, .1]},
 };
