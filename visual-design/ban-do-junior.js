@@ -1,19 +1,29 @@
 // Bản đồ tầng 2 (khu Junior, phòng chị Vy, pantry, buồng 1:1, cầu thang bộ): phòng, đồ đạc, người, điểm bấm.
-// Trang tang-junior.html gọi startOffice(F) với F là module này (van-phong.js). Cùng khung, cùng góc nhìn, cùng bảng màu với tầng 1;
+// Trang tang-junior.html gọi startOffice(F) với F là module này (van-phong.js). Cùng khung, cùng góc nhìn với tầng 1, màu riêng (LOOK, Lily 13/12);
 // thang máy ở đúng chỗ của tầng 1 (cùng một trục thang). Luật ở engine.js, lá ở cards-junior.json, câu thoại ở cau-thoai-junior.json.
 import * as Wd from './world.js';
 import {LINES as FLOOR1_LINES, GOSSIP as FLOOR1_GOSSIP, facing} from './ban-do-intern.js';
+import * as T from 'three';
+import * as NT from './noi-that.js';
 
 const P = Wd.P;
 export const id = 'junior', floorNo = '2', label = 'Tầng 2';
 export const runs = ['junior'];
 export const W = 28, D = 18; // same footprint as tầng 1
+/* Tầng 2's own look (Lily 13/12, "tầng Junior đơn điệu, chẳng khác tầng Intern": chosen from three looks, "nhiệt đới hiện đại"):
+   deep emerald walls, white half walls with an emerald top, a soft cement floor everywhere except chị Vy's wooden floor (one step darker: the first one glared),
+   mustard chairs, black desk legs, plants on every wall top, a mint neon around the floor's name. Keys of world.js P, read by makeOffice (k.C). */
+export const LOOK = {wallL:'#2f8a70', wallB:'#f4f7f4', trim:'#2f8a70', half:'#ffffff', partition:'#ffffff', wood:'#dcb98c', woodDark:'#34393f',
+  chair:'#ffc23d', stool:'#ff7a59', hallA:'#dde2de', hallB:'#d0d7d2'};
+const CEMENT = [LOOK.hallA, LOOK.hallB];   // one floor for the whole storey (Lily 13/12): rooms and corridor alike
+// the decor's own colours: leaves (planters, the green island), planter troughs, the wall slogan, the blackboard, the neon, flowers
+const DECOR = {leaves:['#3f8f4f', '#56a95e', '#2f7a43'], pot:'#34393f', sign:['#ffc23d', '#1f3d35'], board:['#23272b', '#ffffff'], neon:'#7dffc8', flowers:['#ff7a9a', '#ffc23d', '#ff9a5a', '#c7a2ff']};
 export const ROOMS = [
-  {id:'vy',       name:'Phòng chị Vy',   x0:0,  z0:0, x1:7,  z1:6,  tiles:['#cfd9e8', '#c2cfe1']},
-  {id:'pantry',   name:'Pantry',         x0:14, z0:0, x1:21, z1:6,  tiles:[P.tileA, P.tileB]},
-  {id:'mot1',     name:'Buồng 1:1',      x0:23, z0:0, x1:W,  z1:6,  tiles:[P.floorA, P.floorB]},
-  {id:'junior',   name:'Khu Junior',     x0:0,  z0:8, x1:20, z1:D,  tiles:[P.floorA, P.floorB]},
-  {id:'cauthang', name:'Cầu thang bộ',   x0:22, z0:8, x1:W,  z1:D,  tiles:['#d9d4cc', '#cfc9bf']},
+  {id:'vy',       name:'Phòng chị Vy',   x0:0,  z0:0, x1:7,  z1:6,  tiles:['#dcb98c', '#d2ad7f'], pattern:'plank'},
+  {id:'pantry',   name:'Pantry',         x0:14, z0:0, x1:21, z1:6,  tiles:CEMENT},
+  {id:'mot1',     name:'Buồng 1:1',      x0:23, z0:0, x1:W,  z1:6,  tiles:CEMENT},
+  {id:'junior',   name:'Khu Junior',     x0:0,  z0:8, x1:20, z1:D,  tiles:CEMENT},
+  {id:'cauthang', name:'Cầu thang bộ',   x0:22, z0:8, x1:W,  z1:D,  tiles:CEMENT},
 ];
 // rooms of tầng 1 that cards on this floor name (the elevator takes you there)
 export const OTHER_ROOMS = {lobby:'sảnh tầng 1', canteen:'căng tin tầng 1'};
@@ -23,13 +33,13 @@ export const ELEV = [11.3, .7];
 
 /* ---------- 3D: walls, rooms, furniture (world.js makeKit + makeOffice) ---------- */
 export function build(k){
-  const {mat, box, sign, plant, blockers, halfWall, glassWall, gate, desk, officeChair, roundTable} = k, seats = [];
+  const {C, mat, box, sign, plant, blockers, halfWall, glassWall, gate, desk, officeChair, roundTable} = k, seats = [];
   k.floorSlabs({W, D, rooms:ROOMS, slabs:[[7, 0, 14, 6], [21, 0, 23, 6], [0, 6, W, 8], [20, 8, 22, D], [22, 8, W, D], /* rooms that open later */ [0, 0, 7, 6], [14, 0, 21, 6], [23, 0, W, 6], [0, 8, 20, D]]});
   /* outer walls (cutaway: only the two far walls), split where a room opens later so a closed room's wall stays */
-  box(-.25, -.25, 0, .25, D + .25, 3, P.wallL, {round:0, block:true});
-  box(0, -.25, 0, W, .25, 3, P.wallB, {round:0, block:true, shell:true});
-  box(-.25, -.25, 3, .25, D + .25, .08, P.trim, {round:0}); box(0, -.25, 3, W, .25, .08, P.trim, {round:0, shell:true});
-  box(0, 0, 0, .04, D, .14, P.woodDark, {round:0, cast:false}); box(0, 0, 0, W, .04, .14, P.woodDark, {round:0, cast:false, shell:true});
+  box(-.25, -.25, 0, .25, D + .25, 3, C.wallL, {round:0, block:true});
+  box(0, -.25, 0, W, .25, 3, C.wallB, {round:0, block:true, shell:true});
+  box(-.25, -.25, 3, .25, D + .25, .08, C.trim, {round:0}); box(0, -.25, 3, W, .25, .08, C.trim, {round:0, shell:true});
+  box(0, 0, 0, .04, D, .14, C.woodDark, {round:0, cast:false}); box(0, 0, 0, W, .04, .14, C.woodDark, {round:0, cast:false, shell:true});
   /* room dividers */
   // chị Vy's room: glass like anh Tuấn's room downstairs, door on its right side (z 2..4)
   glassWall(6.95, 0, 7.05, 2); glassWall(6.95, 4, 7.05, 6.05); glassWall(0, 5.95, 7.05, 6.05);
@@ -69,8 +79,17 @@ export function build(k){
   box(15.0, .2, .96, .6, .5, .55, P.dark, {round:.04}); box(15.1, .62, 1.1, .4, .06, .12, P.red, {round:.02});   // coffee machine
   box(16.2, .25, .96, .3, .3, .35, P.metal, {round:.08});                                                        // kettle
   [[17.0, P.red], [17.35, P.yellow], [17.7, P.green]].forEach(([x, c]) => box(x, .3, .96, .22, .22, .26, c, {round:.05}));   // mugs
-  box(19.4, .1, 0, .9, .8, 1.9, P.metal, {block:true}); box(19.4, .9, 1.22, .9, .02, .03, P.metalDark, {round:0, cast:false});
-  box(19.6, .92, .8, .18, .01, .18, P.yellow, {round:0, cast:false});                                            // sticky note on the fridge
+  // the fridge (Lily 13/12, "tủ đỏ xịn sò, dán nhiều sticker"): a red retro fridge, same footprint; freezer line, chrome handles, a small display, stickers on the front and the side
+  box(19.4, .1, .06, .9, .8, 1.84, '#e63946', {block:true, round:.1}); box(19.45, .15, 0, .8, .7, .08, P.dark, {round:.02});   // body on a dark plinth
+  box(19.42, .9, 1.3, .86, .015, .025, '#a8202c', {round:0, cast:false});                                                // freezer line
+  [[19.52, .4, .25], [19.52, 1.4, .45]].forEach(([x, y, h]) => box(x, .9, y, .05, .06, h, '#e9edf2', {round:.02, material:mat('#e9edf2', {metalness:.7, roughness:.25})}));   // chrome handles
+  box(19.95, .905, 1.45, .25, .01, .12, P.ink, {round:0, cast:false}); box(19.98, .91, 1.48, .1, .01, .06, LOOK.chair, {round:0, cast:false, material:mat('#7dffc8', {emissive:'#7dffc8', emissiveIntensity:1})});   // display
+  // stickers: [x or z, y, w, h, colour] on the front (+z) and the side (+x)
+  [[19.75, 1.65, .16, .16, P.yellow], [20.0, 1.72, .14, .1, '#7dffc8'], [19.65, 1.05, .2, .12, '#c7a2ff'], [19.95, .95, .14, .14, '#ffffff'], [20.05, 1.15, .12, .18, P.sky], [19.7, .55, .18, .14, '#ff9ac1'], [19.98, .7, .16, .12, P.green], [19.8, .3, .14, .1, '#ffc23d']]
+    .forEach(([x, y, w, h, c]) => box(x, .905, y, w, .01, h, c, {round:0, cast:false}));
+  [[.25, 1.6, .18, .16, '#ffffff'], [.55, 1.4, .16, .2, P.yellow], [.3, 1.05, .2, .14, '#7dffc8'], [.6, .8, .14, .14, '#c7a2ff'], [.35, .45, .18, .12, '#ff9ac1'], [.62, .3, .12, .16, P.sky]]
+    .forEach(([z, y, w, h, c]) => box(20.305, .1 + z, y, .01, w, h, c, {round:0, cast:false}));
+  box(19.6, .905, 1.25, .18, .012, .18, P.yellow, {round:0, cast:false});                                         // the sticky note, still there
   roundTable(17.6, 3.6, seats);
   plant(20.3, 5.2, .7);
 
@@ -82,10 +101,10 @@ export function build(k){
   for (const [dx, h] of [[0, 1.2], [.15, 1.0], [.3, 1.3], [.1, .9]]) box(27.25 + dx, .45, .4, .08, .1, h, P.green, {round:.03});   // lưỡi hổ leaves
 
   /* khu Junior: your desk with Na's next to it (NA_DEN), Khoa and anh Tùng across, chị Hiền's empty desk, the front row */
-  sign(0, 9.2, 1.6, .05, 4.6, .7, 'Ở ĐÂY NGƯỜI TA KHÔNG NHỜ, NGƯỜI TA GIAO', P.blue, '#fff', 0, 52, 1024, 160);
+  sign(0, 9.2, 1.6, .05, 4.6, .7, 'Ở ĐÂY NGƯỜI TA KHÔNG NHỜ, NGƯỜI TA GIAO', DECOR.sign[0], DECOR.sign[1], 0, 44, 1024, 160);
   desk(3.2, 10.5, 1, {mine:true}); desk(5.2, 10.5, 1);
   box(5.6, 10.6, .92, .2, .2, .22, '#ff8fb1', {round:.05});                 // Na's cup
-  box(3.2, 10.4, 0, 4, .1, 1.35, P.partition, {round:.02, block:true});
+  box(3.2, 10.4, 0, 4, .1, 1.35, C.partition, {round:.02, block:true});
   desk(3.2, 9.4, -1, {chair:false}); desk(5.2, 9.4, -1, {chair:false});
   desk(9.6, 10.5, 1); box(10.0, 10.65, .92, .35, .35, .4, P.red, {round:.1}); box(10.05, 10.7, 1.3, .25, .25, .2, P.yellow, {round:.08});   // chị Hiền's desk: flowers
   desk(1.0, 14.4, 1); box(2.6, 14.5, .92, .3, .3, .06, P.paper, {round:0});
@@ -97,10 +116,66 @@ export function build(k){
 
   /* stairwell: exit sign, steps going down, a rail */
   sign(22.05, 13.5, 1.9, .04, 1.6, .45, 'LỐI THOÁT HIỂM', P.green, '#fff', 0, 60, 640, 160);
-  for (let i = 0; i < 6; i++) box(24.2, 9.6 + i * .9, 0, 3.4, .9, .6 - i * .1, i % 2 ? '#cfc9bf' : '#d9d4cc', {round:0, block:true});   // steps, lower towards the front
+  for (let i = 0; i < 6; i++) box(24.2, 9.6 + i * .9, 0, 3.4, .9, .6 - i * .1, CEMENT[i % 2], {round:0, block:true});   // steps, lower towards the front
   box(24.05, 9.6, 0, .08, 5.4, 1.0, P.metalDark, {round:.02});
   box(22.6, 16.2, 0, 1.2, .5, .45, P.wood, {block:true});                  // a bench on the landing
+  decor(k);
   return {doors:[doorL, doorR], seats};
+}
+
+/* ---------- Cửa sổ, bảng đen, cây xanh, hoa, giá sách, góc tiếp khách, góc cạnh bàn bạn (Lily 13/12): only on free ground (walls, wall tops, corners, desk tops, dead corners);
+   every path, seat and person stays where it was ---------- */
+function decor(k){
+  const L = DECOR;
+  const {C, box, sign, mat, scene, blockers} = k;
+  const put = (model, size, x, z, rot = 0, y = 0, block = false, opts = {}) => { const it = NT.placeItem(scene, mat, {id:model, model, size}, {x, z, rot}, opts); it.g.position.y += y; if (block) blockers.push(it.rect); return it; };
+  const leaf = (x, y, z, r, c) => { const m = new T.Mesh(new T.IcosahedronGeometry(r, 0), mat(c)); m.position.set(x, y, z); m.castShadow = true; scene.add(m); };
+  // windows on the back wall: daylight, sky-blue glass in white frames (vy's room, pantry, 1:1 booth)
+  const sky = mat('#bfe9ff', {emissive:'#bfe9ff', emissiveIntensity:.35});
+  const win = (x0, x1, y0 = 1.0, y1 = 2.6) => { box(x0, .26, y0, x1 - x0, .02, y1 - y0, null, {round:0, cast:false, material:sky});
+    box(x0 - .06, .26, y0 - .06, x1 - x0 + .12, .05, .06, '#ffffff', {round:0, cast:false}); box(x0 - .06, .26, y1, x1 - x0 + .12, .05, .06, '#ffffff', {round:0, cast:false});
+    for (let x = x0 - .06; x <= x1 + .01; x += (x1 - x0) / Math.round((x1 - x0) / 1.1)) box(x, .26, y0, .06, .05, y1 - y0, '#ffffff', {round:0, cast:false}); };
+  win(1.0, 3.9); win(14.6, 16.8, 1.25); win(23.6, 27.6);
+  // blackboard on the left wall of khu Junior, behind the front row (Lily 13/12: a board, not a moss wall): wooden frame, chalk title, chalk notes
+  box(0, 14.1, .55, .05, 3.6, 1.9, C.wood, {round:0, cast:false});
+  sign(.02, 14.2, .65, .05, 3.4, 1.7, 'KẾ HOẠCH TUẦN', L.board[0], L.board[1], 0, 56, 768, 384);
+  [[14.5, 1.25, 2.4], [14.5, 1.05, 1.8], [14.5, .85, 2.1]].forEach(([z, y, w]) => box(.08, z, y, .02, w, .04, L.board[1], {round:0, cast:false}));   // chalk lines under the title
+  // planters on the half walls: a trough on the top, low leaves (people behind stay visible)
+  const trough = (x0, z, x1) => { box(x0 + .1, z - .17, 1.11, x1 - x0 - .2, .34, .2, L.pot, {round:.04});
+    let i = 0; for (let x = x0 + .3; x < x1 - .2; x += .26, i++) { leaf(x, 1.4 + (i % 3) * .06, z + (i % 2 ? .07 : -.07), .19 + (i % 3) * .03, L.leaves[i % 3]);
+      if (i % 4 === 1) leaf(x + .05, 1.68, z, .12, L.leaves[1]); } };
+  trough(0, 8, 7); trough(13, 8, 20); trough(22, 8, W); trough(18, 6, 21);
+  // tall plants in the corners
+  put('cayLon', [.6, .6], .25, 8.3, 0, 0, true); put('cayLon', [.6, .6], 18.8, 8.25, 0, 0, true); put('cayLon', [.6, .6], 27.3, 16.9, 0, 0, true);
+  // trailing plants on the back wall (landing, pantry)
+  put('keCayRu', [1.2, .3], 12.7, .25); put('keCayRu', [1.2, .3], 17.6, .25);
+  // beside your desk (Lily 13/12, "cạnh bàn main đỡ trống"): a low drawer cabinet with the printer on it, a tall plant, a rattan basket with a blanket (for the long afternoons)
+  box(2.3, 10.55, 0, .8, .8, .68, C.woodDark, {block:true}); box(2.28, 10.53, .68, .84, .84, .04, C.wood, {round:0});
+  [.18, .4].forEach(y => box(2.32, 11.35, y, .76, .01, .03, '#9aa3ad', {round:0, cast:false}));                    // drawer lines
+  box(2.4, 10.65, .72, .6, .55, .26, '#eef1f4', {round:.04}); box(2.48, 10.62, .98, .44, .4, .03, P.dark, {round:.01});   // printer
+  box(2.52, 11.1, .82, .36, .12, .02, P.paper, {round:0, cast:false});                                                     // a page coming out
+  put('cayLon', [.6, .6], 1.5, 10.65, 0, 0, true);
+  put('gioMay', [.5, .5], .7, 11.35, 0, 0, true);
+  // a small plant on the desks of the front row and chị Thảo's
+  [[1.1, 14.45], [7.9, 14.45]].forEach(([x, z]) => put('chauCayNho', [.3, .3], x, z, 0, .92));
+  // flowers: on the front row's other desks, chị Vy's desk, the pantry counter, the 1:1 table; on the floor in chị Vy's corner and by the stairs bench
+  const flower = (x, z, y, i, big = false) => { const it = put('chauHoa', [.4, .4], x, z, 0, y, false, {flower:L.flowers[i % L.flowers.length]});
+    if (big) { it.g.scale.setScalar(1.6); blockers.push({x0:x - .12, z0:z - .12, x1:x + .52, z1:z + .52}); } };   // big: a floor pot, 1.6× (its footprint grows around its centre)
+  flower(4.45, 14.4, .92, 0); flower(13.85, 14.4, .92, 1); flower(1.55, 1.85, .62, 3); flower(18.3, .15, .96, 2); flower(25.85, 2.5, .7, 0);
+  flower(.2, 5.35, 0, 1, true); flower(24.0, 16.25, 0, 3, true);
+  // bookshelves: chị Vy's back wall (where the window stops), khu Junior's left wall by the back corner
+  put('keSach', [1.0, .35], 4.3, .25, 0, 0, true, {badges:2}); put('keSach', [1.0, .35], .05, 9.4, 1, 0, true, {badges:0});
+  // a waiting corner on the landing, under the floor's name: a low table with a vase between two armchairs (off every path: the corner left of the elevator)
+  put('banTra', [1.3, .9], 7.95, .35, 0, 0, true); flower(8.4, .55, .32, 0);
+  put('gheBanh', [.75, .7], 7.15, .4, 1, 0, true, {color:C.chair, frame:C.woodDark}); put('gheBanh', [.75, .7], 9.35, .4, 3, 0, true, {color:C.chair, frame:C.woodDark});
+  // a green island in the open front corner of khu Junior: a long planter, two tall plants (nobody walks there: the doors are at the back and the side)
+  const ix = 16.8, iz = 16.7;   // its corner: far enough to the front and right that every walk across khu Junior keeps its line
+  box(ix, iz, 0, 2.0, .9, .45, L.pot, {round:.05, block:true}); box(ix + .05, iz + .05, .45, 1.9, .8, .04, '#6b4a2f', {round:0, cast:false});
+  for (let i = 0; i < 7; i++) leaf(ix + .25 + i * .26, .62 + (i % 2) * .12, iz + .25 + (i % 3) * .18, .2, L.leaves[i % 3]);
+  put('cayLon', [.6, .6], ix + .05, iz + .15, 0, .45); put('cayLon', [.6, .6], ix + 1.35, iz + .15, 0, .45);
+  // the floor's name in light (only the looks with a neon)
+  { const g = mat(L.neon, {emissive:L.neon, emissiveIntensity:1.2});
+    for (const [x, w, y, h] of [[7.5, 2.4, 1.52, .05], [7.5, 2.4, 2.36, .05], [7.5, .05, 1.52, .89], [9.85, .05, 1.52, .89]]) box(x, .03, y, w, .03, h, null, {round:0, cast:false, material:g}); }
 }
 
 /* ---------- People ---------- */

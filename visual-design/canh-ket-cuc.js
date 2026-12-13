@@ -214,12 +214,10 @@ const facing = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
    Furniture from the rented room's shop is reused (noi-that.js). */
 const LOOK = {floor:'#f6efe6', chips:['#f4a6b4', '#9fd3c7', '#c7b7f0', '#fbd27c'], wallB:'#c9dcc0', wallL:'#e9e1cf', moss:['#5f9a5a', '#6fae5f', '#4f8a48'],
   sign:['#f6efe2', '#3f7a43'], sofa:['#d4774f', '#b45f3a'], bar:['#ffffff', P.wood], art:['#d4774f', '#5f9a5a', '#e3b23c']};
-// terrazzo: a cream floor with scattered coloured chips (a fixed pseudo-random sequence, so it looks the same every time)
+// terrazzo: a cream floor with scattered coloured chips (world.js paintFloor: the same painter as the office floors)
 function terrazzo(){
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = LOOK.floor; x.fillRect(0, 0, 256, 256);
-  let r = 7; const next = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-  for (let i = 0; i < 260; i++) { x.fillStyle = LOOK.chips[i % LOOK.chips.length]; x.beginPath(); x.ellipse(next()*256, next()*256, 2 + (i % 3), 1.5 + (i % 2), i, 0, Math.PI*2); x.fill(); }
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  Wd.paintFloor(c.getContext('2d'), 0, 0, 256, 256, {tiles:[LOOK.floor], pattern:'terrazzo', chips:LOOK.chips}, 0, 7, 64);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2); return t;
 }
 function newCompany(k, cx){

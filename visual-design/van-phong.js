@@ -65,9 +65,9 @@ Object.assign(sun.shadow.camera, {left:-21, right:21, top:21, bottom:-21, near:1
 const kit = Wd.makeKit(scene), {mat, makeChar, tagHot, blockers, hotMeshes} = kit;
 
 /* ---------- The map: walls, rooms, furniture (the floor's module), built from the shared office kit (world.js) ---------- */
-const office = Wd.makeOffice(scene, kit);
-const {doors:[doorL, doorR], seats:SEATS} = F.build({...kit, ...office});
-const OUTSIDE = KC.buildOutside({...kit, ...office, scene});   // ending scenes that leave the building (quê, công ty mới): one set, beside every floor
+const office = Wd.makeOffice(scene, kit, F.LOOK);   // the floor's own colours (ban-do-*.js LOOK), none = the shared palette
+const {doors:[doorL, doorR], seats:SEATS} = F.build({...kit, ...office, scene});
+const OUTSIDE = KC.buildOutside({...kit, ...Wd.makeOffice(scene, kit), scene});   // ending scenes that leave the building (quê, công ty mới): one set, beside every floor, in the shared palette (not the floor's LOOK)
 const GATES = office.gates;           // rooms that open later: their barriers
 const doorX = [doorL.position.x, doorR.position.x];
 
