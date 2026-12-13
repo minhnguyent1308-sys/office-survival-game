@@ -307,8 +307,8 @@ const realStore = new G.BrowserSaveStore(), saved = (await realStore.load()) || 
 // ?van-moi: a new run of this page's floor (the welcome screen's "Ván mới ở tầng 2", floor 1's "Lên tầng 2"; on floor 1, "Ván mới" over a Junior run).
 // On an upper floor it asks first when another run is still going
 const FRESH = new URLSearchParams(location.search).has('van-moi');
-const PREVIEW_ID = new URLSearchParams(location.search).get('canh');   // ?canh=<ending id>: watch that ending's scene (see PREVIEW below)
-const RUN_FLOOR = saved && !FRESH && !PREVIEW_ID ? G.floorOf(saved) : F.id, FILES = G.FLOOR_FILES[RUN_FLOOR], UP = RUN_FLOOR !== 'intern';
+const PREVIEW_ID = new URLSearchParams(location.search).get('canh');   // ?canh=<ending id>: watch that ending's scene (see PREVIEW below); &van=junior: a Junior ending staged on this floor
+const RUN_FLOOR = saved && !FRESH && !PREVIEW_ID ? G.floorOf(saved) : PREVIEW_ID && F.runs.includes(new URLSearchParams(location.search).get('van')) ? new URLSearchParams(location.search).get('van') : F.id, FILES = G.FLOOR_FILES[RUN_FLOOR], UP = RUN_FLOOR !== 'intern';
 if (!F.runs.includes(RUN_FLOOR)) { location.replace(FILES.page); await new Promise(() => {}); }   // a run that has no business on this map: back to its own floor
 const [CARD_DATA, HANDBOOK, MINIGAMES, REVIEW, RHYTHM, PLACEMENTS, OPENING, PERKS, EVENTS, TALK, FURNITURE] = await Promise.all([FILES.cards, FILES.handbook, 'minigames.json', FILES.review, FILES.rhythm, 'placements.json', 'mo-dau.json', 'than-thiet.json', 'su-kien.json', FILES.talk, UP && 'noi-that.json'].map(u => u ? fetch(u).then(r => r.json()) : null));
 const CARDS = CARD_DATA.cards;
@@ -859,7 +859,7 @@ function walkPlayer(ps){
 }
 const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 300) : ms));
 { const ends = UP ? [...REVIEW.endings, ...REVIEW.forced] : [...REVIEW.endings, ...Object.entries(REVIEW.early).map(([id, e]) => ({id, ...e}))];   // ending scenes of this run's floor, on this map
-  const bad = F.id === RUN_FLOOR ? KC.checkEndScenes(ends, SPOTS, [...Object.keys(NPCS).map(storyId), ...Object.keys(Wd.NPC_LOOKS)]) : []; if (bad.length) console.warn(`${FILES.review} canh:`, bad); }
+  const bad = KC.checkEndScenes(ends.filter(e => e.canh && (e.canh.tang || FILES.no) === F.floorNo), SPOTS, [...Object.keys(NPCS).map(storyId), ...Object.keys(Wd.NPC_LOOKS)]); if (bad.length) console.warn(`${FILES.review} canh:`, bad); }
 if (F.id === 'intern') { const bad = Pl.validatePlacements(PLACEMENTS, 'office', Object.keys(SPOTS)); if (bad.length) console.warn('placements.json:', bad); } // partner slots live on the tầng 1 map only
 const updateSlots = Pl.mountSlots({map:'office', anchorOf:id => SPOTS[id]?.anchor, layer:document.getElementById('tags'), save:() => store.save(S), project:(el, [x, y, z]) => place(el, x, y, z)});
 const gatherForVerdict = instant => meetingScene(REVIEW.gather.people, instant);
@@ -981,7 +981,11 @@ function playBeat(b, eyebrow, title, button){
 async function endScene(pre = null){
   const e = endingNow(), cv = e?.canh, sp = cv && SPOTS[cv.spot];
   if (pre) await playBeat(pre, pre.eyebrow, pre.title, 'Tiếp');
+  if (cv?.tang && cv.tang !== F.floorNo && !S.endSceneSeen) {                     // the scene is on another floor: the elevator first, the scene plays there
+    if (PREVIEW) { location.href = G.MAP_PAGES[cv.tang] + `?canh=${PREVIEW.id}&van=${RUN_FLOOR}`; return; }
+    return goFloor(cv.tang); }
   if (!sp || S.endSceneSeen) { closeSheet(); return showEnd(); }
+  if (cv.opens?.some(r => !G.roomOpen(S, r))) { for (const r of cv.opens) if (!G.roomOpen(S, r)) S.rooms.push(r); applyRooms(); }
   closeSheet(); closeModal(); questId = null; cutscene = true; player.path = []; pendingHot = null; fainted = false; player.g.rotation.x = 0;
   const where = cv.place || sp.name, eyebrow = `${cv.when || G.weekdayName(S.day)} · ${cv.time}`;
   clearEndScene();

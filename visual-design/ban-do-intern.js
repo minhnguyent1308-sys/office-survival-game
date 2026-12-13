@@ -446,6 +446,10 @@ export const SPOTS = {
   ket_cua_sep:     {name:'Cửa phòng anh Tuấn', player:{x:8.2, z:1.9, rot:facing(8.2, 1.9, [7.6, 2.8])}, lead:{x:5.6, z:3.0, rot:Math.PI/2}, people:[{x:7.6, z:2.8, rot:-Math.PI/2}], focus:[6.8, 3.1], half:[4.6, 3.8], phoneShift:1},
   ket_le_tan:      {name:'Quầy lễ tân', player:{x:13.8, z:4.3, rot:facing(13.8, 4.3, [15.75, 2.15])}, people:[{x:15.75, z:2.15, rot:0}], focus:[15, 3], half:[4.4, 3.6], phoneShift:1},   // in front of the desk, a little to the side: both faces show
   ket_ra_sanh:     {name:'Sảnh', player:{x:11.0, z:2.3, rot:facing(11.0, 2.3, [9.7, .6])}, people:[], focus:[10.8, 2.2], half:[4.2, 3.4], phoneShift:1},   // by the elevator, looking at the plant in the corner
+  // ending scenes of a Junior run, played down here (danh-gia-junior.json canh.tang "1")
+  ket_poster:      {name:'Sảnh tầng 1', player:{x:14.2, z:3.3, rot:facing(14.2, 3.3, [11.6, 3.2])}, people:[{x:10.2, z:2.6, rot:facing(10.2, 2.6, [11.6, 3.2])}, {x:12.6, z:2.5, rot:Math.PI/4}], focus:[12.2, 3.2], half:[4.2, 3.4], phoneShift:1, anchor:[11.6, 0, 3.2]},   // the standee faces the camera, chị Mai beside it, you to the right
+  ket_intern_cu:   {name:'Phòng Intern tầng 1', player:{x:4.0, z:13.2, rot:facing(4.0, 13.2, [6.2, 11.95])}, people:[{x:6.2, z:11.95, rot:facing(6.2, 11.95, [4.0, 13.2])}, {x:7.4, z:11.4, rot:facing(7.4, 11.4, [4.0, 13.2])}], focus:[5.6, 12], half:[4.4, 3.6], phoneShift:1},
+  ket_chia_tay:    {name:'Sảnh tầng 1', player:{x:14.6, z:4.5, rot:facing(14.6, 4.5, [15.75, 2.15])}, people:[{x:15.75, z:2.15, rot:0}, {x:13.1, z:4.7, rot:facing(13.1, 4.7, [14.6, 4.5])}, {x:11.3, z:1.5, rot:0}], focus:[13.6, 3], half:[5, 4], phoneShift:1},
   // partner slots (placements.json): only an anchor on the wall, no scene
   bang_tin_sanh:   {name:'Bảng tin ở sảnh', anchor:[13.6, 2.2, .1]},
 };
