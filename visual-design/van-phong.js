@@ -212,7 +212,7 @@ function openSheet(id){
       document.getElementById('sheet-eyebrow').textContent = first ? (h.meet || 'Lần đầu gặp mặt') : (h.later || '');
       document.getElementById('sheet-title').textContent = h.title; // speaker name always shows in the dialog box
       p.textContent = G.fillName(first ? h.intro + ' ' + line : line, S);
-    } else p.textContent = line;
+    } else p.textContent = G.fillName(line, S);   // tầng Junior: Na's lines say {anh_chi}
     body.appendChild(p);
     if (isGossip(id)) { document.getElementById('sheet-eyebrow').textContent = 'Chế độ tám chuyện'; NPCS[id].wander.timer = Math.max(NPCS[id].wander.timer, 6); }
     else if (NPCS[id]?.wander && NPCS[id].wander.phase !== 'desk') NPCS[id].wander.hold = 4;
@@ -571,7 +571,7 @@ function openCard(id){
   const c = G.todaysCard(S, CARDS);
   talkId = id; sheetAction(null);
   document.getElementById('sheet-eyebrow').textContent = `${G.dayName(S)} · ${c.npc ? (HOT[id3d(c.npc)]?.title || G.NPC_NAME[c.npc]) : 'Kịch bản hôm nay'}`;
-  document.getElementById('sheet-title').textContent = c.title;
+  document.getElementById('sheet-title').textContent = G.fillName(c.title, S);
   const body = document.getElementById('sheet-body');
   if (c.sceneAt === 'trasua') { body.replaceChildren(el('p', null, G.cardIntro(S, c))); sheetAction(`Xuống quán cùng ${withWhom(c.npc)}`, () => goShop(c));
     for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
@@ -821,7 +821,7 @@ async function runStage(c){
   focusOn(sp); camTarget.copy(camFocus); cam.zoom = focusZoom(); cam.updateProjectionMatrix();
   await wait(700); fadeEl.classList.remove('on'); await wait(450);
   const close = document.getElementById('sheet-close'), body = document.getElementById('sheet-body');   // 4. the story
-  document.getElementById('sheet-eyebrow').textContent = `${G.dayName(S)} · ${st.time} · ${sp.name}`; document.getElementById('sheet-title').textContent = c.title;
+  document.getElementById('sheet-eyebrow').textContent = `${G.dayName(S)} · ${st.time} · ${sp.name}`; document.getElementById('sheet-title').textContent = G.fillName(c.title, S);
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
   body.replaceChildren(el('p', null, G.cardIntro(S, c)), choiceList(c, i => {
     const res = G.chooseOption(S, c, i); afterChange();
@@ -845,7 +845,7 @@ async function showUnlockScene(u){
   const os = u.stage || u.openScene;                                               // cards.json stage (spot "meeting"); openScene = saves/data from before 15/11
   if (!G.roomOpen(S, u.unlocks)) { S.rooms.push(u.unlocks); applyRooms(); save(); }   // the room must exist to be shown; chooseOption confirms it
   const assign = await meetingScene(os.people, false), close = document.getElementById('sheet-close');
-  document.getElementById('sheet-eyebrow').textContent = os.eyebrow; document.getElementById('sheet-title').textContent = u.title;
+  document.getElementById('sheet-eyebrow').textContent = os.eyebrow; document.getElementById('sheet-title').textContent = G.fillName(u.title, S);
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
   const body = document.getElementById('sheet-body');
   body.replaceChildren(el('p', null, G.cardIntro(S, u)), choiceList(u, i => {
@@ -975,7 +975,7 @@ function showEnd(){
     el('p', 'note', Ho.summaryLine(PROFILE.p, REVIEW, CARDS, S) + (S.gift ? ` Quà mang theo: ${G.giftById(S.gift.id)?.name}${S.gift.npc ? ' (' + G.NPC_NAME[S.gift.npc] + ')' : ''}.` : '')),
     el('p', 'note', `${S.counters.actions.an_trua_co_ba || 0} bữa cơm cô Ba · ${S.counters.gossipWith.length} người cùng tám chuyện · thân nhất: ${G.NPC_NAME[closest]} (${S.close[closest]})` + (early ? ` · dừng ở ngày ${S.day}` : '')));
   const cardData = () => { const cat = Ho.catalogue(REVIEW, CARDS), e = Ho.counts(PROFILE.p, cat)[0], bd = Ho.badgeCount(PROFILE.p, cat);
-    return {name: S.name, title: end.title, verdict: early ? end.verdict : r.verdict, scene: end.scene, secret: !!end.secret, early: !!early, endDay: S.day, totalDays: G.TOTAL_DAYS, stats: S.stats, dayLog: S.dayLog,
+    return {name: S.name, title: end.title, verdict: early ? end.verdict : r.verdict, scene: G.fillName(end.scene, S), secret: !!end.secret, early: !!early, endDay: S.day, totalDays: G.TOTAL_DAYS, stats: S.stats, dayLog: S.dayLog,
       closest: {name: G.NPC_NAME[closest], value: S.close[closest]}, got: {badges: bd[0], badgesTotal: bd[1], endings: e[0], endingsTotal: e[1]},
       gift: S.gift ? G.giftById(S.gift.id)?.name : null, url: REVIEW.share?.url || ''}; };
   const text = `${G.playerName(S)} vừa chơi "Sống sót nơi công sở": ${end.title}. ${early ? end.verdict : r.verdict}` + (REVIEW.share?.url ? ' ' + REVIEW.share.url : '');
@@ -1192,7 +1192,7 @@ document.getElementById('open-friends').onclick = () => {
   modal({eyebrow:'Thân 40 mở chuyện riêng, 40 và 60 mở đặc quyền', title:'Thân thiết', nodes:[list], actions:[{label:'Đóng', onClick:closeModal}]});
 };
 const collEl = document.getElementById('collection');   // Bộ sưu tập: the so.css book, drawn by ho-so.js
-document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname}), G.floorOf(S)); };
+document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname}), G.floorOf(S), S); };
 modalWrap.addEventListener('keydown', e => { if (e.key === 'Escape' && modalEl.querySelector('.row .btn:last-child')?.textContent === 'Đóng') closeModal(); });
 
 // talking: today's card first; every talk counts for "Chào hỏi cả công ty"

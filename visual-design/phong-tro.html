@@ -588,7 +588,7 @@ function sheetAction(label, onClick){
 }
 function showSheet(id, eyebrow, title, text){
   talkId = id; sheetAction(null);
-  document.getElementById('sheet-eyebrow').textContent = eyebrow; document.getElementById('sheet-title').textContent = title;
+  document.getElementById('sheet-eyebrow').textContent = eyebrow; document.getElementById('sheet-title').textContent = G.fillName(title, S);
   document.getElementById('sheet-body').replaceChildren(el('p', null, text));
   sheet.hidden = false; document.getElementById('hint').hidden = true;
   const a = anchorOf(id); player.g.rotation.y = Math.atan2(a[0] - player.g.position.x, a[2] - player.g.position.z);
@@ -687,11 +687,11 @@ function modal({eyebrow = '', title, nodes = [], actions = [], docked = false}){
 }
 const closeModal = () => { modalWrap.hidden = true; };
 const collEl = document.getElementById('collection');   // Bộ sưu tập: the so.css book, drawn by ho-so.js
-document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname}), G.floorOf(S)); };
+document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname}), G.floorOf(S), S); };
 function choiceList(c, onPick){
   const box = el('div', 'choices');
   if (G.autoResolves(S, c)) { const b = el('button', 'choice', 'Tiếp'); b.onclick = () => onPick(0); box.appendChild(b); return box; }
-  c.choices.forEach((ch, i) => { const b = el('button', 'choice'); b.innerHTML = `<b>${'ABC'[i]}</b>`; b.append(ch.label); b.onclick = () => onPick(i); box.appendChild(b); });
+  c.choices.forEach((ch, i) => { const b = el('button', 'choice'); b.innerHTML = `<b>${'ABC'[i]}</b>`; b.append(G.fillName(ch.label, S)); b.onclick = () => onPick(i); box.appendChild(b); });
   return box;
 }
 function resultNodes(res){
@@ -711,7 +711,7 @@ function openLaptopCard(){
     const result = () => modal({eyebrow, title:c.title, nodes:resultNodes(res), actions:[{label:G.isVisit(c) ? 'Tiếp tục' : 'Gập laptop', ghost:invite, onClick:closeModal}, ...shopBtn]});
     if (!G.isVisit(c)) return result();
     closeModal(); let arrived;
-    sceneChange({eyebrow:`${G.weekdayName(S.day)} · 20:00`, title:`${G.NPC_NAME[c.npc]} ghé phòng`, sub:'Bạn chọn: ' + res.label},
+    sceneChange({eyebrow:`${G.weekdayName(S.day)} · 20:00`, title:`${G.NPC_NAME[c.npc]} ghé phòng`, sub:'Bạn chọn: ' + G.fillName(res.label, S)},
       () => { player.path = []; arrived = spawnGuest(c.npc); player.g.position.set(GS.me[0], 0, GS.me[1]); player.g.rotation.y = Math.PI/2; })
       .then(() => arrived).then(result);
   })]});

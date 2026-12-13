@@ -339,7 +339,7 @@ function sheetAction(label, onClick){
 }
 function showSheet(id, eyebrow, title, nodes){
   talkId = id; sheetAction(null);
-  document.getElementById('sheet-eyebrow').textContent = eyebrow; document.getElementById('sheet-title').textContent = title;
+  document.getElementById('sheet-eyebrow').textContent = eyebrow; document.getElementById('sheet-title').textContent = G.fillName(title, S);
   document.getElementById('sheet-body').replaceChildren(...nodes.map(n => typeof n === 'string' ? el('p', null, n) : n));
   sheet.hidden = false; document.getElementById('hint').hidden = true;
   const a = anchorOf(id); if (a[0] > -50) player.g.rotation.y = Math.atan2(a[0] - player.g.position.x, a[2] - player.g.position.z);
@@ -389,7 +389,7 @@ const modalWrap = document.getElementById('modal-wrap');
 function choiceList(c, onPick){
   const box = el('div', 'choices');
   if (G.autoResolves(S, c)) { const b = el('button', 'choice', 'Tiếp'); b.onclick = () => onPick(0); box.appendChild(b); return box; }
-  c.choices.forEach((ch, i) => { const b = el('button', 'choice'); b.innerHTML = `<b>${'ABC'[i]}</b>`; b.append(ch.label); b.onclick = () => onPick(i); box.appendChild(b); });
+  c.choices.forEach((ch, i) => { const b = el('button', 'choice'); b.innerHTML = `<b>${'ABC'[i]}</b>`; b.append(G.fillName(ch.label, S)); b.onclick = () => onPick(i); box.appendChild(b); });
   return box;
 }
 function resultNodes(res){
