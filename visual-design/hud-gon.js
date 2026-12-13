@@ -9,7 +9,7 @@ export function gonHUD(){
   const tl = document.querySelector('.hud.tl'), tr = document.querySelector('.hud.tr'); if (!tl) return;
   const mini = document.createElement('div'); mini.className = 'hud mini';
   mini.innerHTML = `<div class="card mini-bar"><button class="mini-day" aria-expanded="false" aria-label="Xem đủ thông tin ngày"><b></b><span></span></button>`
-    + `<div class="mini-st" aria-hidden="true"></div><button class="card mini-menu" aria-expanded="false" aria-label="Menu">☰<em hidden></em></button></div>`
+    + `<div class="mini-st" aria-hidden="true"></div><button class="card mini-menu" aria-expanded="false" aria-label="Menu">☰</button></div>`
     + `<button class="card mini-goal" aria-expanded="false" hidden><span></span><b>▾</b></button>`;
   tl.before(mini);
   const $ = s => mini.querySelector(s), dayBtn = $('.mini-day'), goalBtn = $('.mini-goal'), menuBtn = $('.mini-menu'), body = document.body;
@@ -32,11 +32,9 @@ export function gonHUD(){
     }
     const kpi = document.getElementById('kpi-line'), goal = txt('goal') || (kpi && !kpi.hidden ? kpi.dataset.short || kpi.textContent.trim() : '');   // KPI tuần: only where to read it (Lily 13/12)
     goalBtn.hidden = !goal; goalBtn.querySelector('span').textContent = goal;
-    // ☰: chỉ hiện khi góc phải có nút; số Sổ tay làm huy hiệu, nhấp nháy khi một nút trong đó nhấp nháy (Sổ tay cuối ván, KPI mới)
-    const tools = tr ? [...tr.children].filter(b => !b.hidden) : [], hb = document.getElementById('open-handbook');
+    // ☰: chỉ hiện khi góc phải có nút; nhấp nháy khi một nút trong đó nhấp nháy (Sổ tay cuối ván, KPI mới). Không còn huy hiệu số Sổ tay (Lily 13/12)
+    const tools = tr ? [...tr.children].filter(b => !b.hidden) : [];
     menuBtn.hidden = !tools.length;
-    const badge = menuBtn.querySelector('em'), n = hb && !hb.hidden && hb.textContent.match(/\d+\/\d+/);
-    badge.hidden = !n; badge.textContent = n ? n[0] : '';
     menuBtn.classList.toggle('flash', tools.some(b => b.classList.contains('flash')));
     // hướng dẫn chơi khoanh một thứ đang thu gọn: mở ra cho người chơi thấy; thanh chỉ số chỉ còn ở hàng gọn nên khoanh hàng gọn
     const statsRing = !!document.querySelector('#stats.coach-ring');
