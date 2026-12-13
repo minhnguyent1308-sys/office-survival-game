@@ -141,7 +141,9 @@ export function makeKit(scene){
     else [-1, 1].forEach(s => b(s*.19, .6, fz + .01, .2, .05, .02, hair, H));            // eyebrows give each face its mood
     if (clip) b(hw/2 + .08, hh - .22, .18, .08, .14, .2, clip, H);
     if (headphones) { b(0, hh + .2, 0, hw + .14, .08, .14, headphones, H); [-1, 1].forEach(s => b(s*(hw/2 + .1), .2, 0, .1, .4, .28, headphones, H)); }
-    if (chefHat) { b(0, hh, 0, hw + .02, .18, hd + .02, '#ffffff', H); b(0, hh + .18, 0, .7, .16, .62, '#f4f4f0', H); b(0, hh + .34, 0, 1.0, .24, .9, '#ffffff', H); b(0, hh + .58, 0, .7, .1, .6, '#ffffff', H); }
+    // chef hat: the band is a little wider and taller than the hair's top slab (hw + .06, .18 tall) so it wraps it whole;
+    // a band that ends at the same height leaves two top faces in one plane and they flicker grey/white as the camera moves (Lily 13/12)
+    if (chefHat) { b(0, hh, 0, hw + .1, .2, hd + .1, '#ffffff', H); b(0, hh + .2, 0, .7, .16, .62, '#f4f4f0', H); b(0, hh + .36, 0, 1.0, .24, .9, '#ffffff', H); b(0, hh + .6, 0, .7, .1, .6, '#ffffff', H); }
     if (helmet) { b(0, hh - .12, -.02, hw + .1, .32, hd + .1, helmet, H); b(0, hh + .2, -.02, hw - .1, .08, hd - .1, helmet, H); b(0, hh - .12, fz + .03, hw + .1, .06, .14, shade(helmet, .8), H); }
     flush(H);
 
