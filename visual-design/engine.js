@@ -334,6 +334,7 @@ export function requiresOk(s, req) {
   if (req.closeCount && Object.values(s.close).filter(v => v >= req.closeCount.min).length < req.closeCount.count) return false;   // "at least N people at closeness >= min"
   if (req.actions && !Object.entries(req.actions).every(([k, v]) => (s.counters.actions[k] || 0) >= v)) return false;            // "did this afternoon action at least n times"
   if (req.minDay && s.day < req.minDay) return false;                                                                                // tầng Junior
+  if (req.rooms && !req.rooms.every(r => roomOpen(s, r))) return false;                                                         // a place you know the way to (tầng Junior: trasua)
   if (req.weekActionsMax && !Object.entries(req.weekActionsMax).every(([k, v]) => weekCount(s, k) <= v)) return false;              // "at most n times this week"
   return true;
 }
@@ -678,7 +679,8 @@ export function doAction(s, id, ctx = {}, rng = Math.random) {
   return {got, line: extraNote ? line + ' ' + extraNote : line};
 }
 
-/* ---------- Quán trà sữa dưới tòa nhà (Lily 14/11): opens with the first card that has sceneAt "trasua"; then once per working day, after the morning, before going home; no afternoon turn ---------- */
+/* ---------- Quán trà sữa dưới tòa nhà (Lily 14/11): opens with the first card that has sceneAt "trasua"; then once per working day, after the morning, before going home; no afternoon turn.
+   Tầng Junior (Lily 13/12): same rule; TS_VY_KHAO has its own day (3) so every run opens it, the other TS_* cards are later visits ---------- */
 export const TEA = {
   self:      {label: 'Mua một ly cho mình',                  effects: {pin: 2}},
   colleague: {label: 'Mua một ly mang lên cho đồng nghiệp', effects: {qh: 1}},  // Quan hệ chung only, nobody's closeness
