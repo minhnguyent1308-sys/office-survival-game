@@ -449,7 +449,30 @@
         "text": "Bạn đứng dậy nói \"{anh_chi} đi lấy nước\", đi được ba bước thì nằm xuống sàn. Khoa ghi giờ vào Excel. Chị Vy gọi cấp cứu bằng một tay, tay kia vẫn cầm slide. Na gõ vào nhóm chat: \"Có ai biết sơ cứu không ạ? Em xin lỗi làm phiền.\""
       },
       "verdict": "Bạn đã xin nghỉ để về quê nuôi gà. Lần này có kinh nghiệm.",
-      "scene": "Sáng yên bình, gà gáy. Điện thoại rung: Na gửi ảnh cái cốc trên bàn cũ của bạn, kèm \"Em vẫn tưới cây hộ {anh_chi} ạ.\" Lần này bạn mở."
+      "scene": "Sáng yên bình, gà gáy. Điện thoại rung: Na gửi ảnh cái cốc trên bàn cũ của bạn, kèm \"Em vẫn tưới cây hộ {anh_chi} ạ.\" Lần này bạn mở.",
+      "canh": {
+        "spot": "que",
+        "when": "Một tuần sau",
+        "time": "06:30",
+        "people": [],
+        "props": [
+          {
+            "id": "dien_thoai",
+            "on": "player"
+          }
+        ],
+        "beats": [
+          {
+            "text": "Sáng yên bình, gà gáy."
+          },
+          {
+            "text": "Điện thoại rung: Na gửi ảnh cái cốc trên bàn cũ của bạn, kèm \"Em vẫn tưới cây hộ {anh_chi} ạ.\""
+          },
+          {
+            "text": "Lần này bạn mở."
+          }
+        ]
+      }
     },
     {
       "id": "fired",

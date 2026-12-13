@@ -89,3 +89,40 @@ export function checkEndScenes(endings, spots, people){
   }
   return bad;
 }
+
+/* ---------- Ngoài tòa nhà (Lily 13/12): one shared set for the endings that leave the building ----------
+   Built once on every floor map, far to the side of the floor (the camera only goes there for an ending scene):
+   a yard in the countryside with a chicken coop (Về quê nuôi gà) and the new company's office with its fish tank
+   (Chuyên viên sửa một chút). Returns named spots, the same shape as a map's SPOTS (outside: true = no floor name on the HUD). */
+export const OUT_X = 40;   // how far from the floor's origin the set starts (the floors are 28 wide)
+export function buildOutside(k, ox = OUT_X){
+  const {box, sign, plant, mat, desk, scene} = k;
+  const flat = (x, z, w, d, c) => box(x, z, -.02, w, d, .04, c, {round:0, cast:false});
+  // the countryside: grass, a dirt yard, a little house with a red roof, a coop, a fence, a tree, chickens
+  flat(ox - 2, -2, 11, 14, '#a8d67f'); flat(ox + .6, 2.6, 6.6, 4.4, '#e2bd86');
+  box(ox + .4, .2, 0, 4.2, 2.1, 1.7, '#f6e7c8', {round:.02}); box(ox + .2, 0, 1.7, 4.6, 2.5, .3, '#c9504a', {round:.03});
+  box(ox + 1.9, 2.28, 0, .8, .04, 1.25, P.woodDark, {round:0}); box(ox + .9, 2.28, .7, .7, .04, .55, P.sky, {round:0}); box(ox + 3.2, 2.28, .7, .7, .04, .55, P.sky, {round:0});
+  box(ox + 5.4, .6, 0, 1.7, 1.3, .8, P.wood, {round:.02}); box(ox + 5.3, .5, .8, 1.9, 1.5, .18, '#c9504a', {round:.02}); box(ox + 6.0, 1.88, 0, .5, .04, .5, P.dark, {round:0});
+  for (let i = 0; i < 10; i++) box(ox - .4 + i * .85, 7.4, 0, .12, .12, .62, '#efdcb4', {round:.02});
+  box(ox - .4, 7.42, .36, 8.2, .08, .08, '#efdcb4', {round:0});
+  plant(ox + 7.4, 3.6, 1.7); plant(ox - 1.2, 4.6, 1.2);
+  const chicken = (x, z, turn) => { const g = new T.Group(), c = (px, py, pz, w, h, d, col) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(col)); m.position.set(px, py + h/2, pz); m.castShadow = true; g.add(m); };
+    c(0, .08, 0, .26, .22, .34, '#fdfdfb'); c(0, .28, .14, .16, .16, .14, '#fdfdfb'); c(0, .44, .14, .05, .06, .1, P.red); c(0, .3, .24, .06, .05, .08, P.yellow);
+    c(-.06, 0, 0, .04, .08, .04, P.yellow); c(.06, 0, 0, .04, .08, .04, P.yellow); c(0, .2, -.2, .14, .14, .06, '#e9e2d6');
+    g.position.set(x, 0, z); g.rotation.y = turn; scene.add(g); };
+  [[ox + 4.6, 5.6, .6], [ox + 5.4, 4.6, 2.2], [ox + 3.6, 6.2, -.8], [ox + 6.2, 5.9, 3.6]].forEach(a => chicken(...a));
+  // the new company: tiles, two walls, its name, a desk, a fish tank on the floor (công ty mới có bể cá)
+  const cx = ox + 12;
+  flat(cx - .5, -.25, 8, 8.5, '#e3edf2'); box(cx - .5, -.25, 0, 8, .25, 2.6, '#eef4f8', {round:0}); box(cx - .75, -.25, 0, .25, 8.5, 2.6, '#dfe9f0', {round:0});
+  sign(cx + .6, .01, 1.5, 4, .04, .6, 'CÔNG TY MỚI', P.blue, '#fff', 4, 70, 1024, 160);
+  desk(cx + 1, 3.4, 1);
+  box(cx + 4.6, .4, 0, 2.2, .8, .7, P.woodDark, {round:.02});
+  box(cx + 4.65, .45, .7, 2.1, .7, .95, P.sky, {round:.02, material:mat(P.sky, {transparent:true, opacity:.55})});
+  [[.4, .3, .95, '#f49b3f'], [1.2, .5, 1.25, '#f45561'], [1.6, .25, 1.05, '#fbd242']].forEach(([dx, dz, y, c]) => box(cx + 4.65 + dx, .45 + dz, y, .22, .1, .12, c, {round:.03, cast:false}));
+  plant(cx + 6.8, 6.6, 1.1);
+  return {
+    que:         {name:'Quê nhà', outside:true, player:{x:ox + 3, z:4.4, rot:Math.PI/4}, people:[], focus:[ox + 3.4, 3.6], half:[4.6, 3.8], phoneShift:1},
+    cong_ty_moi: {name:'Công ty mới', outside:true, player:{x:cx + 2, z:5.6, rot:Math.PI/4}, people:[{x:cx + 4, z:4.4, rot:facing(cx + 4, 4.4, [cx + 2, 5.6])}], focus:[cx + 3, 3.2], half:[4.6, 3.8], phoneShift:1},
+  };
+}
+const facing = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
