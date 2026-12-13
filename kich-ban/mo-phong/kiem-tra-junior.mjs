@@ -29,6 +29,9 @@ ok(['vy', 'khoa', 'thao', 'tung', 'linh'].every(id => new RegExp(`^  ${id}: .*in
 { const onMap = new Set([...BD.matchAll(/^  (\w+): +\{at:/gm)].map(m => m[1])), floorRooms = ['vy', 'pantry', 'mot1', 'junior', 'cauthang'];   // NPCS and HOT keys of ban-do-junior.js
   const nobody = CARDS.filter(c => c.npc && floorRooms.includes(c.room) && c.ui !== 'lockscreen' && !onMap.has(c.npc)).map(c => c.id);
   ok(!nobody.length, 'lá buổi sáng ở tầng 2 gọi ai thì người đó có mặt trên bản đồ (Lily 13/12: chị Hiền quay lại chỉ có dấu "!") ' + JSON.stringify(nobody)); }
+{ const wander = BD.match(/export const WANDER = \{ids:\[([^\]]*)\]/)[1].match(/\w+/g), gossip = BD.match(/export const GOSSIP = \{([^}]*)\}/)[1], talk = J('cau-thoai-junior.json').tang2;
+  const mute = wander.filter(id => !new RegExp(`\\b${id}:`).test(gossip) && !talk[id]);
+  ok(!mute.length, 'ai ngồi tám ở pantry cũng có câu để nói (Lily 13/12: tám với anh Tùng làm đứng game) ' + JSON.stringify(mute)); }
 ok(byId('EN_CHU_TRO_JUNIOR').choices[0].label.includes('em lên tầng chứ lương em vẫn ở tầng 1'), 'câu trả giá với chủ trọ đúng bản Lily chốt 11/12');
 ok(J('cards.json').cards.every(c => !c.trigger) && G.validateCards(J('cards.json')).length === 0, 'cards.json tầng Intern vẫn hợp lệ');
 
