@@ -206,7 +206,8 @@ function openSheet(id){
     if (open) sheetAction('Xuống quán trà sữa', () => goShop());
   } else {
     const p = document.createElement('p');
-    const line = isGossip(id) ? nextLine('gossip:' + id, GOSSIP[id]) : LINES[id] ? nextLine(id, LINES[id]) : h.text;
+    const gossip = isGossip(id) && GOSSIP[id]?.length ? GOSSIP[id] : null;   // no stories for this person on this map: their normal lines (an empty pool used to throw inside the frame loop and freeze the game, Lily 13/12)
+    const line = gossip ? nextLine('gossip:' + id, gossip) : LINES[id] ? nextLine(id, LINES[id]) : h.text;
     if (h.intro) { // first meeting: they introduce themselves once; after that the player has to remember
       const first = !met.has(id); met.add(id);
       document.getElementById('sheet-eyebrow').textContent = first ? (h.meet || 'Lần đầu gặp mặt') : (h.later || '');

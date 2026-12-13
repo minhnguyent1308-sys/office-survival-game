@@ -2,7 +2,7 @@
 // Trang tang-junior.html gọi startOffice(F) với F là module này (van-phong.js). Cùng khung, cùng góc nhìn, cùng bảng màu với tầng 1;
 // thang máy ở đúng chỗ của tầng 1 (cùng một trục thang). Luật ở engine.js, lá ở cards-junior.json, câu thoại ở cau-thoai-junior.json.
 import * as Wd from './world.js';
-import {LINES as FLOOR1_LINES} from './ban-do-intern.js';
+import {LINES as FLOOR1_LINES, GOSSIP as FLOOR1_GOSSIP} from './ban-do-intern.js';
 
 const P = Wd.P;
 export const id = 'junior', floorNo = '2', label = 'Tầng 2';
@@ -124,7 +124,8 @@ export const TALK = 'tang2';
 // the sign-in form of a new Junior run (no save yet): mo-dau.json's rows are the intern's
 export const FORM_ROWS = [['Vị trí', 'Junior · Tầng 2'], ['Mức lương', 'Sẽ trao đổi sau'], ['Người hướng dẫn', 'Chị Vy (trưởng nhóm)']];
 export const LINES = {tung: FLOOR1_LINES.tung, linh: FLOOR1_LINES.linh};
-export const GOSSIP = {};
+// pantry gossip: anh Tùng and chị Linh keep their tầng 1 stories; Khoa has none yet, so sitting with him uses his normal lines (van-phong.js openSheet)
+export const GOSSIP = {tung: FLOOR1_GOSSIP.tung, linh: FLOOR1_GOSSIP.linh};
 
 /* ---------- Hotspots ---------- */
 export const HOT = {
