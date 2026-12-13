@@ -126,7 +126,32 @@
         "missionsAll": true
       },
       "verdict": "\"Chúc mừng em lên Junior. Lương mới áp dụng sau Tết.\"",
-      "scene": "Căng tin buổi trưa. Cô Ba múc thêm một miếng sườn: \"Cô biết mà.\" Anh Tùng nghiêng đầu: \"Giờ em có intern để nhờ rồi đấy.\""
+      "scene": "Căng tin buổi trưa. Cô Ba múc thêm một miếng sườn: \"Cô biết mà.\" Anh Tùng nghiêng đầu: \"Giờ em có intern để nhờ rồi đấy.\"",
+      "canh": {
+        "spot": "ket_canteen",
+        "when": "Ngày 41",
+        "time": "12:00",
+        "people": [
+          "coba",
+          "tung"
+        ],
+        "props": [
+          {
+            "id": "va",
+            "on": "coba"
+          }
+        ],
+        "beats": [
+          {
+            "who": "coba",
+            "text": "Căng tin buổi trưa. Cô Ba múc thêm một miếng sườn: \"Cô biết mà.\""
+          },
+          {
+            "who": "tung",
+            "text": "Anh Tùng nghiêng đầu: \"Giờ em có intern để nhờ rồi đấy.\""
+          }
+        ]
+      }
     },
     {
       "id": "van_nghe",
@@ -139,7 +164,45 @@
         ]
       },
       "verdict": "Chị Linh giành bạn về ban phong trào, sếp đành đồng ý.",
-      "scene": "Chị Linh trao bạn một chiếc micro và một cuốn sổ quỹ còn 37 nghìn. \"Tết này mình diễn kịch nhé em.\""
+      "scene": "Chị Linh trao bạn một chiếc micro và một cuốn sổ quỹ còn 37 nghìn. \"Tết này mình diễn kịch nhé em.\"",
+      "canh": {
+        "spot": "lobby_crowd",
+        "when": "Ngày 40",
+        "time": "18:10",
+        "people": [
+          "linh",
+          "hang",
+          "minh",
+          "tung"
+        ],
+        "props": [
+          {
+            "id": "micro",
+            "on": "linh"
+          },
+          {
+            "id": "so_quy",
+            "on": "linh"
+          }
+        ],
+        "beats": [
+          {
+            "who": "linh",
+            "give": {
+              "props": [
+                "micro",
+                "so_quy"
+              ],
+              "to": "player"
+            },
+            "text": "Chị Linh trao bạn một chiếc micro và một cuốn sổ quỹ còn 37 nghìn."
+          },
+          {
+            "who": "linh",
+            "text": "\"Tết này mình diễn kịch nhé em.\""
+          }
+        ]
+      }
     },
     {
       "id": "khach_hang",
@@ -171,7 +234,36 @@
         }
       },
       "verdict": "Cô Ba xin sếp cho bạn xuống căng tin, không phải làm gì, chỉ cần ngồi ăn cho cô vui.",
-      "scene": "Cô Ba đứng ở cửa phòng anh Tuấn, tay còn cầm vá: \"Thằng bé gầy quá, cho nó xuống dưới cô.\" Anh Tuấn nhìn vá, nhìn bạn, rồi ký."
+      "scene": "Cô Ba đứng ở cửa phòng anh Tuấn, tay còn cầm vá: \"Thằng bé gầy quá, cho nó xuống dưới cô.\" Anh Tuấn nhìn vá, nhìn bạn, rồi ký.",
+      "canh": {
+        "spot": "ket_cua_sep",
+        "when": "Ngày 40",
+        "time": "18:05",
+        "people": [
+          "coba",
+          "tuan"
+        ],
+        "props": [
+          {
+            "id": "va",
+            "on": "coba"
+          },
+          {
+            "id": "giay",
+            "on": "tuan"
+          }
+        ],
+        "beats": [
+          {
+            "who": "coba",
+            "text": "Cô Ba đứng ở cửa phòng anh Tuấn, tay còn cầm vá: \"Thằng bé gầy quá, cho nó xuống dưới cô.\""
+          },
+          {
+            "who": "tuan",
+            "text": "Anh Tuấn nhìn vá, nhìn bạn, rồi ký."
+          }
+        ]
+      }
     },
     {
       "id": "ca_phong",
@@ -187,7 +279,36 @@
         }
       },
       "verdict": "\"Anh nhận được một lá đơn có chữ ký cả phòng. Anh chưa nhận được lá đơn nào như vậy.\"",
-      "scene": "Chị Hằng ký bằng bút đỏ, anh Tùng ký to nhất, chị Mai đóng dấu dù chẳng ai cần dấu. Anh Tuấn đọc xong, gấp lại: \"Thêm một ghế nữa nhé.\""
+      "scene": "Chị Hằng ký bằng bút đỏ, anh Tùng ký to nhất, chị Mai đóng dấu dù chẳng ai cần dấu. Anh Tuấn đọc xong, gấp lại: \"Thêm một ghế nữa nhé.\"",
+      "canh": {
+        "spot": "meeting",
+        "when": "Ngày 40",
+        "time": "18:05",
+        "people": [
+          "tuan",
+          "hang",
+          "tung",
+          "mai",
+          "linh",
+          "minh"
+        ],
+        "props": [
+          {
+            "id": "giay",
+            "on": "tuan"
+          }
+        ],
+        "beats": [
+          {
+            "who": "hang",
+            "text": "Chị Hằng ký bằng bút đỏ, anh Tùng ký to nhất, chị Mai đóng dấu dù chẳng ai cần dấu."
+          },
+          {
+            "who": "tuan",
+            "text": "Anh Tuấn đọc xong, gấp lại: \"Thêm một ghế nữa nhé.\""
+          }
+        ]
+      }
     },
     {
       "id": "gia_han",
@@ -209,14 +330,55 @@
       "verdict": "\"Em có tiềm năng. Anh muốn thấy tiềm năng đó thêm 30 ngày.\"",
       "verdictMissions": "\"Sổ tay của em còn trống {n} ô. Anh không ký được, quy trình là quy trình.\"",
       "verdictQh": "\"Chuyên môn em tốt. Nhưng cả tháng nay anh chưa thấy em ăn trưa với ai.\"",
-      "scene": "Chị Mai: \"Thẻ ra vào của em vẫn chưa xong. Thôi, để thêm 30 ngày nữa cho khớp.\""
+      "scene": "Chị Mai: \"Thẻ ra vào của em vẫn chưa xong. Thôi, để thêm 30 ngày nữa cho khớp.\"",
+      "canh": {
+        "spot": "ket_le_tan",
+        "when": "Ngày 40",
+        "time": "18:10",
+        "people": [
+          "mai"
+        ],
+        "props": [
+          {
+            "id": "the",
+            "on": "mai"
+          }
+        ],
+        "beats": [
+          {
+            "who": "mai",
+            "text": "Chị Mai: \"Thẻ ra vào của em vẫn chưa xong. Thôi, để thêm 30 ngày nữa cho khớp.\""
+          }
+        ]
+      }
     },
     {
       "id": "cam_on",
       "title": "CẢM ƠN EM ĐÃ ĐỒNG HÀNH",
       "when": {},
       "verdict": "\"Công ty luôn chào đón em… với tư cách khách hàng.\"",
-      "scene": "Bạn ôm thùng giấy đi ra sảnh. Cái cây góc phòng vẫn sống. Nó đã tiễn biệt intern thứ tư."
+      "scene": "Bạn ôm thùng giấy đi ra sảnh. Cái cây góc phòng vẫn sống. Nó đã tiễn biệt intern thứ tư.",
+      "canh": {
+        "spot": "ket_ra_sanh",
+        "when": "Ngày 40",
+        "time": "18:15",
+        "from": "desk",
+        "people": [],
+        "props": [
+          {
+            "id": "thung_giay",
+            "on": "player"
+          }
+        ],
+        "beats": [
+          {
+            "text": "Bạn ôm thùng giấy đi ra sảnh."
+          },
+          {
+            "text": "Cái cây góc phòng vẫn sống. Nó đã tiễn biệt intern thứ tư."
+          }
+        ]
+      }
     }
   ],
   "early": {
@@ -242,7 +404,32 @@
     "fired": {
       "title": "MẠNH DẠN Ở CHỖ KHÁC",
       "verdict": "\"Em mạnh dạn, nhưng mạnh dạn ở chỗ khác nhé.\"",
-      "scene": "Chị Mai thu lại thẻ ra vào, cái thẻ chưa từng được làm xong."
+      "scene": "Chị Mai thu lại thẻ ra vào, cái thẻ chưa từng được làm xong.",
+      "canh": {
+        "spot": "ket_le_tan",
+        "time": "17:58",
+        "people": [
+          "mai"
+        ],
+        "props": [
+          {
+            "id": "the",
+            "on": "player"
+          }
+        ],
+        "beats": [
+          {
+            "who": "mai",
+            "give": {
+              "props": [
+                "the"
+              ],
+              "to": "mai"
+            },
+            "text": "Chị Mai thu lại thẻ ra vào, cái thẻ chưa từng được làm xong."
+          }
+        ]
+      }
     }
   },
   "gather": {

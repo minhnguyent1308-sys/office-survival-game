@@ -122,6 +122,9 @@ body.look-gieng_than .where .today{background:#e9dcf7}
 /* scene change between the office and the rented room: one full-screen card (same as phong-tro.html) */
 .fade{position:fixed;inset:0;z-index:10;background:var(--ink);color:var(--paper);display:grid;place-items:center;align-content:center;gap:6px;text-align:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .5s ease}
 .fade.on{opacity:1;pointer-events:auto}
+.cam-flash{position:fixed;inset:0;z-index:9;background:#fff;opacity:0;pointer-events:none} /* ending scene photo (Junior kỳ cựu) */
+.cam-flash.on{animation:cam-flash .7s ease-out}
+@keyframes cam-flash{0%{opacity:.95}100%{opacity:0}}
 .fade small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow);font-weight:600}
 .fade b{font:800 var(--fs-40)/1.05 var(--font-display)}
 .fade span{font-size:var(--fs-15);opacity:.8;max-width:360px}

@@ -39,7 +39,45 @@
       },
       "verdict": "Quyết định có hiệu lực từ quý sau, lương từ quý sau nữa.",
       "scene": "Bạn chuyển bàn vào góc cạnh cửa sổ. Na ngồi vào bàn cũ của bạn, đặt cái cốc \"Fresher nhưng không fresh\" đúng chỗ cũ. Màn hình thang máy vừa sáng thêm số 3.",
-      "hint": "Đủ sổ tay và đưa intern của mình qua thử việc."
+      "hint": "Đủ sổ tay và đưa intern của mình qua thử việc.",
+      "canh": {
+        "spot": "ket_cua_so",
+        "when": "Quý sau",
+        "time": "08:30",
+        "from": "desk",
+        "people": [
+          "na"
+        ],
+        "props": [
+          {
+            "id": "thung_giay",
+            "on": "player"
+          },
+          {
+            "id": "cua_so",
+            "at": "ket_cua_so"
+          },
+          {
+            "id": "so_3",
+            "at": "thang_may",
+            "hidden": true
+          }
+        ],
+        "beats": [
+          {
+            "text": "Bạn chuyển bàn vào góc cạnh cửa sổ."
+          },
+          {
+            "who": "na",
+            "text": "Na ngồi vào bàn cũ của bạn, đặt cái cốc \"Fresher nhưng không fresh\" đúng chỗ cũ."
+          },
+          {
+            "focus": "thang_may",
+            "show": "so_3",
+            "text": "Màn hình thang máy vừa sáng thêm số 3."
+          }
+        ]
+      }
     },
     {
       "id": "guong_mat",
@@ -172,8 +210,39 @@
         "text": "Suất có lương bị treo do ngân sách. Chị vẫn giữ cái micro cho em."
       },
       "verdict": "Chị Linh giành được bạn, lần này có hợp đồng.",
-      "scene": "Chị Linh trao micro và sổ quỹ: \"Lần này có lương. Quỹ còn 37 nghìn, nhưng có lương.\" (nối kết cục Trưởng ban văn nghệ không lương của tầng Intern).",
-      "hint": "Chị Linh vẫn chưa bỏ cuộc với bạn."
+      "scene": "Chị Linh trao micro và sổ quỹ: \"Lần này có lương. Quỹ còn 37 nghìn, nhưng có lương.\"",
+      "hint": "Chị Linh vẫn chưa bỏ cuộc với bạn.",
+      "note": "Nối kết cục Trưởng ban văn nghệ không lương của tầng Intern (câu này trước nằm trong scene, hiện lên màn kết cục; chuyển sang note 13/12).",
+      "canh": {
+        "spot": "ket_pantry",
+        "time": "17:30",
+        "people": [
+          "linh"
+        ],
+        "props": [
+          {
+            "id": "micro",
+            "on": "linh"
+          },
+          {
+            "id": "so_quy",
+            "on": "linh"
+          }
+        ],
+        "beats": [
+          {
+            "who": "linh",
+            "give": {
+              "props": [
+                "micro",
+                "so_quy"
+              ],
+              "to": "player"
+            },
+            "text": "Chị Linh trao micro và sổ quỹ: \"Lần này có lương. Quỹ còn 37 nghìn, nhưng có lương.\""
+          }
+        ]
+      }
     },
     {
       "id": "ky_cuu",
@@ -191,7 +260,38 @@
       "neverPauses": true,
       "verdict": "Em không lên, không xuống, không đi. Em ở lại.",
       "scene": "Bạn và cái cây đứng cạnh nhau chụp ảnh. Giờ hai bên bằng tuổi nghề. Một intern mới đi ngang hỏi: \"{Anh_chi} ở đây lâu chưa ạ?\" Cái cây không trả lời. Bạn cũng không.",
-      "hint": "Ở lại đủ lâu."
+      "hint": "Ở lại đủ lâu.",
+      "canh": {
+        "spot": "ket_cay_goc",
+        "when": "Tuần sau",
+        "time": "16:00",
+        "people": [
+          "tung",
+          "intern_moi"
+        ],
+        "props": [
+          {
+            "id": "dien_thoai",
+            "on": "tung"
+          }
+        ],
+        "beats": [
+          {
+            "flash": true,
+            "text": "Bạn và cái cây đứng cạnh nhau chụp ảnh."
+          },
+          {
+            "text": "Giờ hai bên bằng tuổi nghề."
+          },
+          {
+            "who": "intern_moi",
+            "text": "Một intern mới đi ngang hỏi: \"{Anh_chi} ở đây lâu chưa ạ?\""
+          },
+          {
+            "text": "Cái cây không trả lời. Bạn cũng không."
+          }
+        ]
+      }
     }
   ],
   "forced": [

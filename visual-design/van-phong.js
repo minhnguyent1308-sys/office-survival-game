@@ -5,6 +5,7 @@ import * as G from './engine.js'; // rules of the 40-day loop (no 3D inside)
 import * as Wd from './world.js';
 import * as Op from './mo-dau.js';      // opening screens, Day-1 tutorial, first-time tips (text: mo-dau.json)
 import * as Card from './the-ket-cuc.js'; // the shareable end card (canvas picture)
+import * as KC from './canh-ket-cuc.js'; // each ending's own scene: props, walk-ons, data check (the staging is here: endScene)
 import * as Ho from './ho-so.js';      // player profile across runs: collection, gifts, share card, counters
 import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
 import {gonHUD} from './hud-gon.js'; // phone: compact HUD row (Lily 12/12)
@@ -306,7 +307,8 @@ const realStore = new G.BrowserSaveStore(), saved = (await realStore.load()) || 
 // ?van-moi: a new run of this page's floor (the welcome screen's "Ván mới ở tầng 2", floor 1's "Lên tầng 2"; on floor 1, "Ván mới" over a Junior run).
 // On an upper floor it asks first when another run is still going
 const FRESH = new URLSearchParams(location.search).has('van-moi');
-const RUN_FLOOR = saved && !FRESH ? G.floorOf(saved) : F.id, FILES = G.FLOOR_FILES[RUN_FLOOR], UP = RUN_FLOOR !== 'intern';
+const PREVIEW_ID = new URLSearchParams(location.search).get('canh');   // ?canh=<ending id>: watch that ending's scene (see PREVIEW below)
+const RUN_FLOOR = saved && !FRESH && !PREVIEW_ID ? G.floorOf(saved) : F.id, FILES = G.FLOOR_FILES[RUN_FLOOR], UP = RUN_FLOOR !== 'intern';
 if (!F.runs.includes(RUN_FLOOR)) { location.replace(FILES.page); await new Promise(() => {}); }   // a run that has no business on this map: back to its own floor
 const [CARD_DATA, HANDBOOK, MINIGAMES, REVIEW, RHYTHM, PLACEMENTS, OPENING, PERKS, EVENTS, TALK, FURNITURE] = await Promise.all([FILES.cards, FILES.handbook, 'minigames.json', FILES.review, FILES.rhythm, 'placements.json', 'mo-dau.json', 'than-thiet.json', 'su-kien.json', FILES.talk, UP && 'noi-that.json'].map(u => u ? fetch(u).then(r => r.json()) : null));
 const CARDS = CARD_DATA.cards;
@@ -330,12 +332,17 @@ const TASK_TAG = F.TASK_TAG;
 const TIME = {morning:'08:29', afternoon:'13:30', evening:'17:55', weekend:'Cuối tuần', over:'17:55'};
 // ?thu=gieng_than (an event id): a draft run on the morning of that event's special day. Nothing is saved, nothing goes to the collection (Lily 19/11)
 const DRAFT = (() => { const id = new URLSearchParams(location.search).get('thu'); return id && G.eventById(id) ? CARDS.find(c => G.isSpecialDay(c) && c.event === id) || null : null; })();
-const store = DRAFT ? {load: () => realStore.load(), save: async () => {}, clear: async () => {}} : realStore;
+// ?canh=<ending id> (Lily 13/12, for the test link and for checking a scene without playing 40 days): this floor's ending, on a copy run.
+// Nothing is saved and nothing reaches the collection: after the scene a small box replaces the end card
+const PREVIEW = PREVIEW_ID ? (UP ? [...REVIEW.endings, ...REVIEW.forced] : [...REVIEW.endings, ...Object.entries(REVIEW.early).map(([id, e]) => ({id, ...e}))]).find(e => e.id === PREVIEW_ID && e.canh) || null : null;
+const store = DRAFT || PREVIEW ? {load: () => realStore.load(), save: async () => {}, clear: async () => {}} : realStore;
 const PROFILE = await Ho.open({badges: CARD_DATA.flagsBadges});   // survives "Chơi lại"; filled from whatever save is in hand
 let S = FRESH ? null : saved;
 const fromHome = location.hash.includes('from=home'), fromShop = location.hash.includes('from=trasua'), fromLift = location.hash.includes('from=thangmay');
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 if (DRAFT) S = G.tryDay(CARDS, DRAFT.id, {name: S?.name || '', look: S?.look || null});   // the real save's name and look, on a copy of nothing else
+if (PREVIEW) { S = G.newGame({name: S?.name || '', look: S?.look || null, gender: S?.gender, floor: UP ? RUN_FLOOR : null, startRooms: CARD_DATA.rooms?.ids || ['lobby', 'intern', 'boss', 'canteen', 'meeting']});
+  Object.assign(S, UP ? {ending: REVIEW.forced.includes(PREVIEW) ? PREVIEW.id : 'offer', endingId: PREVIEW.id} : {ending: REVIEW.early[PREVIEW.id] ? PREVIEW.id : 'review'}, {part: 'over', day: UP ? 60 : G.TOTAL_DAYS}); }
 const hadSave = !!S;
 // no save yet: a stand-in run keeps the floor alive behind the welcome screen; it is never saved (the opening starts the real one)
 let standIn = !S;
@@ -804,7 +811,7 @@ function ringAround(P, n){
 }
 // people who only appear in events (sếp tổng…): built once from world.js NPC_LOOKS, hidden when the scene ends
 const EXTRA = {};
-function extraChar(id){ if (!EXTRA[id]) { EXTRA[id] = makeChar(Wd.NPC_LOOKS[id] || {}); } EXTRA[id].g.visible = true; return EXTRA[id]; }
+function extraChar(id){ if (!EXTRA[id]) { EXTRA[id] = makeChar(Wd.NPC_LOOKS[id] || KC.LOOKS[id] || {}); } EXTRA[id].g.visible = true; return EXTRA[id]; }
 let meBubble = 0; const meBubbleEl = document.createElement('div'); meBubbleEl.className = 'chip quest'; meBubbleEl.innerHTML = ICON.alert; meBubbleEl.hidden = true; meBubbleEl.setAttribute('aria-hidden', 'true');
 document.getElementById('tags').appendChild(meBubbleEl);
 async function runStage(c){
@@ -812,15 +819,7 @@ async function runStage(c){
   if (!sp) return showCardModal(c, `${G.dayName(S)} · ${c.id === S.today.afternoonCardId ? 'Buổi chiều' : 'Giữa buổi'}${ROOM_NAME[c.room] ? ' · ' + ROOM_NAME[c.room] : ''}`);   // tầng Junior: midday events and afternoon cards have no staged spot
   staging = true; closeSheet(); questId = null; cutscene = true; player.path = []; pendingHot = null;
   meBubble = 99; await wait(reduce ? 600 : 1300); meBubble = 0;                // 1. "!" over your head
-  const card = {eyebrow:`${G.weekdayName(S.day)} · ${st.time}`, title:c.title, sub:sp.name};
-  Wd.paintFade(card); fadeEl.classList.add('on'); await wait(600);               // 2. scene change
-  stageTime = st.time; renderHUD();
-  const {assign, ps, others} = stageAssign(sp, st.people || []);               // 3. everyone in place
-  await sceneGroup(assign, ps, true);
-  const shown = others.map(([story, q]) => { const ch = story === 'client' ? (clientState.phase = 'questWait', client) : extraChar(story);
-    ch.path = []; ch.g.visible = true; ch.g.position.set(q.x, 0, q.z); ch.g.rotation.y = q.rot; return [story, ch]; });
-  focusOn(sp); camTarget.copy(camFocus); cam.zoom = focusZoom(); cam.updateProjectionMatrix();
-  await wait(700); fadeEl.classList.remove('on'); await wait(450);
+  const {assign, shown} = await enterStage(sp, st.people || [], {eyebrow:`${G.weekdayName(S.day)} · ${st.time}`, title:c.title, sub:sp.name}, st.time);   // 2-3. scene change, everyone in place
   const close = document.getElementById('sheet-close'), body = document.getElementById('sheet-body');   // 4. the story
   document.getElementById('sheet-eyebrow').textContent = `${G.dayName(S)} · ${st.time} · ${sp.name}`; document.getElementById('sheet-title').textContent = G.fillName(c.title, S);
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
@@ -837,7 +836,30 @@ async function runStage(c){
   }));
   close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
 }
+// the scene change shared by staged events and ending scenes: the fade card, everyone placed on the spot, the camera on it.
+// from: [x, z] where you appear instead, then walk to your place with the camera on you (ending scenes). Returns who was moved.
+async function enterStage(sp, people, card, time, from = null){
+  Wd.paintFade(card); fadeEl.classList.add('on'); await wait(600);
+  stageTime = time; renderHUD();
+  const {assign, ps, others} = stageAssign(sp, people);
+  await sceneGroup(assign, ps, true);
+  const shown = others.map(([story, q]) => { const ch = story === 'client' ? (clientState.phase = 'questWait', client) : extraChar(story);
+    ch.path = []; ch.g.visible = true; ch.g.position.set(q.x, 0, q.z); ch.g.rotation.y = q.rot; return [story, ch]; });
+  focusOn(sp); if (from) { player.g.position.set(from[0], 0, from[1]); sceneSit = null; camFocus = player.g.position; }
+  camTarget.copy(camFocus); cam.zoom = focusZoom(); cam.updateProjectionMatrix();
+  await wait(700); fadeEl.classList.remove('on'); await wait(450);
+  if (from) { document.getElementById('hint').hidden = true; await walkPlayer(ps); focusOn(sp); }
+  return {assign, shown, ps};
+}
+// walk the player to a place (a scene's own walk), whatever is on the way; nobody waits more than 10 s
+function walkPlayer(ps){
+  return new Promise(res => { if (!planPath(player, ps.x, ps.z)) { player.g.position.set(ps.x, 0, ps.z); return res(); }
+    const t0 = performance.now(), check = () => { if (player.path.length && performance.now() - t0 < 10000) return setTimeout(check, 150);
+      player.path = []; player.g.position.set(ps.x, 0, ps.z); player.g.rotation.y = ps.rot; res(); }; check(); });
+}
 const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 300) : ms));
+{ const ends = UP ? [...REVIEW.endings, ...REVIEW.forced] : [...REVIEW.endings, ...Object.entries(REVIEW.early).map(([id, e]) => ({id, ...e}))];   // ending scenes of this run's floor, on this map
+  const bad = F.id === RUN_FLOOR ? KC.checkEndScenes(ends, SPOTS, [...Object.keys(NPCS).map(storyId), ...Object.keys(Wd.NPC_LOOKS)]) : []; if (bad.length) console.warn(`${FILES.review} canh:`, bad); }
 if (F.id === 'intern') { const bad = Pl.validatePlacements(PLACEMENTS, 'office', Object.keys(SPOTS)); if (bad.length) console.warn('placements.json:', bad); } // partner slots live on the tầng 1 map only
 const updateSlots = Pl.mountSlots({map:'office', anchorOf:id => SPOTS[id]?.anchor, layer:document.getElementById('tags'), save:() => store.save(S), project:(el, [x, y, z]) => place(el, x, y, z)});
 const gatherForVerdict = instant => meetingScene(REVIEW.gather.people, instant);
@@ -890,19 +912,20 @@ async function showCanteenScene(sc){
   });
 }
 async function showVerdictScene(){
-  if (!G.roomOpen(S, 'meeting')) return showEnd();
+  if (!G.roomOpen(S, 'meeting')) return endScene();
   await gatherForVerdict(!!S.verdictSeen);
-  if (S.verdictSeen) return showEnd();
+  if (S.verdictSeen) return endScene();
   const g = REVIEW.gather, close = document.getElementById('sheet-close');
   document.getElementById('sheet-eyebrow').textContent = g.eyebrow; document.getElementById('sheet-title').textContent = g.title;
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
   document.getElementById('sheet-body').replaceChildren(el('p', null, g.line));
   close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
-  sheetAction(g.button, () => { close.hidden = false; S.verdictSeen = true; save(); showEnd(); });
+  sheetAction(g.button, () => { close.hidden = false; S.verdictSeen = true; save(); const r = G.review(S, HANDBOOK, REVIEW);   // anh Tuấn reads the verdict where everyone sits, then the ending's own scene
+    endScene({who:'tuan', title:r.ending.title, eyebrow:g.eyebrow, text:r.verdict}); });
 }
 // which ending screen: the review gathers in the meeting room first; burnout starts with you fainting at your spot; being let go goes straight to the card
 const faintOf = () => UP ? G.endingById('burnout')?.faint : REVIEW.early.burnout.faint;   // tầng Junior: danh-gia-junior.json forced burnout
-const showFinale = () => S.ending === 'review' ? showVerdictScene() : S.ending === 'burnout' && faintOf() ? showFaintScene() : showEnd();
+const showFinale = () => S.ending === 'review' ? showVerdictScene() : S.ending === 'burnout' && faintOf() ? showFaintScene() : endScene();
 let fainted = false;
 async function showFaintScene(){
   const f = faintOf(), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -924,7 +947,59 @@ async function showFaintScene(){
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
   document.getElementById('sheet-body').replaceChildren(el('p', null, f.line || f.text));
   close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
-  sheetAction(f.button || 'Tiếp', () => { close.hidden = false; closeSheet(); showEnd(); });
+  sheetAction(f.button || 'Tiếp', () => { close.hidden = false; closeSheet(); endScene(); });
+}
+/* -- the ending's own scene (canh-ket-cuc.js, Lily 13/12): where its scene text happens, beat by beat, then the end card -- */
+// the ending this run reached: tầng 1's verdict or early end, or tầng Junior's invitation / forced end
+const endingNow = () => PREVIEW || (UP ? G.endingById(S.ending === 'offer' ? S.endingId : S.ending) : REVIEW.early[S.ending] ? {id:S.ending, ...REVIEW.early[S.ending]} : G.review(S, HANDBOOK, REVIEW).ending);
+let speaker = null; const held = new Map(), propObj = {};   // who talks (a bubble over the head), who holds what (arms forward)
+const sayEl = document.createElement('div'); sayEl.className = 'chip gossip'; sayEl.innerHTML = ICON.dots; sayEl.hidden = true; sayEl.setAttribute('aria-hidden', 'true');
+document.getElementById('tags').appendChild(sayEl);
+const flashEl = document.createElement('div'); flashEl.className = 'cam-flash'; document.body.appendChild(flashEl);
+const charOf = who => who === 'player' ? player : NPCS[id3d(who)]?.c || EXTRA[who] || null;
+const prop = id => propObj[id] ||= KC.makeProp(id, mat);
+function give(id, who){ const c = charOf(who), p = prop(id); for (const [ch, set] of held) set.delete(id);
+  if (!c) return; p.visible = true; KC.holdIn(p, c); if (!held.has(c)) held.set(c, new Set()); held.get(c).add(id); }
+function clearEndScene(){ speaker = null; for (const p of Object.values(propObj)) p.removeFromParent(); held.clear(); for (const c of Object.values(EXTRA)) c.g.visible = false; flashEl.classList.remove('on'); }
+// one beat: the line in the sheet, a bubble over whoever says it, and what happens on it (a prop changes hands, a prop shows, the camera moves, a photo flash)
+function playBeat(b, eyebrow, title, button){
+  return new Promise(res => {
+    for (const id of b.give?.props || []) give(id, b.give.to);
+    if (b.show) prop(b.show).visible = true;
+    if (b.focus) focusOn(SPOTS[b.focus]);
+    if (b.flash && !reduce) { flashEl.classList.remove('on'); flashEl.offsetWidth; flashEl.classList.add('on'); }
+    speaker = b.who && b.who !== 'player' ? charOf(b.who) : null;
+    const close = document.getElementById('sheet-close');
+    document.getElementById('sheet-eyebrow').textContent = eyebrow; document.getElementById('sheet-title').textContent = title;
+    for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+    document.getElementById('sheet-body').replaceChildren(el('p', null, G.fillName(b.text, S)));
+    close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
+    sheetAction(button, () => { speaker = null; res(); });
+  });
+}
+// pre: a beat played where you already are (the verdict in the meeting room), before the scene change. Seen once: a reload goes to the card
+async function endScene(pre = null){
+  const e = endingNow(), cv = e?.canh, sp = cv && SPOTS[cv.spot];
+  if (pre) await playBeat(pre, pre.eyebrow, pre.title, 'Tiếp');
+  if (!sp || S.endSceneSeen) { closeSheet(); return showEnd(); }
+  closeSheet(); closeModal(); questId = null; cutscene = true; player.path = []; pendingHot = null; fainted = false; player.g.rotation.x = 0;
+  const where = cv.place || sp.name, eyebrow = `${cv.when || G.weekdayName(S.day)} · ${cv.time}`;
+  clearEndScene();
+  for (const [id, n] of Object.entries(NPCS)) if (n.quest && !(cv.people || []).map(id3d).includes(id)) {   // whoever is not in the scene is back at their own place (the day-40 meeting is over)
+    n.c.path = []; n.c.g.position.set(n.at[0], 0, n.at[1]); n.c.g.rotation.y = n.rot; if (n.quest.guest) n.c.g.visible = false; delete n.quest; if (n.wander) n.wander.phase = 'desk'; }
+  const from = cv.from && hotAt(cv.from);
+  // props in hands go on before the fade lifts; props on a spot stand there (hidden ones wait for their beat)
+  const setProps = () => { for (const p of cv.props || []) { if (p.on) give(p.id, p.on); else { const a = SPOTS[p.at].anchor; KC.standAt(prop(p.id), scene, a, p.rot || 0); prop(p.id).visible = !p.hidden; } } };
+  const stage = enterStage(sp, cv.people || [], {eyebrow, title:where, sub:e.title}, cv.time, from);
+  await wait(650); setProps();                                                    // under the fade card: everyone is placed by now
+  await stage;
+  const beats = cv.beats || [{text:e.scene}];
+  for (let i = 0; i < beats.length; i++) await playBeat(beats[i], `${eyebrow} · ${where}`, e.title, i === beats.length - 1 ? cv.button || 'Xem kết cục' : 'Tiếp');
+  S.endSceneSeen = true; save(); closeSheet(); document.getElementById('sheet-close').hidden = false;
+  stageTime = null;                                                               // the scene stays behind the card
+  if (!PREVIEW) return showEnd();
+  modal({eyebrow:'Xem thử cảnh kết cục · không lưu', title:e.title, nodes:[el('p', 'note', 'Ván của bạn vẫn nguyên như cũ, kết cục này không vào Bộ sưu tập.')],
+    actions:[{label:'Xem lại', ghost:true, onClick:() => location.reload()}, {label:'Về ván thật', onClick:() => { location.href = location.pathname; }}]});
 }
 // day 40, part 3 (or an early ending): the verdict, the closing scene, then the run's collection and fun numbers
 // tầng Junior's end: an invitation taken, burnout or the dismissal paper (danh-gia-junior.json), the ending count (text.after) and the share card
@@ -990,7 +1065,7 @@ function showEnd(){
 const restart = () => { closeModal(); closeSheet(); if (UP && F.id !== RUN_FLOOR) { location.href = FILES.page + '?van-moi'; return; } return UP ? startUpperRun() : runOpening(); };   // a Junior run that ended downstairs starts over on its own floor
 async function newRun({look, name, gender, gift = null}){
   cutscene = false; camFocus = null; fainted = false; sceneSit = null; pendingHot = null; focusHalf = [6, 5.6]; document.getElementById('sheet-close').hidden = false;
-  arriveByElevator();                          // the old run may have ended in a room the new run starts with closed (the meeting room)
+  clearEndScene(); arriveByElevator();                          // the old run may have ended in a room the new run starts with closed (the meeting room)
   standIn = false; PROFILE.track('run_start'); await store.clear(); S = G.newGame({look, name, gender, startRooms: CARD_DATA.rooms?.start, floor: UP ? RUN_FLOOR : null}); if (gift) G.applyGift(S, gift.id, gift.npc);
   if (UP) G.startJuniorHome(S, PROFILE.p.home || null);   // the room (and money) of the last floor-1 run that reached Junior, plus the promotion bonus
   G.startMorning(S, CARDS); applyRooms(); wearLook(look);
@@ -1238,7 +1313,7 @@ function resumeRun(){
   else if (S.part === 'over') showFinale();
   else setupMorning();
 }
-if (DRAFT) resumeRun(); else if (FRESH && !UP) { history.replaceState(null, '', location.pathname); runOpening(); }   /* the flag goes at once: a reload must not start over */ else if (FRESH || (UP && !hadSave)) startUpperRun(); else if (UP && F.id === RUN_FLOOR && !fromHome && !fromShop && !fromLift) resumeRun(); else if (fromHome || fromShop || fromLift) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
+if (PREVIEW) endScene(); else if (DRAFT) resumeRun(); else if (FRESH && !UP) { history.replaceState(null, '', location.pathname); runOpening(); }   /* the flag goes at once: a reload must not start over */ else if (FRESH || (UP && !hadSave)) startUpperRun(); else if (UP && F.id === RUN_FLOOR && !fromHome && !fromShop && !fromLift) resumeRun(); else if (fromHome || fromShop || fromLift) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
 afterChange();
 if (S.today.wake?.pin && !S.today.wakeShown) { S.today.wakeShown = true; notify(`Ngủ dậy: Pin +${S.today.wake.pin}`); save(); } // the room sent us here the morning after
 // arriving from the rented room: the room's "Sáng hôm sau" card (already on screen) fades out on the office
@@ -1300,6 +1375,8 @@ function tick(now){
   if (ev) { evIdle += dt; if (evIdle > 1.2) { evIdle = 0; runStage(ev); } } else evIdle = 0;
   updateSlots();
   updateCoach();
+  for (const c of held.keys()) if (held.get(c).size) KC.holdPose(c);                // ending scenes: arms around what is held
+  sayEl.hidden = !speaker || !place(sayEl, speaker.g.position.x, Wd.TAG_Y + speaker.g.position.y, speaker.g.position.z);
   if (meBubble > 0) { meBubble -= dt; meBubbleEl.hidden = !place(meBubbleEl, pos.x, Wd.TAG_Y + pos.y, pos.z); } else meBubbleEl.hidden = true;
   // HUD room name
   const room = roomAt(pos.x, pos.z), rn = room ? room.name : 'Hành lang';
