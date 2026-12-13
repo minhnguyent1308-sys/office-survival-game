@@ -378,15 +378,18 @@ function walkPlan(c, x, z){
   const ok = planPath(c, x, z); rebuildBlockers(); return ok;
 }
 const bb3 = new T.Box3();
-// a placed item you can walk up to: the wardrobe, the storage box, and anything with lines in noi-that.json
+// a placed item you can walk up to and tap: the wardrobe, the storage box, and every standing or wall item (Lily 13/12: tap it to store it).
+// No lines in noi-that.json: its shop desc is the line. Rugs (flat) and slot items (desk, pillow on the bed) stay out: you walk over a rug,
+// and the desk and the bed already have the laptop and "Đi ngủ"; those three are stored from Sắp xếp.
 function itemHot(f){
-  const it = f.item, isBox = it.id === G.furnitureData().box, lines = it.id === 'tu_quan_ao' ? WARDROBE_LINES : it.lines;
+  const it = f.item, isBox = it.id === G.furnitureData().box;
+  const lines = it.id === 'tu_quan_ao' ? WARDROBE_LINES : it.lines || (it.flat || it.slot ? null : [it.desc]);
   if (!lines && !isBox) return null;
   const rot = G.placedHere(S)[f.index].rot, [cx, cz] = centerOf(f.rect), dir = [[0,1],[1,0],[0,-1],[-1,0]][rot];
   const half = (rot % 2 ? f.rect.x1 - f.rect.x0 : f.rect.z1 - f.rect.z0) / 2 + .45;
   bb3.setFromObject(f.g);
   return {at:[cx + dir[0]*half, cz + dir[1]*half], anchor:[cx, bb3.max.y + .35, cz], tag:it.name, title:it.name, eyebrow:'Đồ trong phòng',
-          act:isBox ? 'Mở thùng' : it.id === 'tu_quan_ao' ? 'Mở tủ' : 'Xem', lines:lines || [], item:it.id};
+          act:isBox ? 'Mở thùng' : it.id === 'tu_quan_ao' ? 'Mở tủ' : 'Xem', lines:lines || [], item:it.id, index:f.index};
 }
 function drawFurniture(){
   FURN.clear();
@@ -655,6 +658,8 @@ function openItem(id){
   if (h.item === 'ke_sach') { const n = (CARD_DATA.flagsBadges || []).filter(f => G.hasFlag(S, f)).length;
     line = n ? `Kệ trên cùng đang trưng ${n} huy hiệu. ${line}` : `Kệ trên cùng còn trống, chờ huy hiệu đầu tiên. ${line}`; }
   showSheet(id, h.eyebrow, h.title, line);
+  if (G.canStore(S, h.index)) sheetAction('Cất vào thùng', () => { closeSheet(); storeAt(h.index); });
+  else if (!G.hasBox(S)) document.getElementById('sheet-body').appendChild(el('p', 'note', `Có Thùng đồ (mua ở ${G.furnitureData().shop.name}) thì cất được món này.`));
 }
 
 /* -- HUD -- */
@@ -927,7 +932,10 @@ function confirmPlace(){
   if (pl.index == null) G.putItem(S, pl.item.id, pl.x, pl.z, pl.rot); else G.moveItem(S, pl.index, pl.x, pl.z, pl.rot);
   endPlace(); afterChange();
 }
-function storePlaced(){ const pl = placing; if (!G.storeItem(S, pl.index)) return; endPlace(); afterChange(); toast(`${pl.item.name} đã vào thùng đồ`); }
+// into the box: from the item's own sheet (tap the item) or from Sắp xếp's bar; it waits in Thùng đồ to be brought out again
+function storeAt(index){ const it = G.itemById(G.placedHere(S)[index]?.id); if (!G.storeItem(S, index)) return false;
+  drawFurniture(); afterChange(); toast(`${it.name} đã vào thùng đồ`); return true; }
+function storePlaced(){ const pl = placing; if (!G.canStore(S, pl.index)) return; dropGhost(); placing = null; storeAt(pl.index); renderPlace(); }
 function endPlace(){ dropGhost(); placing = null; drawFurniture(); renderPlace(); }
 // the bar under the room: what you are placing, why a spot is red, and the buttons
 function renderPlace(){
