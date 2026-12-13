@@ -99,6 +99,7 @@ body.look-gieng_than .where .today{background:#e9dcf7}
 .modal{width:min(440px,100%);padding:18px;display:grid;gap:10px;max-height:calc(100vh - 32px);overflow:auto}
 .modal .row{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;flex-wrap:wrap}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.modal .book-tabs{width:fit-content;margin:10px 0 2px} /* Sổ tay: Nhiệm vụ | KPI tuần (Lily 13/12) */
 .mission{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-14)}
 .mission .tick{width:18px;height:18px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:800}
 .mission.done .tick{background:var(--pin);color:#fff}

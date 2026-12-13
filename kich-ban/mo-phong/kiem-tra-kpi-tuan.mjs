@@ -80,6 +80,20 @@ ok(G.kpiStatus(s).tasks[0].done, `làm "${lead.title}" xong việc chính`);
 ({s} = weekWith([lead.id, side('talk_count').id]));
 for (const n of ['mai', 'mai', 'tuan']) G.recordTalk(s, n);
 ok(G.kpiStatus(s).tasks[1].a === 2, 'chào hỏi: đếm số người khác nhau (chào chị Mai hai lần vẫn là một người)');
+
+// ---------- đọc KPI ở bảng / Sổ tay, thông báo xong việc (Lily 13/12: không hiện danh sách lên HUD) ----------
+G.usePerks(J('than-thiet.json'));
+const kpiToasts = s => G.perkNews(s, CARDS).filter(m => m.startsWith('KPI'));
+const hold = K.pool.find(t => t.side && t.goal.type === 'stat_min');
+({s} = weekWith([lead.id, side('talk_npc').id, ...(hold ? [hold.id] : [])]));
+ok(G.kpiFresh(s), 'KPI mới chưa đọc: bảng ghi "KPI mới", nút KPI nhấp nháy');
+ok(G.kpiOpened(s) && !G.kpiFresh(s) && !G.kpiOpened(s), 'mở bảng hoặc tab KPI một lần là đã đọc');
+ok(!kpiToasts(s).length, 'đầu tuần không báo gì' + (hold ? ' (việc "giữ chỉ số" đạt sẵn từ thứ Hai không tính là tin mới)' : ''));
+G.recordTalk(s, side('talk_npc').goal.npc);
+let news = kpiToasts(s); ok(news.length === 1 && news[0].includes(side('talk_npc').title) && news[0].endsWith(`${G.kpiStatus(s).a}/${G.kpiStatus(s).b}`), 'xong một việc: một thông báo kèm tiến độ ' + JSON.stringify(news));
+ok(!kpiToasts(s).length, 'mỗi việc chỉ báo một lần');
+for (let i = 0; i < lead.goal.count; i++) { s.part = 'afternoon'; s.today.action = null; G.doAction(s, lead.goal.action, {sitting: ['hang'], partner: 'hang', senior: 'hang'}, r); }
+news = kpiToasts(s); ok(G.kpiStatus(s).done && news.at(-1).includes('đạt cả'), 'xong việc cuối: báo đạt cả tuần ' + JSON.stringify(news));
 ({s} = weekWith([lead.id, side('buy_count').id]));
 G.useFurniture(J('noi-that.json')); G.ensureHome(s); s.home.wallet = 500; if (!UP) s.flags.push('mo_cho_tro');
 const cheap = G.furnitureData().items.filter(i => G.canBuy(s, i.id).ok).sort((a, b) => a.price - b.price)[0];

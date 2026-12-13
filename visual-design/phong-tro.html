@@ -31,8 +31,13 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-b
 .where b{font-family:var(--font-display);font-weight:800;font-size:var(--fs-20);line-height:1.1}
 .where span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .where .goal{font-size:12px;font-weight:600;color:var(--accent);max-width:250px;line-height:1.35}
-.where .kpi{font-size:12px;color:var(--ink);max-width:250px;line-height:1.35} /* weekly KPI (same as tầng Intern) */
-.where .kpi.done{color:var(--pin);font-weight:600}
+.where .kpi{font-size:12px;color:var(--ink);max-width:250px;line-height:1.35} /* KPI tuần: where to read it (same as tầng Intern) */
+/* the KPI list's rows, same as the Sổ tay (van-phong.css .mission) */
+.mission{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid var(--rule);font-size:var(--fs-14)}
+.mission .tick{width:18px;height:18px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.mission.done .tick{background:var(--pin);color:#fff}
+.mission.done span{color:var(--muted);text-decoration:line-through}
+.mission small{color:var(--muted);font-size:12px;white-space:nowrap}
 .where .event{font-size:12px;font-weight:600;color:var(--ink);max-width:250px;line-height:1.35} /* live event (same as tầng Intern) */
 .seg{display:flex;padding:3px;gap:3px}
 .seg button{font:600 var(--fs-13) var(--font-body);border:0;background:transparent;color:var(--ink);padding:0 12px;border-radius:8px;cursor:pointer}
@@ -73,6 +78,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-b
 .stats .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .stats .warn{color:var(--accent);animation:flash 1s steps(2) infinite}
 @keyframes flash{50%{opacity:.35}}
+.tool.flash{animation:flash 1s steps(2) infinite} /* KPI mới (same as tầng Intern) */
 .choices{display:grid;gap:8px;margin-top:6px}
 .choice{text-align:left;font:500 var(--fs-14)/1.4 var(--font-body);background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
 .choice:hover{background:#fff4d6}
@@ -99,7 +105,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-b
 .btn:disabled{background:var(--lock);cursor:default}
 .place-bar .why{font-size:var(--fs-13);color:var(--accent);font-weight:600;min-height:1.4em}
 .place-bar .row{flex-wrap:wrap}
-@media (prefers-reduced-motion:reduce){.chip{transition:none}.chip.quest,.stats .warn{animation:none}.fade{transition:none}}
+@media (prefers-reduced-motion:reduce){.chip{transition:none}.chip.quest,.stats .warn,.tool.flash{animation:none}.fade{transition:none}}
 @media (max-width:640px){.hud.tl{top:calc(62px + env(safe-area-inset-top,0px))}}
 /* HUD layout: day card + stats stacked top-left, buttons top-right, Tan làm bottom-right; the hint, sheet and toast keep clear of all of them */
 .hint{max-width:calc(100% - 300px)}
@@ -115,6 +121,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-b
   <div class="card stats" id="stats" aria-label="Chỉ số"></div>
 </div>
 <div class="hud tr">
+  <button class="card tool" id="open-kpi" hidden>KPI</button>
   <button class="card tool" id="arrange" hidden>Sắp xếp</button>
   <!-- Bộ sưu tập shown again (Lily 17/11) -->
   <button class="card tool" id="open-collection">Bộ sưu tập</button>
@@ -168,6 +175,7 @@ import * as Pl from './placements.js'; // partner slots (affiliate): declared, e
 import * as NTm from './noi-that.js';  // furniture models (data in noi-that.json, Lily 17/11)
 import {gonHUD} from './hud-gon.js'; // phone: compact HUD row, same as the office floors (Lily 12/12)
 import {makeZoom} from './phong-to.js'; // zoom the map, same as the office floors (Lily 13/12)
+import * as Kpi from './kpi-the.js';     // KPI tuần: the KPI button and the HUD hint, same as the office (Lily 13/12)
 gonHUD();
 
 const P = Wd.P; // one palette for every map (home tokens included)
@@ -679,8 +687,10 @@ function renderHUD(){
   if (home) { const fresh = home.wallet > (home.shopSeen ?? -1);   // new money since the last visit (the link just came, or Friday pay): the pill turns accent
     document.getElementById('shop-wallet').textContent = `${money(home.wallet)} nghìn`; shopBtn.classList.toggle('new', fresh);
     shopBtn.setAttribute('aria-label', `Chợ Trọ, ví ${money(home.wallet)} nghìn` + (fresh ? ', có tiền mới' : '')); }
-  const k = G.kpiStatus(S), kEl = document.getElementById('kpi-line');
-  kEl.hidden = !k || !!S.week?.scored; if (k) { kEl.replaceChildren(...G.kpiLines(S).flatMap((t, i) => i ? [document.createElement('br'), t] : [t])); kEl.dataset.short = G.kpiLine(S); kEl.classList.toggle('done', k.done); }   // same block as the office
+  // KPI tuần (Lily 13/12): no list on the HUD, only where to read it; the room has no board, so the KPI button alone (same as the office)
+  const hint = Kpi.kpiHint(S, null), kEl = document.getElementById('kpi-line'), kpiBtn = document.getElementById('open-kpi');
+  kEl.hidden = !hint; kEl.textContent = kEl.dataset.short = hint;
+  kpiBtn.hidden = !hint; kpiBtn.textContent = Kpi.kpiShort(S); kpiBtn.classList.toggle('flash', G.kpiFresh(S));
   const lines = G.eventLines(S), eEl = document.getElementById('event-line');   // live event (su-kien.json), same line as the office
   eEl.hidden = !lines.length; eEl.textContent = lines.join(' · ');
   const ev = S.part === 'evening' && !S.today.nightDone && G.isStaged(G.tonightsCard(S, CARDS));
@@ -704,6 +714,7 @@ function modal({eyebrow = '', title, nodes = [], actions = [], docked = false}){
 }
 const closeModal = () => { modalWrap.hidden = true; };
 const collEl = document.getElementById('collection');   // Bộ sưu tập: the so.css book, drawn by ho-so.js
+document.getElementById('open-kpi').onclick = () => { closeSheet(); const nodes = Kpi.kpiNodes(S); afterChange(); modal({eyebrow:'KPI tuần · cùng danh sách với bảng KPI', title:G.kpiStatus(S)?.kpi.title || 'KPI tuần', nodes, actions:[{label:'Đóng', onClick:closeModal}]}); };
 document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname}), G.floorOf(S), S); };
 function choiceList(c, onPick){
   const box = el('div', 'choices');

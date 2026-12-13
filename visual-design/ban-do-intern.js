@@ -90,6 +90,11 @@ export function build(k){
   desk(4.4, 14.4, 1); box(6.0, 14.5, .92, .2, .2, .22, P.red, {round:.05});
   desk(7.8, 14.4, 1); box(7.9, 14.5, .92, .3, .3, .3, P.dark, {round:.04});
   plant(11.1, 8.4, .8); plant(11.1, 17.1, .8);
+  // Bảng KPI (Lily 13/12): the week's list lives here, not on the HUD. Same wall and size as tầng 2's blackboard: a whiteboard in a wooden frame,
+  // anh Tuấn's red marker title, his sticky notes. Click it (or E) to read the list (van-phong.js kpiBoard)
+  box(0, 14.1, .55, .05, 3.6, 1.9, P.wood, {round:0, cast:false, hot:'kpi'});
+  sign(.02, 14.2, .65, .05, 3.4, 1.7, 'KPI TUẦN', '#ffffff', P.red, 0, 60, 768, 384);
+  [[14.5, 1.15], [15.1, 1.05], [15.7, 1.18], [16.3, 1.02], [16.9, 1.12]].forEach(([z, y], i) => box(.08, z, y, .02, .42, .42, i % 2 ? '#ffe08a' : P.yellow, {round:0, cast:false, hot:'kpi'}));
 
   /* ---------- Canteen ---------- */
   box(18.4, 8.95, 0, 3.2, .8, .65, P.paper, {block:true, hot:'chef'});   // counter, chef stands behind it, low enough to see cô Ba's face (Lily 20/11)
@@ -396,6 +401,7 @@ export const GOSSIP = {
 export const WELL = [10.05, 2.35];   // Giếng thần well: lobby, back left corner between the plant and the sofa (shown on that day only, see dayLook)
 export const HOT = {
   desk:     {at:[4.2,12.5],  runs:['intern'], tag:'Bàn của bạn', act:'Làm task', eyebrow:'Hoạt động: làm task', title:'Bàn intern', text:'Màn hình hiện 47 email chưa đọc. Tờ note vàng dán trên màn hình ghi: "Em ơi làm giúp chị file này nhé ❤".'},
+  kpi:      {at:[0.8,13.6],  runs:['intern'], tag:'Bảng KPI', where:'Bảng KPI ở phòng Intern', eyebrow:'Phòng Intern · Bảng KPI', title:'Bảng KPI tuần', kpi:true},
   copier:   {at:[1.3,11.8],  runs:['intern'], tag:'Máy photo', act:'Sửa máy photo', eyebrow:'Sự kiện ngẫu nhiên', title:'Máy photo kẹt giấy', text:'Máy báo kẹt giấy lần thứ ba trong ngày. Theo truyền thống của phòng, người sửa luôn là intern.'},
   hang:     {at:[2.7,16.6],  tag:'Chị Hằng', eyebrow:'Senior', title:'Chị Hằng, Senior', intro:'"Chị là Hằng, Senior. Chị ở phòng này lâu nhất, có gì cứ hỏi chị, trừ chuyện lương."'},
   linh:     {at:[6.1,16.6],  tag:'Chị Linh', eyebrow:'Senior', title:'Chị Linh, Senior', intro:'"Chị là Linh, Senior, kiêm lo sự kiện nội bộ. Nên sinh nhật ai em cũng sẽ phải góp quỹ nhé."'},
@@ -412,7 +418,7 @@ export const HOT = {
   well:     {at:[11.4,4.0],  look:'gieng_than', tag:'Giếng thần', act:'Xem giếng', eyebrow:'Event Giếng thần · năm 2005', title:'Giếng thần kho hồ sơ', guide:true},
   client:   {at:[0,0],       tag:'Khách hàng', eyebrow:'Nhân vật ngẫu nhiên', title:'Khách hàng', dynamic:true, intro:'"Chào em, anh là khách hàng bên đối tác."'},
 };
-export const ANCHOR = {well:[WELL[0],1.7,WELL[1]], desk:[4.2,2.0,10.7], copier:[1.3,1.6,9.6], elevator:[11.3,2.95,.1], water:[22.7,1.9,8.45], lock_canteen:[17,1.25,8], lock_canteen2:[14,1.25,12], lock_meeting:[27.2,1.25,6]};
+export const ANCHOR = {kpi:[.1,1.0,15.4], well:[WELL[0],1.7,WELL[1]], desk:[4.2,2.0,10.7], copier:[1.3,1.6,9.6], elevator:[11.3,2.95,.1], water:[22.7,1.9,8.45], lock_canteen:[17,1.25,8], lock_canteen2:[14,1.25,12], lock_meeting:[27.2,1.25,6]};
 export const WAIT = {intern:[9.8, 12.9], lobby:[12.8, 4.6], canteen:[17.6, 10.2], boss:[4.6, 4.2], meeting:[27.3, 4.6]}; // where a summoned person stands
 export const HOME_ROOM = {boss:'boss', letan:'lobby', chef:'canteen', hang:'intern', linh:'intern', minh:'intern', tung:'intern'};
 export const ROOM_SPOT = {canteen:'chef', lobby:'letan', boss:'boss', intern:'desk'};        // a card with no person opens here
