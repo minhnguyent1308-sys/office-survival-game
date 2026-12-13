@@ -335,8 +335,16 @@ const TIME = {morning:'08:29', afternoon:'13:30', evening:'17:55', weekend:'Cu�
 const DRAFT = (() => { const id = new URLSearchParams(location.search).get('thu'); return id && G.eventById(id) ? CARDS.find(c => G.isSpecialDay(c) && c.event === id) || null : null; })();
 // ?canh=<ending id> (Lily 13/12, for the test link and for checking a scene without playing 40 days): this floor's ending, on a copy run.
 // Nothing is saved and nothing reaches the collection: after the scene a small box replaces the end card
-const PREVIEW = PREVIEW_ID ? (UP ? [...REVIEW.endings, ...REVIEW.forced] : [...REVIEW.endings, ...Object.entries(REVIEW.early).map(([id, e]) => ({id, ...e}))]).find(e => e.id === PREVIEW_ID && e.canh) || null : null;
-const store = DRAFT || PREVIEW ? {load: () => realStore.load(), save: async () => {}, clear: async () => {}} : realStore;
+// the endings a floor can stage, from its review file: tầng 1's verdicts and early ends, tầng Junior's invitations and forced ends
+const scenesOf = (review, up) => (up ? [...review.endings, ...review.forced] : [...review.endings, ...Object.entries(review.early).map(([id, e]) => ({id, ...e}))]).filter(e => e.canh);
+const PREVIEW = PREVIEW_ID ? scenesOf(REVIEW, UP).find(e => e.id === PREVIEW_ID) || null : null;
+// Lily 13/12: ?canh=khach_hang on tầng Junior played the real run (a mini-game) instead. Another floor's ending goes to that floor's page;
+// a name no floor has shows a note (NO_SCENE) over an untouched run, never the real run
+if (PREVIEW_ID && !PREVIEW) for (const [floor, f] of Object.entries(G.FLOOR_FILES)) if (floor !== RUN_FLOOR) {
+  const other = await fetch(f.review).then(r => r.json());
+  if (scenesOf(other, floor !== 'intern').some(e => e.id === PREVIEW_ID)) { location.replace(`${f.page}?canh=${encodeURIComponent(PREVIEW_ID)}`); await new Promise(() => {}); } }
+const NO_SCENE = !!PREVIEW_ID && !PREVIEW;
+const store = DRAFT || PREVIEW || NO_SCENE ? {load: () => realStore.load(), save: async () => {}, clear: async () => {}} : realStore;
 const PROFILE = await Ho.open({badges: CARD_DATA.flagsBadges});   // survives "Chơi lại"; filled from whatever save is in hand
 let S = FRESH ? null : saved;
 const fromHome = location.hash.includes('from=home'), fromShop = location.hash.includes('from=trasua'), fromLift = location.hash.includes('from=thangmay');
@@ -1319,7 +1327,9 @@ function resumeRun(){
   else if (S.part === 'over') showFinale();
   else setupMorning();
 }
-if (PREVIEW) endScene(); else if (DRAFT) resumeRun(); else if (FRESH && !UP) { history.replaceState(null, '', location.pathname); runOpening(); }   /* the flag goes at once: a reload must not start over */ else if (FRESH || (UP && !hadSave)) startUpperRun(); else if (UP && F.id === RUN_FLOOR && !fromHome && !fromShop && !fromLift) resumeRun(); else if (fromHome || fromShop || fromLift) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
+if (NO_SCENE) modal({eyebrow:'Xem thử cảnh kết cục', title:`Không có cảnh "${PREVIEW_ID}"`, nodes:[el('p', 'note', `Tên cảnh là id của kết cục. Tầng này có: ${scenesOf(REVIEW, UP).map(e => e.id).join(', ')}.`)],
+  actions:[{label:'Về ván thật', onClick:() => { location.href = location.pathname; }}]});
+else if (PREVIEW) endScene(); else if (DRAFT) resumeRun(); else if (FRESH && !UP) { history.replaceState(null, '', location.pathname); runOpening(); }   /* the flag goes at once: a reload must not start over */ else if (FRESH || (UP && !hadSave)) startUpperRun(); else if (UP && F.id === RUN_FLOOR && !fromHome && !fromShop && !fromLift) resumeRun(); else if (fromHome || fromShop || fromLift) { if (S?.name && S.gender) resumeRun(); else fillPhieu().then(resumeRun); } else welcomeScreen();
 afterChange();
 if (S.today.wake?.pin && !S.today.wakeShown) { S.today.wakeShown = true; notify(`Ngủ dậy: Pin +${S.today.wake.pin}`); save(); } // the room sent us here the morning after
 // arriving from the rented room: the room's "Sáng hôm sau" card (already on screen) fades out on the office
