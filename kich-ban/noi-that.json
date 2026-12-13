@@ -41,6 +41,11 @@
           "x": 1.3,
           "z": 3.15,
           "rot": 0
+        },
+        "giuong": {
+          "x": 0,
+          "z": 3.0,
+          "rot": 0
         }
       },
       "start": [
@@ -67,6 +72,11 @@
         "tren_giuong": {
           "x": 1.3,
           "z": 3.15,
+          "rot": 0
+        },
+        "giuong": {
+          "x": 0,
+          "z": 3.0,
           "rot": 0
         }
       }
@@ -829,6 +839,48 @@
       "slot": null
     },
     {
+      "id": "giuong_go_co",
+      "name": "Giường gỗ đầu chạm",
+      "price": 380,
+      "model": "giuongGoCo",
+      "size": [
+        2.15,
+        1.55
+      ],
+      "slot": "giuong",
+      "category": "ban_ghe",
+      "perk": "Thay giường của phòng trọ. Cất vào thùng thì giường cũ quay lại.",
+      "desc": "Giường gỗ óc chó, đầu giường cao uốn vòm, chăn chắp vải nhiều màu. Ngủ như ở nhà bà."
+    },
+    {
+      "id": "ban_ngan_keo",
+      "name": "Bàn gỗ ngăn kéo",
+      "price": 280,
+      "model": "banNganKeo",
+      "size": [
+        1.6,
+        0.75
+      ],
+      "slot": "ban_hoc",
+      "category": "ban_ghe",
+      "perk": "Đặt ở chỗ bàn học dưới cửa sổ; laptop lên bàn.",
+      "desc": "Bàn gỗ óc chó hai dãy ngăn kéo tay nắm đồng, đèn bàn chao xanh. Viết email trên đây thấy mình như nhà văn."
+    },
+    {
+      "id": "ghe_go_uon",
+      "name": "Ghế gỗ uốn",
+      "price": 150,
+      "model": "gheGoUon",
+      "size": [
+        0.6,
+        0.56
+      ],
+      "slot": null,
+      "category": "ban_ghe",
+      "perk": "Ngồi được.",
+      "desc": "Ghế gỗ uốn cong kiểu quán cà phê xưa, mặt ngồi tròn. Ngồi thẳng lưng hơn hẳn."
+    },
+    {
       "id": "tivi_cu",
       "name": "Tivi đời cũ",
       "price": 140,
@@ -957,6 +1009,48 @@
       "perk": "Trải sàn; đi lên được.",
       "desc": "Thảm hình chiếc lá, gân xanh nhạt. Bước lên có cảm giác đi dã ngoại, trừ phần không khí.",
       "slot": null
+    },
+    {
+      "id": "giuong_may",
+      "name": "Giường mây đầu vòm",
+      "price": 360,
+      "model": "giuongMay",
+      "size": [
+        2.15,
+        1.55
+      ],
+      "slot": "giuong",
+      "category": "ban_ghe",
+      "perk": "Thay giường của phòng trọ. Cất vào thùng thì giường cũ quay lại.",
+      "desc": "Giường gỗ sáng, đầu giường đan mây hình vòm, ga trắng chăn xanh lá. Nằm xuống là nghe tiếng chim, từ điện thoại."
+    },
+    {
+      "id": "ban_go_tho",
+      "name": "Bàn gỗ mộc chân tre",
+      "price": 240,
+      "model": "banGoTho",
+      "size": [
+        1.6,
+        0.75
+      ],
+      "slot": "ban_hoc",
+      "category": "ban_ghe",
+      "perk": "Đặt ở chỗ bàn học dưới cửa sổ; laptop lên bàn.",
+      "desc": "Mặt gỗ mộc, chân tre, một hàng sen đá và chậu trầu bà rủ xuống mép bàn."
+    },
+    {
+      "id": "ghe_may",
+      "name": "Ghế mây tựa tròn",
+      "price": 150,
+      "model": "gheMay",
+      "size": [
+        0.6,
+        0.56
+      ],
+      "slot": null,
+      "category": "ban_ghe",
+      "perk": "Ngồi được.",
+      "desc": "Ghế mây tựa lưng tròn, đệm xanh. Thoáng mát, không bao giờ dính lưng."
     },
     {
       "id": "cay_thien_dieu",
@@ -1116,6 +1210,48 @@
       "perk": "Trang trí; ôm được.",
       "desc": "Người tuyết nhồi bông, khăn đỏ, mũ đen, mũi cà rốt. Tuyết duy nhất bạn thấy năm nay.",
       "slot": null
+    },
+    {
+      "id": "giuong_noel",
+      "name": "Giường trắng chăn đỏ",
+      "price": 360,
+      "model": "giuongNoel",
+      "size": [
+        2.15,
+        1.55
+      ],
+      "slot": "giuong",
+      "category": "ban_ghe",
+      "perk": "Thay giường của phòng trọ. Cất vào thùng thì giường cũ quay lại.",
+      "desc": "Giường gỗ sơn trắng, chăn đỏ viền trắng, đầu giường quấn dây lá thông và nơ đỏ. Sáng mai biết đâu có quà."
+    },
+    {
+      "id": "ban_trang_noel",
+      "name": "Bàn trắng mùa lễ",
+      "price": 240,
+      "model": "banTrangNoel",
+      "size": [
+        1.6,
+        0.75
+      ],
+      "slot": "ban_hoc",
+      "category": "ban_ghe",
+      "perk": "Đặt ở chỗ bàn học dưới cửa sổ; laptop lên bàn.",
+      "desc": "Bàn gỗ trắng, viền lá thông, một cây thông mini và hũ kẹo gậy. Deadline cũng bớt đáng sợ."
+    },
+    {
+      "id": "ghe_dem_do",
+      "name": "Ghế đệm đỏ",
+      "price": 140,
+      "model": "gheDemDo",
+      "size": [
+        0.6,
+        0.56
+      ],
+      "slot": null,
+      "category": "ban_ghe",
+      "perk": "Ngồi được.",
+      "desc": "Ghế trắng đệm nhung đỏ, lưng ghế đội mũ ông già Noel."
     },
     {
       "id": "tuan_loc",
