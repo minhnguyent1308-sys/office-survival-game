@@ -122,6 +122,19 @@ export const MODELS = {
     [[0, .3, 0, .1], [.07, .36, -.04, .08], [-.07, .34, .03, .085], [.02, .42, .02, .07]].forEach(([dx, y, dz, r]) => ball(.15 + dx, y, .15 + dz, r, P.green, [1, .8, 1], {ico: 0}));
     [[.12, .16, .22], [.16, .09, .26]].forEach(([dx, y, dz]) => ball(.15 + dx, y, dz, .05, P.green, [1, .6, 1], {ico: 0})); // trailing vine
   },
+  // flowering plant (tầng Junior, Lily 13/12): a round pot, a leafy mound, flowers on top (opts.flower, opts.pot: colours)
+  chauHoa(g, mat, {flower = '#ff7a9a', pot = '#f4efe6'} = {}){ const {cyl, ball} = kitFor(g, mat);
+    cyl(.2, .14, .2, .17, .13, .28, pot); cyl(.2, .29, .2, .15, .15, .02, '#6b4a2f');
+    [[0, .42, 0, .15], [.08, .5, -.06, .11], [-.08, .48, .05, .12], [.05, .4, .09, .1]].forEach(([dx, y, dz, r]) => ball(.2 + dx, y, .2 + dz, r, P.green, [1, .85, 1], {ico: 0}));
+    [[0, .62, 0], [.1, .57, -.05], [-.1, .56, .06], [.06, .55, .1], [-.05, .6, -.09]].forEach(([dx, y, dz]) => ball(.2 + dx, y, .2 + dz, .055, flower, [1, 1, 1], {ico: 0}));
+  },
+  // armchair for a waiting corner: dark frame, a cushion in opts.color, back on -z
+  gheBanh(g, mat, {color = P.yellow, frame = P.dark} = {}){ const {box} = kitFor(g, mat);
+    box(0, 0, .08, .75, .7, .3, frame, {round: .05}); box(0, 0, .38, .75, .18, .45, frame, {round: .05});
+    box(0, 0, .38, .1, .7, .2, frame, {round: .04}); box(.65, 0, .38, .1, .7, .2, frame, {round: .04});
+    box(.1, .15, .38, .55, .52, .12, color, {round: .05}); box(.1, .17, .5, .55, .1, .32, color, {round: .04});
+    [[.03, .03], [.66, .03], [.03, .61], [.66, .61]].forEach(([x, z]) => box(x, z, 0, .06, .06, .1, frame, {round: .01}));
+  },
   /* ---------- Room styles (Lily 18/11, concepts in visual-design/phong-cach/). Wall items (`wall` in the json): back against z = 0, hung above the floor ---------- */
   // Ấm cúng: a string of warm bulbs, sagging in two loops across the wall
   dayDenTuong(g, mat){ const {ball} = kitFor(g, mat), bulb = glow(mat, '#ffd98a', 1.6);
