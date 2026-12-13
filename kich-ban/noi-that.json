@@ -746,6 +746,308 @@
       "pattern": "tham",
       "desc": "Thảm trải kín sàn, êm như phòng sếp tổng. Làm rơi bút không còn nghe tiếng.",
       "perk": "Đổi sàn của phòng đang ở (nhà vệ sinh giữ nguyên). Mua rồi thì đổi qua lại lúc nào cũng được."
+    },
+    {
+      "id": "may_hat_dia_than",
+      "name": "Máy hát đĩa than",
+      "price": 170,
+      "model": "mayHatDiaThan",
+      "size": [
+        0.8,
+        0.45
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí; bấm vào để nghe một bài nhạc xưa.",
+      "desc": "Tủ gỗ óc chó, mâm đĩa than và cái loa kèn bằng đồng. Đĩa duy nhất kèm theo là nhạc Trịnh, quay mãi không chán.",
+      "lines": [
+        "Kim chạm đĩa, tiếng rè rè trước khi nhạc vào. Bạn thấy mình sống chậm được ba phút.",
+        "Bạn bật một bài hát cũ. Mèo ngồi nghe, ra vẻ hiểu.",
+        "Đĩa nhảy một vạch, đúng chỗ hay nhất. Giống mọi kế hoạch của bạn."
+      ],
+      "slot": null
+    },
+    {
+      "id": "ghe_nhung",
+      "name": "Ghế bành nhung xanh cổ vịt",
+      "price": 160,
+      "model": "gheNhung",
+      "size": [
+        0.75,
+        0.7
+      ],
+      "category": "ban_ghe",
+      "perk": "Ngồi được; trang trí.",
+      "desc": "Nhung xanh cổ vịt, chân gỗ, ba nút đồng trên lưng. Ngồi vào là muốn mặc áo len dù trời ba mươi độ.",
+      "lines": [
+        "Bạn ngồi lún vào ghế nhung. Tự nhiên muốn viết nhật ký.",
+        "Ghế đẹp đến mức bạn ngại ngồi. Mèo thì không ngại."
+      ],
+      "slot": null
+    },
+    {
+      "id": "tham_ba_tu",
+      "name": "Thảm Ba Tư đỏ rượu",
+      "price": 120,
+      "model": "thamBaTu",
+      "size": [
+        2.4,
+        1.6
+      ],
+      "category": "trang_tri",
+      "flat": true,
+      "perk": "Trải sàn; đi lên được.",
+      "desc": "Đỏ rượu vang, viền vàng mù tạt, có tua hai đầu. Hàng chợ Bến Thành, \"Ba Tư\" là tên người bán đặt.",
+      "slot": null
+    },
+    {
+      "id": "den_tua_rua",
+      "name": "Đèn cây chao tua rua",
+      "price": 100,
+      "model": "denTuaRua",
+      "size": [
+        0.45,
+        0.45
+      ],
+      "category": "den",
+      "perk": "Buổi tối sáng vàng ấm.",
+      "desc": "Chân đồng, chao vải vàng mù tạt viền tua đỏ. Bật lên là phòng thành phim Wong Kar-wai.",
+      "slot": null
+    },
+    {
+      "id": "tuong_tranh",
+      "name": "Góc tranh treo tường",
+      "price": 70,
+      "model": "tuongTranh",
+      "size": [
+        1.6,
+        0.08
+      ],
+      "wall": true,
+      "category": "trang_tri",
+      "perk": "Treo sát tường.",
+      "desc": "Ba khung tranh viền vàng và một gương tròn. Tranh mua ở hội chợ đồ cũ, gương thì soi được.",
+      "slot": null
+    },
+    {
+      "id": "tuong_hoa_nhi",
+      "name": "Giấy dán tường hoa nhí xanh cổ vịt",
+      "price": 250,
+      "model": "gocPhong",
+      "size": [
+        0.9,
+        0.9
+      ],
+      "category": "nha",
+      "floor": "junior",
+      "surface": "wall",
+      "colors": [
+        "#2f6f6a",
+        "#367a74"
+      ],
+      "pattern": "hoa",
+      "accent": "#e0ac4a",
+      "desc": "Nền xanh cổ vịt, hoa nhí vàng mù tạt. Giống nhà bà ngoại, theo nghĩa tốt.",
+      "perk": "Đổi màu hai bức tường của phòng đang ở. Mua rồi thì đổi qua lại lúc nào cũng được.",
+      "slot": null
+    },
+    {
+      "id": "cay_monstera",
+      "name": "Cây trầu bà lá xẻ",
+      "price": 170,
+      "model": "cayMonstera",
+      "size": [
+        0.7,
+        0.7
+      ],
+      "category": "cay",
+      "perk": "Cây xanh.",
+      "desc": "Lá to bằng cái khay, xẻ như vừa bị sếp góp ý. Tưới một tuần một lần, giống bạn đi tập gym.",
+      "slot": null
+    },
+    {
+      "id": "macrame",
+      "name": "Chậu treo macramé",
+      "price": 70,
+      "model": "macrame",
+      "size": [
+        1.4,
+        0.3
+      ],
+      "wall": true,
+      "category": "cay",
+      "perk": "Treo sát tường; ba chậu cây rủ.",
+      "desc": "Ba chậu cây treo dây thắt nút macramé. Cây rủ xuống, bạn thì cố đứng lên.",
+      "slot": null
+    },
+    {
+      "id": "ke_thang",
+      "name": "Kệ thang cây xanh",
+      "price": 150,
+      "model": "keThang",
+      "size": [
+        0.9,
+        0.4
+      ],
+      "category": "cay",
+      "perk": "Bốn bậc, bốn loại cây.",
+      "desc": "Kệ gỗ dựng nghiêng như cái thang, mỗi bậc một chậu: lưỡi hổ, xương rồng, dương xỉ. Thang duy nhất bạn leo được ngay.",
+      "slot": null
+    },
+    {
+      "id": "ghe_treo",
+      "name": "Ghế trứng mây treo",
+      "price": 200,
+      "model": "gheTreo",
+      "size": [
+        0.9,
+        0.9
+      ],
+      "category": "ban_ghe",
+      "perk": "Ngồi được; trang trí.",
+      "desc": "Ghế mây hình quả trứng treo trên giá thép, đệm xanh lá. Đung đưa nhẹ, không ai gọi họp được.",
+      "lines": [
+        "Bạn chui vào ghế trứng, đung đưa. Email cứ để mai.",
+        "Ghế khẽ lắc. Mèo nhìn theo như xem tennis."
+      ],
+      "slot": null
+    },
+    {
+      "id": "tham_la",
+      "name": "Thảm lá chuối",
+      "price": 80,
+      "model": "thamLa",
+      "size": [
+        1.8,
+        1.2
+      ],
+      "category": "trang_tri",
+      "flat": true,
+      "perk": "Trải sàn; đi lên được.",
+      "desc": "Thảm hình chiếc lá, gân xanh nhạt. Bước lên có cảm giác đi dã ngoại, trừ phần không khí.",
+      "slot": null
+    },
+    {
+      "id": "tuong_la_nhiet_doi",
+      "name": "Giấy dán tường lá nhiệt đới",
+      "price": 250,
+      "model": "gocPhong",
+      "size": [
+        0.9,
+        0.9
+      ],
+      "category": "nha",
+      "floor": "junior",
+      "surface": "wall",
+      "colors": [
+        "#2c5e43",
+        "#33684b"
+      ],
+      "pattern": "la",
+      "desc": "Xanh rừng đậm, lá cọ lá chuối nhạt hơn. Mở mắt ra như đang ở resort, đóng mắt lại thì nghe tiếng xe máy.",
+      "perk": "Đổi màu hai bức tường của phòng đang ở. Mua rồi thì đổi qua lại lúc nào cũng được.",
+      "slot": null
+    },
+    {
+      "id": "cay_thong",
+      "name": "Cây thông Noel",
+      "price": 250,
+      "model": "cayThong",
+      "size": [
+        1.0,
+        1.0
+      ],
+      "category": "cay",
+      "perk": "Buổi tối ngôi sao trên đỉnh nhấp nháy.",
+      "desc": "Cao hai mét, năm tầng lá, quả châu đỏ vàng xanh, dây kim tuyến và ngôi sao sáng trên đỉnh. Ba hộp quà bên dưới là hộp rỗng, đừng mở.",
+      "lines": [
+        "Ngôi sao trên đỉnh nhấp nháy. Năm nay bạn ước tháng sau được giữ lại.",
+        "Bạn lắc thử hộp quà dưới gốc. Rỗng, như ví cuối tháng.",
+        "Mèo đã gỡ được một quả châu. Nó tự hào."
+      ],
+      "slot": null
+    },
+    {
+      "id": "vong_nguyet_que",
+      "name": "Vòng nguyệt quế",
+      "price": 60,
+      "model": "vongNguyetQue",
+      "size": [
+        0.7,
+        0.12
+      ],
+      "wall": true,
+      "category": "trang_tri",
+      "perk": "Treo sát tường.",
+      "desc": "Vòng lá xanh, quả mọng đỏ và cái nơ to. Treo lên là có không khí, dù ngoài kia 30 độ.",
+      "slot": null
+    },
+    {
+      "id": "day_den_noel",
+      "name": "Dây đèn Noel nhiều màu",
+      "price": 80,
+      "model": "dayDenNoel",
+      "size": [
+        2.4,
+        0.12
+      ],
+      "wall": true,
+      "category": "den",
+      "perk": "Treo sát tường. Buổi tối nhấp nháy bốn màu.",
+      "desc": "Bóng đỏ, xanh, vàng, lam nhấp nháy theo nhạc tưởng tượng. Chủ trọ dặn rút điện trước khi ngủ.",
+      "slot": null
+    },
+    {
+      "id": "lo_suoi",
+      "name": "Lò sưởi giả và tất Noel",
+      "price": 150,
+      "model": "loSuoi",
+      "size": [
+        1.4,
+        0.45
+      ],
+      "category": "trang_tri",
+      "perk": "Ngọn lửa đèn LED bập bùng buổi tối.",
+      "desc": "Lò sưởi gạch đỏ làm bằng bìa cứng, lửa là đèn LED, ba chiếc tất treo trên bệ. Ấm áp hoàn toàn bằng tinh thần.",
+      "lines": [
+        "Lửa LED bập bùng. Bạn hơ tay cho có không khí.",
+        "Bạn nhét một tờ giấy vào tất: \"Xin tăng lương\". Ông già Noel đã xem."
+      ],
+      "slot": null
+    },
+    {
+      "id": "nguoi_tuyet",
+      "name": "Người tuyết bông",
+      "price": 60,
+      "model": "nguoiTuyet",
+      "size": [
+        0.5,
+        0.5
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí; ôm được.",
+      "desc": "Người tuyết nhồi bông, khăn đỏ, mũ đen, mũi cà rốt. Tuyết duy nhất bạn thấy năm nay.",
+      "slot": null
+    },
+    {
+      "id": "tuong_caro_do",
+      "name": "Giấy dán tường caro đỏ",
+      "price": 250,
+      "model": "gocPhong",
+      "size": [
+        0.9,
+        0.9
+      ],
+      "category": "nha",
+      "floor": "junior",
+      "surface": "wall",
+      "colors": [
+        "#a8323a",
+        "#b23a40"
+      ],
+      "pattern": "caro",
+      "desc": "Caro đỏ sọc xanh rêu, như áo sơ mi mùa đông. Cả phòng như tấm thiệp.",
+      "perk": "Đổi màu hai bức tường của phòng đang ở. Mua rồi thì đổi qua lại lúc nào cũng được.",
+      "slot": null
     }
   ],
   "shop": {
@@ -869,6 +1171,42 @@
         "goi_om",
         "led_rgb",
         "meo_vay_tay"
+      ]
+    },
+    {
+      "id": "hoai_co",
+      "name": "Hoài cổ",
+      "badge": "bo_hoai_co",
+      "items": [
+        "may_hat_dia_than",
+        "ghe_nhung",
+        "tham_ba_tu",
+        "den_tua_rua",
+        "tuong_tranh"
+      ]
+    },
+    {
+      "id": "rung",
+      "name": "Rừng nhiệt đới",
+      "badge": "bo_rung",
+      "items": [
+        "cay_monstera",
+        "macrame",
+        "ke_thang",
+        "ghe_treo",
+        "tham_la"
+      ]
+    },
+    {
+      "id": "giang_sinh",
+      "name": "Giáng sinh",
+      "badge": "bo_giang_sinh",
+      "items": [
+        "cay_thong",
+        "vong_nguyet_que",
+        "day_den_noel",
+        "lo_suoi",
+        "nguoi_tuyet"
       ]
     }
   ]
