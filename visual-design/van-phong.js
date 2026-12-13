@@ -962,7 +962,7 @@ const charOf = who => who === 'player' ? player : NPCS[id3d(who)]?.c || EXTRA[wh
 const prop = id => propObj[id] ||= KC.makeProp(id, mat);
 function give(id, who){ const c = charOf(who), p = prop(id); for (const [ch, set] of held) set.delete(id);
   if (!c) return; p.visible = true; KC.holdIn(p, c); if (!held.has(c)) held.set(c, new Set()); held.get(c).add(id); }
-function clearEndScene(){ speaker = null; outsideAt = null; for (const p of Object.values(propObj)) p.removeFromParent(); held.clear(); for (const c of Object.values(EXTRA)) c.g.visible = false; flashEl.classList.remove('on'); }
+function clearEndScene(){ speaker = null; outsideAt = null; scene.background.copy((LOOKS3D[lookNow] || DEFAULT_LOOK).bg); for (const p of Object.values(propObj)) p.removeFromParent(); held.clear(); for (const c of Object.values(EXTRA)) c.g.visible = false; flashEl.classList.remove('on'); }
 // one beat: the line in the sheet, a bubble over whoever says it, and what happens on it (a prop changes hands, a prop shows, the camera moves, a photo flash)
 function playBeat(b, eyebrow, title, button){
   return new Promise(res => {
@@ -990,7 +990,7 @@ async function endScene(pre = null){
   if (cv.opens?.some(r => !G.roomOpen(S, r))) { for (const r of cv.opens) if (!G.roomOpen(S, r)) S.rooms.push(r); applyRooms(); }
   closeSheet(); closeModal(); questId = null; cutscene = true; player.path = []; pendingHot = null; fainted = false; player.g.rotation.x = 0;
   const where = cv.place || sp.name, eyebrow = `${cv.when || G.weekdayName(S.day)} · ${cv.time}`;
-  clearEndScene(); outsideAt = sp.outside ? sp.name : null;
+  clearEndScene(); outsideAt = sp.outside ? sp.name : null; if (sp.bg) scene.background.set(sp.bg);   // a set outside the building brings its own backdrop
   for (const [id, n] of Object.entries(NPCS)) if (n.quest && !(cv.people || []).map(id3d).includes(id)) {   // whoever is not in the scene is back at their own place (the day-40 meeting is over)
     n.c.path = []; n.c.g.position.set(n.at[0], 0, n.at[1]); n.c.g.rotation.y = n.rot; if (n.quest.guest) n.c.g.visible = false; delete n.quest; if (n.wander) n.wander.phase = 'desk'; }
   const from = cv.from && hotAt(cv.from);

@@ -97,26 +97,161 @@ export function checkEndScenes(endings, spots, people){
    (Chuyên viên sửa một chút). Returns named spots, the same shape as a map's SPOTS (outside: true = no floor name on the HUD). */
 export const OUT_X = 40;   // how far from the floor's origin the set starts (the floors are 28 wide)
 export function buildOutside(k, ox = OUT_X){
-  const {box, sign, plant, mat, desk, scene} = k;
-  const flat = (x, z, w, d, c) => box(x, z, -.02, w, d, .04, c, {round:0, cast:false});
-  // the countryside: grass, a dirt yard, a little house with a red roof, a coop, a fence, a tree, chickens
-  flat(ox - 2, -2, 11, 14, '#a8d67f'); flat(ox + .6, 2.6, 6.6, 4.4, '#e2bd86');
-  box(ox + .4, .2, 0, 4.2, 2.1, 1.7, '#f6e7c8', {round:.02}); box(ox + .2, 0, 1.7, 4.6, 2.5, .3, '#c9504a', {round:.03});
-  box(ox + 1.9, 2.28, 0, .8, .04, 1.25, P.woodDark, {round:0}); box(ox + .9, 2.28, .7, .7, .04, .55, P.sky, {round:0}); box(ox + 3.2, 2.28, .7, .7, .04, .55, P.sky, {round:0});
-  box(ox + 5.4, .6, 0, 1.7, 1.3, .8, P.wood, {round:.02}); box(ox + 5.3, .5, .8, 1.9, 1.5, .18, '#c9504a', {round:.02}); box(ox + 6.0, 1.88, 0, .5, .04, .5, P.dark, {round:0});
-  for (let i = 0; i < 10; i++) box(ox - .4 + i * .85, 7.4, 0, .12, .12, .62, '#efdcb4', {round:.02});
-  box(ox - .4, 7.42, .36, 8.2, .08, .08, '#efdcb4', {round:0});
-  plant(ox + 7.4, 3.6, 1.7); plant(ox - 1.2, 4.6, 1.2);
-  const chicken = (x, z, turn) => { const g = new T.Group(), c = (px, py, pz, w, h, d, col) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(col)); m.position.set(px, py + h/2, pz); m.castShadow = true; g.add(m); };
-    c(0, .08, 0, .26, .22, .34, '#fdfdfb'); c(0, .28, .14, .16, .16, .14, '#fdfdfb'); c(0, .44, .14, .05, .06, .1, P.red); c(0, .3, .24, .06, .05, .08, P.yellow);
-    c(-.06, 0, 0, .04, .08, .04, P.yellow); c(.06, 0, 0, .04, .08, .04, P.yellow); c(0, .2, -.2, .14, .14, .06, '#e9e2d6');
-    g.position.set(x, 0, z); g.rotation.y = turn; scene.add(g); };
-  [[ox + 4.6, 5.6, .6], [ox + 5.4, 4.6, 2.2], [ox + 3.6, 6.2, -.8], [ox + 6.2, 5.9, 3.6]].forEach(a => chicken(...a));
-  const cx = ox + 12; newCompany(k, cx);   // the new company (công ty mới có bể cá): see newCompany below
+  const {scene, mat} = k;
+  const look = QUE[new URLSearchParams(location.search).get('que')] || QUE.a;   // NHÁP: ?que=a|b|c picks the look being reviewed
+  const g = new T.Group(); scene.add(g); countryside(NT.kitFor(g, mat), g, mat, ox, look);
+  const cx = ox + 26; newCompany(k, cx);   // the new company (công ty mới có bể cá): see newCompany below
   return {
-    que:         {name:'Quê nhà', outside:true, player:{x:ox + 3, z:4.4, rot:Math.PI/4}, people:[], focus:[ox + 3.4, 3.6], half:[4.6, 3.8], phoneShift:1},
+    que:         {name:'Quê nhà', outside:true, bg:look.bg, player:{x:ox + 3, z:4.4, rot:Math.PI/4}, people:[], focus:[ox + 3.2, 3.4], half:[5.8, 4.8], phoneShift:1},
     cong_ty_moi: {name:'Công ty mới', outside:true, player:{x:cx + 2, z:5.6, rot:Math.PI/4}, people:[{x:cx + 4, z:4.4, rot:facing(cx + 4, 4.4, [cx + 2, 5.6])}], focus:[cx + 3, 3.2], half:[4.6, 3.8], phoneShift:1},
   };
+}
+
+/* ---------- Quê nhà (Lily 13/12, bản 2): a small diorama island floating on a soft morning colour ----------
+   One builder, three looks to choose from (QUE): the house with a stepped voxel roof, the coop, the hens and the rooster crowing
+   on the fence, trees on trunks (no office pots), and each look's own corner of the countryside. */
+const QUE = {
+  // A. Làng quê Bắc Bộ: yellow lime walls, terracotta roof, a red brick yard, bamboo behind, a lotus pond, a haystack, a well
+  a: {bg:'#dcebe4', grass:['#9fcf78', '#8cc069'], soil:['#b98a5e', '#9c7049'], yard:'#c9745a', yardLine:'#e3a088',
+      wall:'#f1d27a', roof:['#cf5b3f', '#b84a31'], door:'#7a4a2a', win:'#7a4a2a', coop:[P.wood, '#cf5b3f'], extras:'lang'},
+  // B. Vườn nhà pastel: cream walls, coral roof, mint shutters, flower beds, a picket fence, a hammock, a vegetable patch
+  b: {bg:'#fde8dc', grass:['#b4e08f', '#a2d47d'], soil:['#c79a74', '#ad8160'], yard:'#f3e2c4', yardLine:'#f3e2c4',
+      wall:'#fff6ea', roof:['#f2908a', '#e27a74'], door:'#8fc1e3', win:'#9fd3c7', coop:['#fbe3a0', '#9fd3c7'], extras:'vuon'},
+  // C. Mùa lúa chín: golden paddies all round, a thatched house with mud walls, a buffalo, a scarecrow, areca palms
+  c: {bg:'#fbe8bf', grass:['#a9cf6e', '#98c05f'], soil:['#b98a5e', '#9c7049'], yard:'#e2bd86', yardLine:'#e2bd86',
+      wall:'#dcb68a', roof:['#e9c25f', '#d6aa45'], door:'#7a4a2a', win:'#5a3a22', coop:['#c9a46a', '#e9c25f'], extras:'lua'},
+};
+function countryside({box, cyl, ball}, g, mat, ox, L){
+  const X0 = ox - 4.5, Z0 = -3.5, W = 15, D = 13;
+  const mesh = (geo, c, x, y, z, o = {}) => { const m = new T.Mesh(geo, o.material || mat(c)); m.position.set(x, y, z); m.castShadow = o.cast ?? true; m.receiveShadow = true; g.add(m); return m; };
+  // the island: two layers of soil under a grass top, so the edge reads as a cut of earth, not a sheet floating in space
+  box(X0, Z0, -.9, W, D, .45, L.soil[1], {round:.08}); box(X0, Z0, -.48, W, D, .4, L.soil[0], {round:.04}); box(X0, Z0, -.1, W, D, .1, L.grass[0], {round:.03, cast:false});
+  for (let i = 0; i < 40; i++) { const a = i * 2.39, r = 2.5 + (i * 7 % 11) * .5;   // grass tufts
+    const tx = ox + 3 + Math.cos(a) * r * 1.2, tz = 3 + Math.sin(a) * r;
+    if (tx > X0 + .3 && tx < X0 + W - .3 && tz > Z0 + .3 && tz < Z0 + D - .3) [[0, 0, .16], [.08, .05, .11], [-.07, .04, .12]].forEach(([dx, dz, h]) => box(tx + dx, tz + dz, 0, .05, .05, h, L.grass[1], {round:0, cast:false})); }
+  // the yard in front of the house
+  box(ox - .2, 2.6, -.02, 6.6, 4.2, .05, L.yard, {round:0, cast:false});
+  if (L.extras === 'lang') { for (let i = 1; i < 7; i++) box(ox - .2, 2.6 + i * .6, .03, 6.6, .03, .005, L.yardLine, {round:0, cast:false});   // brick courses
+    for (let i = 1; i < 11; i++) box(ox - .2 + i * .6, 2.6, .03, .03, 4.2, .005, L.yardLine, {round:0, cast:false}); }
+  if (L.extras === 'vuon') [[.6, 3.2], [1.5, 3.9], [2.3, 4.7], [3.4, 5.5], [4.6, 5.9]].forEach(([x, z]) => cyl(ox + x, .02, z, .28, .3, .05, '#e9e4da'));   // stepping stones
+  house({box}, ox + .4, .2, L);
+  coop({box}, ox + 5.4, .6, L);
+  // the fence along the front, and the rooster crowing on its post
+  const fence = L.extras === 'vuon' ? '#ffffff' : L.extras === 'lua' ? '#b8915d' : '#d7b98a';
+  for (let i = 0; i < 9; i++) box(ox - .4 + i * .85, 7.4, 0, .14, .14, L.extras === 'vuon' ? .7 : .62, fence, {round:.03});
+  box(ox - .4, 7.42, .22, 7, .06, .08, fence, {round:0}); box(ox - .4, 7.42, .46, 7, .06, .08, fence, {round:0});
+  if (L.extras === 'vuon') for (let i = 0; i < 9; i++) box(ox - .38 + i * .85, 7.4, .7, .1, .14, .1, fence, {round:.04});   // picket tips
+  chicken(g, mat, ox + 2.995, 7.47, .64, .2, 'rooster');
+  [[ox + 4.4, 5.4, .6, 'hen'], [ox + 5.4, 4.4, 2.2, 'henW'], [ox + 3.4, 6.1, -.8, 'hen'], [ox + 5.9, 5.8, 3.6, 'henW'],
+   [ox + 4.8, 6.0, 1.0, 'chick'], [ox + 4.6, 6.3, .4, 'chick'], [ox + 5.1, 6.2, 2.6, 'chick']].forEach(([x, z, r, kind]) => chicken(g, mat, x, z, 0, r, kind));
+  for (let i = 0; i < 14; i++) box(ox + 4.7 + (i * 37 % 7) * .09, 4.8 + (i * 53 % 9) * .07, .03, .04, .04, .02, '#f2e3a8', {round:0, cast:false});   // a scatter of grain
+  const tree = (x, z, s = 1, leaf = ['#5fae5a', '#4e9a4b']) => { box(x - .1*s, z - .1*s, 0, .2*s, .2*s, 1.0*s, P.woodDark, {round:.03});
+    [[0, 1.25, 0, .62], [.32, 1.0, .2, .42], [-.3, 1.05, -.1, .44], [0, 1.7, .05, .44]].forEach(([dx, y, dz, r], i) => ball(x + dx*s, y*s, z + dz*s, r*s, leaf[i % 2], [1, .9, 1], {ico:1})); };
+  if (L.extras === 'lang') {
+    // bamboo grove behind the house (lũy tre), a lotus pond front-left, a haystack, a well, a strip of young rice at the back
+    for (let i = 0; i < 22; i++) { const x = ox - 3.8 + (i % 11) * .62 + (i > 10 ? .3 : 0), z = -2.9 + (i > 10 ? .5 : 0), h = 1.6 + (i * 5 % 7) * .18;
+      box(x, z, 0, .09, .09, h, i % 3 ? '#7fae4a' : '#6c9a3e', {round:0});
+      [[0, h, 0, .4], [.12, h * .7, .1, .3]].forEach(([dx, y, dz, r], j) => ball(x + .05 + dx, y, z + .05 + dz, r + (i % 3) * .06, (i + j) % 2 ? '#6fa84d' : '#5c9442', [1, 1.4, 1], {ico:1})); }
+    box(ox - 4.2, 3.0, -.03, 3.3, 3.9, .06, '#6fbad0', {round:.2, cast:false}); box(ox - 4.35, 2.85, -.05, 3.6, 4.2, .06, '#8a6b4a', {round:.2, cast:false});
+    [[-3.6, 3.6], [-2.6, 4.4], [-3.3, 5.4], [-1.9, 5.9], [-2.4, 3.5], [-3.8, 6.3]].forEach(([dx, z], i) => { cyl(ox + dx, .05, z, .26, .26, .03, '#4f9a4b');
+      if (i % 2 === 0) { ball(ox + dx, .2, z, .13, '#f59ab0', [1, .9, 1], {ico:0}); ball(ox + dx, .26, z, .07, '#fbd2dd', [1, 1, 1], {ico:0}); } });
+    hay({cyl}, ox + 8.2, 2.2); hay({cyl}, ox + 8.6, 3.4, .8);
+    cyl(ox + 7.6, .3, 5.6, .42, .45, .6, '#b9b2a6'); cyl(ox + 7.6, .58, 5.6, .32, .32, .05, '#3d6f88', {cast:false});   // the well
+    box(ox + 7.2, 5.2, 0, .08, .08, 1.3, P.woodDark, {round:0}); box(ox + 7.95, 5.2, 0, .08, .08, 1.3, P.woodDark, {round:0}); box(ox + 7.2, 5.2, 1.25, .84, .08, .08, P.woodDark, {round:0});
+    paddy({box}, ox + 6.8, -3.2, 3.6, 3.4, ['#8ccf5c', '#79bb4c'], '#8fd0e0');
+    tree(ox + 9.4, 6.8, 1.1); tree(ox - 2.0, 7.6, .9);
+  }
+  if (L.extras === 'vuon') {
+    // flower beds under the windows, a vegetable patch, two round trees with a hammock, bunting across the yard
+    const flowers = (x, z, w) => { box(x, z, 0, w, .5, .14, '#a3784f', {round:.04});
+      for (let i = 0; i < Math.round(w / .3); i++) { const c = ['#f59ab0', '#fbd242', '#c7b7f0', '#ffffff'][i % 4];
+        ball(x + .15 + i * .3, .26, z + .15 + (i % 2) * .2, .1, '#6fb85e', [1, 1, 1], {ico:0}); ball(x + .15 + i * .3, .38, z + .15 + (i % 2) * .2, .08, c, [1, .8, 1], {ico:0}); } };
+    flowers(ox + .4, 2.35, 1.4); flowers(ox + 2.8, 2.35, 1.8);
+    box(ox + 6.8, 3.4, -.02, 2.4, 2.6, .12, '#9c7049', {round:.03});
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) ball(ox + 7.1 + c * .58, .22, 3.7 + r * .62, .2, r % 2 ? '#8fd16a' : '#b6e08a', [1, .8, 1], {ico:1});
+    tree(ox - 2.45, 1.0, 1.1, ['#7cc46a', '#6ab35b']); tree(ox - 2.45, 5.0, 1.0, ['#f6a6bd', '#ef8fab']);   // a pink blossom tree too
+    // hammock between the two trees
+    // the hammock: ropes from both trunks, the cloth sagging in three pieces between them
+    const hx = ox - 2.45, pts = [[1.15, 1.25], [1.8, .8], [2.4, .6], [3.6, .6], [4.2, .8], [4.85, 1.25]];
+    pts.slice(1).forEach(([z, y], i) => { const [z0, y0] = pts[i], rope = i === 0 || i === 4, len = Math.hypot(z - z0, y - y0);
+      const m = mesh(new T.BoxGeometry(rope ? .04 : .6, rope ? .04 : .05, len), rope ? '#ffffff' : i === 2 ? '#fbd242' : '#f2908a', hx, (y + y0) / 2, (z + z0) / 2);
+      m.rotation.x = -Math.atan2(y - y0, z - z0); });
+    // bunting from the house corner to the coop
+    const flags = ['#f59ab0', '#fbd242', '#9fd3c7', '#c7b7f0', '#7ad7ff'];
+    for (let i = 0; i < 11; i++) { const t = i / 10, x = ox + 4.5 + t * 1.6, z = 2.45 - t * .9, y = 1.75 - Math.sin(t * Math.PI) * .3;
+      const f = mesh(new T.ConeGeometry(.13, .3, 3), flags[i % 5], x, y - .15, z, {cast:false}); f.rotation.x = Math.PI; }
+    tree(ox + 9.4, 6.6, .9); 
+  }
+  if (L.extras === 'lua') {
+    // golden paddies on three sides with green bunds, the buffalo, a scarecrow, areca palms, haystacks
+    const gold = ['#f2cf5b', '#e6bb44'];
+    paddy({box}, ox - 4.4, -3.3, 3.8, 12.6, gold, '#b9d27a'); paddy({box}, ox - .4, -3.3, 10.8, 2.9, gold, '#b9d27a'); paddy({box}, ox + 7.4, 4.1, 3, 5.2, gold, '#b9d27a');
+    buffalo(g, mat, ox + 8.4, 3.0, -.6);
+    // scarecrow in the left paddy
+    box(ox - 2.5, 2.2, 0, .08, .08, 1.3, P.woodDark, {round:0}); box(ox - 2.9, 2.2, .95, .9, .08, .08, P.woodDark, {round:0});
+    box(ox - 2.7, 2.1, .6, .5, .28, .45, '#d4774f', {round:.04}); box(ox - 2.66, 2.12, 1.1, .32, .26, .3, '#f3e2b0', {round:.05});
+    cyl(ox - 2.46, 1.55, 2.25, .05, .42, .26, '#e9c25f');   // the conical hat (nón lá)
+    for (const [x, z, h] of [[ox + 9.6, 1.2, 3.2], [ox + 9.9, 2.6, 2.8]]) { box(x, z, 0, .12, .12, h, '#a68a6a', {round:0});   // areca palms
+      for (let i = 0; i < 6; i++) { const leaf = mesh(new T.BoxGeometry(.9, .04, .18), '#6aa84f', x + .06, h + .05, z + .06); leaf.rotation.set(0, i * Math.PI / 3, -.45); leaf.geometry.translate(.45, 0, 0); } }
+    hay({cyl}, ox + 7.0, 7.6, .8);
+    tree(ox - 2.4, 7.8, .9);
+  }
+}
+// a house: walls, a door and two windows on the front (+z), a stepped voxel gable roof along x
+function house({box}, x, z, L){
+  const w = 4.2, d = 2.1, h = 1.7;
+  box(x, z, 0, w, d, .14, '#b9b2a6', {round:.02});   // plinth
+  box(x, z, .1, w, d, h - .1, L.wall, {round:.02});
+  box(x + 1.75, z + d, 0, .75, .05, 1.3, L.door, {round:.01}); box(x + 1.6, z + d, 0, 1.05, .08, .08, '#b9b2a6', {round:0});   // door, step
+  for (const wx of [.5, 3.0]) { box(x + wx, z + d, .65, .72, .04, .6, L.extras === 'lua' ? L.win : P.sky, {round:0}); box(x + wx - .06, z + d, .6, .84, .05, .06, '#ffffff', {round:0});
+    if (L.extras === 'vuon') for (const s of [-.24, .74]) box(x + wx + s, z + d, .62, .22, .05, .66, L.win, {round:.02});   // shutters
+    if (L.extras === 'lang') for (let i = 0; i < 4; i++) box(x + wx + .08 + i * .17, z + d, .65, .05, .06, .6, L.win, {round:0}); }   // wooden bars
+  roof({box}, x - .25, z - .3, w + .5, d + .6, h, L.roof, L.extras === 'lua' ? 6 : 5);
+  if (L.extras === 'lang') box(x - .3, z + d * .5 + .2, h + 5 * .13, w + .6, .2, .12, L.roof[1], {round:.03});   // ridge
+}
+// stepped gable roof: each layer narrower front to back, alternating two shades (the tile courses)
+function roof({box}, x, z, w, d, y, [a, b], n){
+  const step = d / 2 / n;
+  for (let i = 0; i < n; i++) box(x, z + i * step, y + i * .13, w, d - 2 * i * step, .14, i % 2 ? b : a, {round:.03});
+}
+// the coop: a little wooden house on legs, a ramp, a roof like the house's
+function coop({box}, x, z, L){
+  [[0, 0], [1.5, 0], [0, 1.1], [1.5, 1.1]].forEach(([dx, dz]) => box(x + dx, z + dz, 0, .12, .12, .35, P.woodDark, {round:0}));
+  box(x - .05, z - .05, .35, 1.72, 1.3, .9, L.coop[0], {round:.03});
+  box(x + .55, z + 1.25, .45, .5, .04, .5, P.dark, {round:0});   // the hatch
+  box(x + .55, z + 1.25, 0, .5, .9, .06, P.woodDark, {round:0}).rotation.x = -.45;   // the ramp
+  roof({box}, x - .2, z - .2, 2.02, 1.7, 1.25, [L.coop[1], L.coop[1]], 3);
+}
+function hay({cyl}, x, z, s = 1){ cyl(x, .45 * s, z, .55 * s, .65 * s, .9 * s, '#e9c25f'); cyl(x, 1.08 * s, z, .05, .56 * s, .45 * s, '#ddb24a'); cyl(x, 1.4 * s, z, .03, .03, .3 * s, P.woodDark); }
+// a paddy: raised rows of rice with water lines between, inside a low bund
+function paddy({box}, x, z, w, d, [a, b], water){
+  box(x, z, -.04, w, d, .08, water, {round:0, cast:false});
+  const rows = Math.floor(d / .32);
+  for (let i = 0; i < rows; i++) box(x + .1, z + .12 + i * .32, 0, w - .2, .16, .2 + (i % 3) * .03, i % 2 ? b : a, {round:.03, cast:false});
+}
+// chickens: hen (brown), henW (white), rooster (red-gold, tall tail, crowing: head up), chick (tiny, yellow)
+function chicken(g0, mat, x, z, y, turn, kind){
+  const g = new T.Group(), c = (px, py, pz, w, h, d, col) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(col)); m.position.set(px, py + h/2, pz); m.castShadow = true; g.add(m); };
+  if (kind === 'chick') { c(0, .02, 0, .12, .1, .14, '#fbe17a'); c(0, .1, .06, .08, .08, .08, '#fbe17a'); c(0, .12, .11, .03, .02, .04, '#f49b3f'); }
+  else { const rooster = kind === 'rooster', body = rooster ? '#c8553d' : kind === 'henW' ? '#fdfdfb' : '#c98a4b', head = rooster ? '#e9a13f' : body;
+    c(-.06, 0, 0, .04, .1, .04, P.yellow); c(.06, 0, 0, .04, .1, .04, P.yellow);
+    c(0, .1, 0, .28, .24, .36, body); c(0, .3, .14, .17, rooster ? .24 : .17, .15, head);
+    c(0, rooster ? .54 : .47, .14, .05, rooster ? .1 : .06, rooster ? .16 : .1, P.red); c(0, rooster ? .4 : .32, .25, .06, .05, .08, P.yellow);
+    c(0, .26, .23, .04, .07, .03, P.red);   // wattle
+    if (rooster) { c(0, .22, -.22, .12, .34, .1, '#2f5a3a'); c(0, .34, -.3, .1, .3, .08, '#3a7a4a'); }
+    else c(0, .22, -.2, .14, .16, .06, kind === 'henW' ? '#e9e2d6' : '#a86d36'); }
+  if (kind === 'rooster') g.children.forEach(m => { if (m.position.z > .05) { m.position.y += .02; } });
+  g.position.set(x, y, z); g.scale.setScalar(1.25); g.rotation.y = turn; if (kind === 'rooster') g.rotation.x = -.25; g0.add(g);
+}
+// a water buffalo grazing
+function buffalo(g0, mat, x, z, turn){
+  const g = new T.Group(), c = (px, py, pz, w, h, d, col) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(col)); m.position.set(px, py + h/2, pz); m.castShadow = true; g.add(m); };
+  const skin = '#5b5f66';
+  [[-.22, -.4], [.22, -.4], [-.22, .4], [.22, .4]].forEach(([dx, dz]) => c(dx, 0, dz, .16, .42, .16, '#4a4e55'));
+  c(0, .4, 0, .66, .5, 1.2, skin); c(0, .25, .72, .38, .36, .42, skin); c(0, .25, .94, .3, .2, .06, '#3f4248');
+  c(-.32, .55, .68, .3, .08, .08, '#e8e2d2'); c(.32, .55, .68, .3, .08, .08, '#e8e2d2'); c(-.46, .6, .62, .08, .12, .08, '#e8e2d2'); c(.46, .6, .62, .08, .12, .08, '#e8e2d2');   // horns
+  c(0, .55, -.62, .06, .3, .06, skin);
+  g.position.set(x, 0, z); g.rotation.y = turn; g0.add(g);
 }
 const facing = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
 

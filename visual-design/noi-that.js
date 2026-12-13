@@ -6,7 +6,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {P} from './world.js';
 
 // local builders: like world.js box(), but into a group, so an item can be moved, rotated, hidden or removed as one piece
-function kitFor(g, mat){
+export function kitFor(g, mat){
   const box = (x, z, y, w, d, h, color, o = {}) => {
     const r = o.round ?? Math.min(.06, Math.min(w, d, h) * .25);
     const geo = r > 0 ? new RoundedBoxGeometry(w, h, d, 2, r) : new T.BoxGeometry(w, h, d);
