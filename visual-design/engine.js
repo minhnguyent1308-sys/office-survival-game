@@ -447,15 +447,15 @@ export function catchUpWeek(s, cards, rng = Math.random) {
 }
 function startWeek(s, cards, rng) {
   const n = weekOf(s.day);
-  s.week = {n, base: {actions: {...s.counters.actions}, ...(s.counters.actionsOk ? {actionsOk: {...s.counters.actionsOk}} : {}), stats: {...s.stats}}, low: {...s.stats}, kpi: null, kpiSeen: false, specialDay: null, specialId: null};
+  s.week = {n, base: {actions: {...s.counters.actions}, ...(s.counters.actionsOk ? {actionsOk: {...s.counters.actionsOk}} : {}), stats: {...s.stats}, tea: {...s.counters.tea}, bought: s.counters.bought || 0},
+    low: {...s.stats}, talked: [], kpi: null, tasks: null, kpiSeen: false, specialDay: null, specialId: null};
   if (kpiWeek(n)) {
-    // tầng Junior: a KPI waits for a card (onlyAfter, e.g. chị Thảo's after BB1: kpiNextWeek) and needs its action open this week (Na from day 5)
-    const friday = (n - 1) * 7 + 5, can = k => !k.onlyAfter && (k.goal.type !== 'action_count' && k.goal.type !== 'action_ok_count' || actionOpenBy(s, k.goal.action, friday));
-    const pool = RH.kpi.pool.filter(can), used = (s.kpiLog || []).map(k => k.id), fresh = pool.filter(k => !used.includes(k.id));
-    const next = s.kpiNext?.week === n && kpiById(s.kpiNext.id);
-    const k = next || weighted(fresh.length ? fresh : pool, rng); if (k) s.week.kpi = k.id;
-    const head = k?.goal.type === 'action_count' && perksOf(s, 'kpi_head')[0];            // anh Tùng sits next to you: one done already
-    if (head) s.week.base.actions[k.goal.action] = (s.week.base.actions[k.goal.action] || 0) - head.effect.count;
+    // tầng Junior: chị Thảo's KPI waits for a card (onlyAfter BB1: kpiNext) and comes alone
+    const friday = (n - 1) * 7 + 5, next = s.kpiNext?.week === n && kpiById(s.kpiNext.id);
+    const tasks = next ? [next] : drawKpiTasks(s, friday, rng);
+    if (tasks.length) { s.week.kpi = tasks[0].id; s.week.tasks = tasks.map(t => t.id); }
+    const t = tasks.find(x => x.goal.type === 'action_count'), head = t && perksOf(s, 'kpi_head')[0];   // anh Tùng sits next to you: one done already
+    if (head) s.week.base.actions[t.goal.action] = (s.week.base.actions[t.goal.action] || 0) - head.effect.count;
   }
   if (specialWeek(n)) {
     const phase = phaseOf(s.day), days = [0, 1, 2, 3, 4].map(w => (n - 1) * 7 + 1 + w).filter(d => d >= s.day && ordinaryDay(s, cards, d));
@@ -516,48 +516,110 @@ export function queueEventDay(s, cards, id, rng = Math.random) {
 export const todaysSpecial = (s, cards) => (s.today.specialId && !s.today.specialDone ? cardById(cards, s.today.specialId) : null);
 // the special day's rules apply all day once it is announced (and also before, so a reload cannot dodge them)
 export const rulesToday = (s, cards) => (s.today.specialId ? cardById(cards, s.today.specialId)?.rules || {} : {});
+/* ---------- Weekly KPI as a list of tasks (Lily 13/12: "mỗi KPI từ 2 tới 5 nhiệm vụ, random, khuyến khích đi tương tác") ----------
+   nhip-choi*.json kpi: count [min, max] tasks a week, budget = afternoons the tasks may need together (one afternoon action a day),
+   pool = the tasks. A task without "side" can lead (the boss's usual KPI: its reward and lines are the week's); a "side" task only joins.
+   Drawn every Monday, kept in the save (s.week.tasks), so a reload never redraws. Every task must be doable on this floor this week
+   (taskOpen); two tasks never share a group, and at most two share a goal type. A feature not used yet in this run is drawn twice as
+   often, last week's tasks half as often. Met = every task done by 17:55 Friday; the reward stays the lead's (balance as before). */
 export const kpiById = id => RH.kpi.pool.find(k => k.id === id) || null;
-export const kpiToAnnounce = s => (s.week?.kpi && !s.week.kpiSeen && s.part === 'morning' && !s.today.extra ? kpiById(s.week.kpi) : null);
+const KPI_GRADES = ['xuat_sac', 'dat'];
+const teaTotal = s => Object.values(s.counters.tea || {}).reduce((a, n) => a + n, 0);
+const teaWeek = (s, kind) => { const now = s.counters.tea || {}, was = s.week.base.tea || {}; return (kind ? [kind] : Object.keys(now)).reduce((a, k) => a + (now[k] || 0) - (was[k] || 0), 0); };
+const daysFrom = (from, to) => Array.from({length: Math.max(0, to - from + 1)}, (_, i) => from + i);
+export const taskCost = t => t.cost ?? (['action_count', 'action_ok_count'].includes(t.goal.type) ? t.goal.count : 0);
+const taskGroup = t => t.group || t.goal.action || t.goal.stat || t.goal.npc || t.goal.type;
+// can the player really do this task by Friday? (Lily 13/12: never a task that cannot be done, like the old "Về thăm tầng 1")
+export function taskOpen(s, t, friday) {
+  if (t.onlyAfter || !requiresOk(s, t.requires)) return false;
+  const g = t.goal;
+  switch (g.type) {
+    case 'action_count': case 'action_ok_count': return actionOpenBy(s, g.action, friday);   // Na from day 5, Học dùng AI after SD_AI
+    case 'tea_count': return !!s.rooms?.includes('trasua');                                   // you know the way to the tea shop
+    case 'buy_count': return (s.home?.wallet ?? 0) >= (g.wallet || 0);                         // Chợ Trọ open (requires) and enough money for a small thing
+    case 'minigame_ok': return daysFrom(s.day, friday).some(isMinigameDay);                        // a mini-game day this week
+    default: return true;
+  }
+}
+// a feature this run has not touched yet (drawn twice as often)
+function untried(s, t) {
+  const g = t.goal;
+  switch (g.type) {
+    case 'action_count': case 'action_ok_count': case 'action_max': return !s.counters.actions[g.action];
+    case 'tea_count': return !teaTotal(s);
+    case 'buy_count': return !s.counters.bought;
+    case 'talk_npc': return !s.counters.talked.includes(g.npc);
+    default: return false;
+  }
+}
+function drawKpiTasks(s, friday, rng) {
+  const K = RH.kpi, [lo, hi] = K.count || [1, 1], want = lo + Math.floor(rng() * (hi - lo + 1)), budget = K.budget ?? Infinity;
+  const pool = K.pool.filter(t => taskOpen(s, t, friday)), used = (s.kpiLog || []).map(k => k.id);
+  const leads = pool.filter(t => !t.side), fresh = leads.filter(t => !used.includes(t.id));
+  const lead = weighted(fresh.length ? fresh : leads, rng); if (!lead) return [];
+  const last = new Set(s.kpiLog?.at(-1)?.tasks || []), out = [lead];
+  let spent = taskCost(lead);
+  while (out.length < want) {
+    const fits = pool.filter(t => !out.some(o => o.id === t.id || taskGroup(o) === taskGroup(t)) && out.filter(o => o.goal.type === t.goal.type).length < 2
+      && (!taskCost(t) || spent + taskCost(t) <= budget));                   // a task that needs no afternoon always fits
+    const t = weighted(fits.map(x => ({x, weight: (x.weight ?? 1) * (untried(s, x) ? 2 : 1) * (last.has(x.id) ? .5 : 1)})), rng)?.x;
+    if (!t) break;
+    out.push(t); spent += taskCost(t);
+  }
+  return out;
+}
+// the week's KPI: {id (the lead's), title, reward, lineOk, lineFail, tasks}. A save from before 13/12 has only s.week.kpi: one task.
+export function kpiOf(s) {
+  const tasks = (s.week?.kpi ? s.week.tasks || [s.week.kpi] : []).map(kpiById).filter(Boolean); if (!tasks.length) return null;
+  const lead = tasks[0], title = tasks.length > 1 && RH.kpi.title ? RH.kpi.title.replace('{n}', tasks.length).replace('{tuan}', s.week.n) : lead.title;
+  return {id: lead.id, title, reward: lead.reward, lineOk: lead.lineOk, lineFail: lead.lineFail, by: lead.by || null, tasks};
+}
+export const kpiToAnnounce = s => (s.week?.kpi && !s.week.kpiSeen && s.part === 'morning' && !s.today.extra ? kpiOf(s) : null);
 export function kpiSeen(s) { if (s.week) s.week.kpiSeen = true; }
 // "Làm lơ" (Lily 15/11): no KPI this week (nothing scored Friday), and one random stat drops by a random 2-5 right away.
 // The stat is drawn from all four, XP included: Làm lơ is the one place XP can be lost (Lily 15/11).
 // Logged in kpiLog (ok: false, ignored: true) so the same note does not come back next week. Returns what actually changed.
 export const KPI_IGNORE_COST = [2, 5], KPI_IGNORE_STATS = STATS;
 export function kpiIgnore(s, rng = Math.random) {
-  const k = s.week?.kpi && kpiById(s.week.kpi); if (!k || s.week.kpiSeen) return null;
+  const k = kpiOf(s); if (!k || s.week.kpiSeen) return null;
   const stat = KPI_IGNORE_STATS[Math.floor(rng() * KPI_IGNORE_STATS.length)], [lo, hi] = KPI_IGNORE_COST, amount = lo + Math.floor(rng() * (hi - lo + 1));
-  s.week.kpiSeen = true; s.week.kpi = null; s.week.kpiIgnored = {id: k.id, stat, amount};
-  (s.kpiLog ||= []).push({week: s.week.n, id: k.id, ok: false, ignored: true});
+  s.week.kpiSeen = true; s.week.kpi = null; s.week.tasks = null; s.week.kpiIgnored = {id: k.id, stat, amount};
+  (s.kpiLog ||= []).push({week: s.week.n, id: k.id, ok: false, ignored: true, tasks: k.tasks.map(t => t.id)});
   return {kpi: k, stat, amount, got: applyEffects(s, {[stat]: -amount}, null, {xpLoss: true})};
 }
-function kpiDone(s, g) {
-  const b = s.week.base;
+// one task's progress this week: [a, b, done]
+function taskProgress(s, t) {
+  const g = t.goal, b = s.week.base, upTo = (n, of) => [Math.max(0, Math.min(of, n)), of, n >= of];
   switch (g.type) {
-    case 'action_count': return (s.counters.actions[g.action] || 0) - (b.actions[g.action] || 0) >= g.count;
-    case 'action_ok_count': return weekOkCount(s, g.action) >= g.count;           // tầng Junior: "giao việc 2 lần không hỏng"
-    case 'action_max': return weekCount(s, g.action) <= g.max;                    // tầng Junior: "tám chuyện không quá 1 lần" (met until it is broken)
-    case 'stat_min': return s.week.low[g.stat] >= g.min;                       // lowest value at 17:55 this week (and now)
-    case 'stat_gain': return s.stats[g.stat] - b.stats[g.stat] >= g.gain;
-    default: return false;
+    case 'action_count': return upTo(weekCount(s, g.action), g.count);
+    case 'action_ok_count': return upTo(weekOkCount(s, g.action), g.count);                       // tầng Junior: "giao việc 2 lần không hỏng"
+    case 'action_max': { const n = weekCount(s, g.action); return [n, g.max, n <= g.max]; }         // "tám chuyện không quá 1 lần" (met until it is broken)
+    case 'stat_min': { const low = Math.min(s.week.low[g.stat], s.stats[g.stat]); return [low, g.min, low >= g.min]; }   // lowest at 17:55 this week (and now)
+    case 'stat_gain': return upTo(s.stats[g.stat] - b.stats[g.stat], g.gain);
+    case 'talk_count': return upTo((s.week.talked || []).length, g.count);                            // different people talked to this week
+    case 'talk_npc': return upTo((s.week.talked || []).includes(g.npc) ? 1 : 0, 1);
+    case 'tea_count': return upTo(teaWeek(s, g.kind), g.count);                                       // cups bought this week (one kind, or any)
+    case 'buy_count': return upTo((s.counters.bought || 0) - (b.bought || 0), g.count);
+    case 'minigame_ok': return upTo(daysFrom((s.week.n - 1) * 7 + 1, (s.week.n - 1) * 7 + 5).filter(d => KPI_GRADES.includes(s.counters.minigameDays?.[d])).length, 1);
+    default: return [0, 1, false];
   }
 }
-// HUD line: {kpi, a, b, done}; a/b = progress (stat_min shows the week's low against the floor)
+const taskProg = (t, a, b) => (t.goal.type === 'stat_min' ? `${STAT_NAME[t.goal.stat]} thấp nhất tuần: ${a}` : t.goal.type === 'action_max' ? `đã ${a}, tối đa ${b}` : `${a}/${b}`);
+// HUD: {kpi, tasks: [{task, a, b, done, line}], a: tasks done, b: tasks, done: all done}
 export function kpiStatus(s) {
-  const k = s.week?.kpi && kpiById(s.week.kpi); if (!k) return null;
-  const g = k.goal, b = s.week.base;
-  const [a, of] = g.type === 'action_count' ? [Math.min(g.count, (s.counters.actions[g.action] || 0) - (b.actions[g.action] || 0)), g.count]
-    : g.type === 'action_ok_count' ? [Math.min(g.count, weekOkCount(s, g.action)), g.count]
-    : g.type === 'action_max' ? [weekCount(s, g.action), g.max]
-    : g.type === 'stat_gain' ? [Math.max(0, Math.min(g.gain, s.stats[g.stat] - b.stats[g.stat])), g.gain]
-    : [Math.min(s.week.low[g.stat], s.stats[g.stat]), g.min];
-  return {kpi: k, a, b: of, done: kpiDone(s, g) && (g.type !== 'stat_min' || s.stats[g.stat] >= g.min)};
+  const k = kpiOf(s); if (!k) return null;
+  const tasks = k.tasks.map(t => { const [a, b, done] = taskProgress(s, t); return {task: t, a, b, done, line: `${done ? '✓' : '○'} ${t.title}${done ? '' : ' · ' + taskProg(t, a, b)}`}; });
+  const a = tasks.filter(t => t.done).length;
+  return {kpi: k, tasks, a, b: tasks.length, done: a === tasks.length};
 }
-// one HUD line, same on every map: "KPI tuần: Báo cáo anh Tuấn 2 lần · 1/2"
+// the short HUD line, same on every map: "KPI tuần: Báo cáo anh Tuấn 2 lần · 1/2" (one task) or "KPI tuần 3 · 2/4 việc"
 export function kpiLine(s) {
   const st = kpiStatus(s); if (!st) return '';
-  const g = st.kpi.goal, prog = g.type === 'stat_min' ? `${STAT_NAME[g.stat]} thấp nhất tuần: ${st.a}` : g.type === 'action_max' ? `đã ${st.a}, tối đa ${st.b}` : `${st.a}/${st.b}`;
-  return `KPI tuần: ${st.kpi.title} · ${st.done ? 'Đạt ✓' : prog}`;
+  if (st.b === 1) { const t = st.tasks[0]; return `KPI tuần: ${t.task.title} · ${t.done ? 'Đạt ✓' : taskProg(t.task, t.a, t.b)}`; }
+  return `KPI tuần ${s.week.n} · ${st.done ? 'Đạt ✓' : `${st.a}/${st.b} việc`}`;
 }
+// the full HUD block: the short line, then one line a task (a single task: the short line only)
+export function kpiLines(s) { const st = kpiStatus(s); return !st ? [] : st.b === 1 ? [kpiLine(s)] : [kpiLine(s), ...st.tasks.map(t => t.line)]; }
 // Friday night, before the weekend: the KPI is scored. Reward if met; nothing lost if not (Lily 15/11: keep it relaxed). An ignored KPI is not scored.
 function scoreWeek(s) {
   const st = kpiStatus(s); if (!st || s.week.scored) return null;
@@ -565,10 +627,10 @@ function scoreWeek(s) {
   let ok = st.done, rescued = false;
   if (!ok) { const p = perksOf(s, 'kpi_rescue').find(x => !perkUsed(s, x.id)); if (p) { perkSpend(s, p); ok = rescued = true; } }   // anh Tùng finishes it for you, once
   const got = ok ? applyEffects(s, st.kpi.reward) : {};
-  (s.kpiLog ||= []).push({week: s.week.n, id: st.kpi.id, ok});
+  (s.kpiLog ||= []).push({week: s.week.n, id: st.kpi.id, ok, tasks: st.kpi.tasks.map(t => t.id), miss: st.tasks.filter(t => !t.done).map(t => t.task.id)});
   const badge = RH.kpi.badge;
   if (badge && s.kpiLog.filter(k => k.ok).length >= badge.min) addFlag(s, badge.flag);
-  return {kpi: st.kpi, ok, got, rescued, line: ok ? st.kpi.lineOk : st.kpi.lineFail};
+  return {kpi: st.kpi, ok, got, rescued, tasks: st.tasks, line: ok ? st.kpi.lineOk : st.kpi.lineFail};
 }
 export const cardById = (cards, id) => (id === DAY_ONE.id ? DAY_ONE : cards.find(c => c.id === id) || null);
 export const todaysCard = (s, cards) => (s.today.cardId ? withBranch(s, cardById(cards, s.today.cardId)) : null);
@@ -786,7 +848,7 @@ export function canBuy(s, id) {
 // A wallpaper or floor is put on at once: the one it replaces stays owned, to switch back in Chợ Trọ.
 export function buyItem(s, id) {
   if (!canBuy(s, id).ok) return null;
-  const it = itemById(id), h = s.home; h.wallet -= it.price; h.owned[id] = (h.owned[id] || 0) + 1;
+  const it = itemById(id), h = s.home; h.wallet -= it.price; h.owned[id] = (h.owned[id] || 0) + 1; s.counters.bought = (s.counters.bought || 0) + 1;   // KPI "mua một món ở Chợ Trọ"
   if (it.room) { h.room = it.room; ensureHome(s); return {item: it, moved: true, badge: completeStyles(s)}; }
   if (it.surface) useSurface(s, id);
   return {item: it, mustPlace: !it.surface && mustPlace(s, id), badge: completeStyles(s)};
@@ -1064,7 +1126,7 @@ export function firedReport(s) {
 }
 
 /* ---------- Handbook missions ---------- */
-export function recordTalk(s, npc) { if (NPC_IDS.includes(npc) || npc in s.close) addUnique(s.counters.talked, npc); }
+export function recordTalk(s, npc) { if (!NPC_IDS.includes(npc) && !(npc in s.close)) return; addUnique(s.counters.talked, npc); if (s.week) addUnique(s.week.talked ||= [], npc); }   // the week's list: KPI "chào n người"
 export function recordRoom(s, room) { if (room) addUnique(s.counters.rooms, room); }
 const RANK = {truot: 0, dat: 1, xuat_sac: 2};
 function missionDone(s, g) {
@@ -1194,14 +1256,20 @@ export function validateFurniture(data, cardData = null, models = null) {
 
 /* ---------- Data check for nhip-choi.json ---------- */
 export function validateRhythm(data, cardData) {
-  const problems = [], goals = ['action_count', 'stat_min', 'stat_gain', 'action_ok_count', 'action_max'], actions = data.actions || ACTIONS;
+  const problems = [], goals = ['action_count', 'stat_min', 'stat_gain', 'action_ok_count', 'action_max', 'talk_count', 'talk_npc', 'tea_count', 'buy_count', 'minigame_ok'], actions = data.actions || ACTIONS;
+  const [lo, hi] = data.kpi?.count || [1, 1];
+  if (data.kpi?.pool && !(lo >= 1 && hi >= lo)) problems.push(`kpi.count [${lo}, ${hi}] lạ`);
+  if (data.kpi?.pool && hi > 1 && !data.kpi.title) problems.push('kpi.title (tên KPI nhiều việc) còn thiếu');
   for (const k of [...(data.kpi?.pool || []), ...(data.kpi?.hidden || [])]) {
     if (!k.id || !k.title) problems.push(`KPI thiếu id/title`);
     if (!goals.includes(k.goal?.type)) problems.push(`KPI ${k.id}: goal.type "${k.goal?.type}" lạ (${goals.join(', ')})`);
     if (k.goal?.action && !actions[k.goal.action]) problems.push(`KPI ${k.id}: action "${k.goal.action}" lạ`);
     if ((data.kpi?.hidden || []).includes(k)) { if (k.onFail?.card && cardData && !cardData.cards.some(c => c.id === k.onFail.card)) problems.push(`KPI ẩn ${k.id}: lá "${k.onFail.card}" không có`); continue; }
     if (k.goal?.stat && !STATS.includes(k.goal.stat)) problems.push(`KPI ${k.id}: stat "${k.goal.stat}" lạ`);
-    if (!k.reward || !k.lineOk || !k.lineFail) problems.push(`KPI ${k.id}: thiếu reward / lineOk / lineFail`);
+    if (k.goal?.type === 'talk_npc' && !(data.npcs || NPC_IDS).includes(k.goal.npc) && !NPC_IDS.includes(k.goal.npc)) problems.push(`KPI ${k.id}: npc "${k.goal.npc}" lạ`);
+    if (k.goal?.type === 'tea_count' && k.goal.kind && !TEA[k.goal.kind]) problems.push(`KPI ${k.id}: loại trà sữa "${k.goal.kind}" lạ`);
+    if (!k.side && (!k.reward || !k.lineOk || !k.lineFail)) problems.push(`KPI ${k.id}: thiếu reward / lineOk / lineFail`);   // a side task only joins: the lead's reward and lines are the week's
+    if (k.side && k.cost == null && !['talk_count', 'talk_npc', 'tea_count', 'buy_count', 'minigame_ok', 'action_count', 'action_ok_count'].includes(k.goal?.type)) problems.push(`KPI ${k.id}: việc phụ dạng chỉ số cần cost`);
   }
   const badge = data.kpi?.badge;
   if (badge && cardData && !(cardData.flagsBadges || []).includes(badge.flag)) problems.push(`KPI badge "${badge.flag}" chưa có trong flagsBadges của cards.json`);

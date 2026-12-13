@@ -673,7 +673,7 @@ function renderHUD(){
     document.getElementById('shop-wallet').textContent = `${money(home.wallet)} nghìn`; shopBtn.classList.toggle('new', fresh);
     shopBtn.setAttribute('aria-label', `Chợ Trọ, ví ${money(home.wallet)} nghìn` + (fresh ? ', có tiền mới' : '')); }
   const k = G.kpiStatus(S), kEl = document.getElementById('kpi-line');
-  kEl.hidden = !k || !!S.week?.scored; if (k) { kEl.textContent = G.kpiLine(S); kEl.classList.toggle('done', k.done); }
+  kEl.hidden = !k || !!S.week?.scored; if (k) { kEl.replaceChildren(...G.kpiLines(S).flatMap((t, i) => i ? [document.createElement('br'), t] : [t])); kEl.dataset.short = G.kpiLine(S); kEl.classList.toggle('done', k.done); }   // same block as the office
   const lines = G.eventLines(S), eEl = document.getElementById('event-line');   // live event (su-kien.json), same line as the office
   eEl.hidden = !lines.length; eEl.textContent = lines.join(' · ');
   const ev = S.part === 'evening' && !S.today.nightDone && G.isStaged(G.tonightsCard(S, CARDS));
@@ -764,7 +764,9 @@ async function sleep(){
 
 /* ---------- Friday night: anh Tuấn scores the week's KPI (nhip-choi.json). Missing it costs nothing (Lily 15/11) ---------- */
 function showKpiResult(k){
-  const nodes = [el('p', 'quote', `"${k.kpi.title}"`), el('p', 'comment', k.line)];
+  const nodes = [el('p', 'quote', `"${k.kpi.title}"`)];
+  if (k.tasks.length > 1) { const list = el('p', 'note'); list.replaceChildren(...k.tasks.flatMap((t, i) => [...(i ? [document.createElement('br')] : []), `${t.done ? '✓' : '✗'} ${t.task.title}`])); nodes.push(list); }   // Lily 13/12: which tasks were done
+  nodes.push(el('p', 'comment', k.line));
   if (k.ok) nodes.push(deltaChips(k.got));
   const badge = RHYTHM.kpi.badge; if (k.ok && badge && G.hasFlag(S, badge.flag) && (S.kpiLog || []).filter(x => x.ok).length === badge.min) nodes.push(el('p', 'note', 'Huy hiệu mới: Nhân viên KPI. Anh Tuấn sẽ nhắc đến nó ở buổi đánh giá.'));
   modal({eyebrow:`Tin nhắn của anh Tuấn · KPI tuần ${S.week.n}`, title: k.ok ? 'Đạt KPI tuần' : 'Chưa đạt KPI tuần', nodes,

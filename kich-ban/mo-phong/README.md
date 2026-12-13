@@ -119,3 +119,22 @@ Chạy: `N=2000 node choi-thu-junior.mjs` và `N=2000 SEED=77 node choi-thu-juni
 
 ## Mất điện buổi chiều có hai lựa chọn (11/12)
 `SD_MAT_DIEN` trước chỉ có câu xác nhận "Dạ, em biết rồi ạ"; Lily chọn thêm lựa chọn đầu "Tranh thủ làm cho xong việc trước 13 giờ" (Pin −3, Uy tín +1), câu cũ thành lựa chọn B. Từ đây mọi lá tầng Intern có ít nhất hai lựa chọn. 2×2500 ván: chăm chỉ lên Junior 40,4% (SEED=0, trước 40,6%) và 40,0% (SEED=77, trước 39,4%); lối quan hệ không đổi. Mô phỏng tầng Junior và ba script kiểm tra không đổi.
+
+# KPI tuần nhiều việc (13/12)
+
+Lily: "số lượng nhiệm vụ mỗi KPI từ 2 tới 5, random, cả tầng Intern và Junior, khuyến khích đi tương tác, dùng nhiều tính năng". Mỗi sáng thứ Hai có KPI, engine rút 2–5 việc (`kpi.count`) và lưu vào save (`s.week.tasks`), nên tải lại không rút lại. Việc đầu là **việc chính** (các KPI cũ, giữ nguyên thưởng và câu khen/nhắc); các việc sau là **việc phụ** (`side`): một lần báo cáo, giúp chị Mai, chào hỏi n người khác nhau, ghé chào một người cụ thể (cả về tầng 1 ở ván Junior), mua trà sữa / mời đồng nghiệp, sắm một món ở Chợ Trọ, Đạt mini-game thứ Sáu, giữ Pin từ 20. Đạt = xong cả danh sách; thưởng vẫn của việc chính.
+
+Luật rút (engine.js `drawKpiTasks`, `taskOpen`): chỉ rút việc làm được ở tầng đó trong tuần đó (quán trà sữa đã mở, Chợ Trọ đã mở và ví đủ 40, tuần có mini-game, căng tin đã mở, Na còn ở đây...); hai việc không cùng nhóm; tối đa hai việc cùng loại; tổng số buổi chiều các việc cần (`cost`, mặc định bằng `count` của việc "làm X n lần") không vượt `kpi.budget` = 2, vì mỗi ngày chỉ có một việc chiều. Việc phụ người chơi chưa dùng lần nào trong ván được rút gấp đôi, việc của tuần trước rút một nửa.
+
+`kpi-bot.mjs`: cách bot làm việc phụ (mỗi ngày làm mỗi việc phụ còn thiếu với xác suất `KPIFREE` = 0,7, vì người thật không lúc nào cũng làm theo HUD). `KPIFIRST=1`: bot làm KPI trước mọi thứ.
+
+| | trước (1 việc) | sau (2–5 việc, budget 2) |
+|---|---|---|
+| Intern, chăm chỉ lên Junior (5 seed × 2500 ván) | 40,2% | 41,3% |
+| Intern, chăm chỉ đạt KPI / huy hiệu KPI | 79% / 35% | 78% / 35% |
+| Intern, lo quan hệ đạt KPI | 43% | 37% |
+| Junior, chăm chỉ đạt KPI chị Vy (2 seed × 1000 ván) | 72% | 67% |
+| Junior, kết cục Senior mở trước ngày 60 / 90 | 74% / 97% | 68% / 95% |
+
+Trung bình 3,5 việc mỗi KPI. Budget 3 đẩy Junior tầng Intern lên ~43% và KPI Junior xuống 63%, nên chọn 2. Phần lớn chỗ tụt ở tầng Junior là việc "Đạt mini-game thứ Sáu" (trượt 20%, may rủi chứ không phải không làm được).
+Kiểm tra: `node kiem-tra-kpi-tuan.mjs` (cả hai tầng): luật rút, tiến độ từng loại việc, save cũ, làm lơ, chấm thứ Sáu, và "người chơi lý tưởng" 300 ván mỗi tầng làm xong 100% mọi việc "làm X n lần", chào hỏi, trà sữa, Chợ Trọ, mini-game.

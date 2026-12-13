@@ -241,7 +241,8 @@
           "ut": 3
         },
         "lineOk": "Chị Vy: \"Cả tuần em không ngáp trong họp. Chị biết, vì chị đếm.\"",
-        "lineFail": "Chị Vy: \"Chị không cần em kiệt sức. Kiệt sức không có trong KR, chị cũng không có mẫu báo cáo cho nó.\""
+        "lineFail": "Chị Vy: \"Chị không cần em kiệt sức. Kiệt sức không có trong KR, chị cũng không có mẫu báo cáo cho nó.\"",
+        "cost": 1
       },
       {
         "id": "kpi_ut",
@@ -255,7 +256,8 @@
           "ut": 3
         },
         "lineOk": "Chị Vy: \"Tuần này có hai người hỏi chị 'bạn Junior kia là ai'. Chị trả lời bằng tên đầy đủ của em.\"",
-        "lineFail": "Chị Vy: \"Em làm nhiều mà ít người biết. Lần sau làm xong thì gửi một email, cc chị và thêm một người nữa.\""
+        "lineFail": "Chị Vy: \"Em làm nhiều mà ít người biết. Lần sau làm xong thì gửi một email, cc chị và thêm một người nữa.\"",
+        "cost": 2
       },
       {
         "id": "kpi_qh",
@@ -269,7 +271,8 @@
           "ut": 3
         },
         "lineOk": "Chị Vy: \"Chỉ số gắn kết team tăng 0,2. Chị không nói là nhờ em, nhưng chị nghĩ thế.\"",
-        "lineFail": "Chị Vy: \"Em ăn trưa một mình ba hôm rồi. Chị biết, vì chị cũng ăn một mình, ở bàn bên cạnh.\""
+        "lineFail": "Chị Vy: \"Em ăn trưa một mình ba hôm rồi. Chị biết, vì chị cũng ăn một mình, ở bàn bên cạnh.\"",
+        "cost": 2
       },
       {
         "id": "kpi_co_ba",
@@ -300,6 +303,176 @@
         },
         "lineOk": "Chị Thảo: \"Căn cứ biên bản tuần trước, tuần này em tám đúng định mức. Chị ghi nhận, và hơi tiếc.\"",
         "lineFail": "Chị Thảo: \"Căn cứ ghi nhận ở pantry, em tám quá định mức. Chị chưa lập biên bản. Chị chỉ ghi vào sổ để lập sau.\""
+      },
+      {
+        "id": "v_day_na_1",
+        "title": "KR 1.3 · Dạy Na 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "day_intern",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_giao_viec_1",
+        "title": "KR 1.4 · Giao Na 1 việc",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "giao_viec",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_mot_mot_1",
+        "title": "KR 2.3 · 1:1 với chị Vy 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "mot_mot",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_lam_task_1",
+        "title": "KR 2.4 · Làm task 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "lam_task",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_pin_20",
+        "title": "KR 2.5 · Giữ Pin từ 20 cả tuần",
+        "side": true,
+        "goal": {
+          "type": "stat_min",
+          "stat": "pin",
+          "min": 20
+        },
+        "cost": 0
+      },
+      {
+        "id": "v_tam_1",
+        "title": "KR 3.4 · Tám chuyện ở pantry 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "tam_chuyen",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_co_ba_1",
+        "title": "KR 3.5 · Xuống tầng 1 ăn với cô Ba 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "an_trua_co_ba",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_chao_4",
+        "title": "KR 4.1 · Chào hỏi 4 người khác nhau",
+        "side": true,
+        "goal": {
+          "type": "talk_count",
+          "count": 4
+        }
+      },
+      {
+        "id": "v_chao_tuan",
+        "title": "KR 4.2 · Về tầng 1 chào anh Tuấn",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "tuan"
+        }
+      },
+      {
+        "id": "v_chao_hang",
+        "title": "KR 4.3 · Về tầng 1 hỏi thăm chị Hằng",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "hang"
+        }
+      },
+      {
+        "id": "v_chao_mai",
+        "title": "KR 4.4 · Ghé sảnh tầng 1 chào chị Mai",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "mai"
+        }
+      },
+      {
+        "id": "v_chao_khoa",
+        "title": "KR 4.5 · Hỏi Khoa một câu",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "khoa"
+        }
+      },
+      {
+        "id": "v_chao_na",
+        "title": "KR 4.6 · Hỏi thăm Na",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "na"
+        },
+        "requires": {
+          "minDay": 5,
+          "notFlags": [
+            "na_di_du_hoc"
+          ]
+        }
+      },
+      {
+        "id": "v_tra_sua_moi",
+        "title": "KR 4.7 · Mời team trà sữa 1 lần",
+        "side": true,
+        "goal": {
+          "type": "tea_count",
+          "kind": "colleague",
+          "count": 1
+        },
+        "group": "tea"
+      },
+      {
+        "id": "v_tra_sua_2",
+        "title": "KR 4.8 · Ghé quán trà sữa 2 ngày",
+        "side": true,
+        "goal": {
+          "type": "tea_count",
+          "count": 2
+        },
+        "group": "tea"
+      },
+      {
+        "id": "v_cho_tro",
+        "title": "KR 4.9 · Sắm một món ở Chợ Trọ",
+        "side": true,
+        "goal": {
+          "type": "buy_count",
+          "count": 1,
+          "wallet": 40
+        }
+      },
+      {
+        "id": "v_minigame",
+        "title": "KR 5.1 · Mini-game thứ Sáu: Đạt trở lên",
+        "side": true,
+        "goal": {
+          "type": "minigame_ok"
+        }
       }
     ],
     "hidden": [
@@ -336,7 +509,14 @@
         }
       }
     ],
-    "intro": "Chị Vy kéo bảng OKR xuống dòng cuối, gõ thêm một dòng mang tên bạn: \"Tuần này của em đây. Không nhiều đâu, chỉ một dòng thôi.\"",
-    "ignoreLine": "Bạn bấm ẩn dòng của mình trên bảng OKR. Năm phút sau dòng đó hiện lại, kèm ghi chú: \"Đã khôi phục. Vy.\""
+    "intro": "Chị Vy kéo bảng OKR xuống dòng cuối, gõ thêm mấy dòng mang tên bạn: \"Tuần này của em đây. Không nhiều đâu, vài dòng thôi.\"",
+    "ignoreLine": "Bạn bấm ẩn dòng của mình trên bảng OKR. Năm phút sau dòng đó hiện lại, kèm ghi chú: \"Đã khôi phục. Vy.\"",
+    "count": [
+      2,
+      5
+    ],
+    "budget": 2,
+    "title": "Bảng OKR tuần {tuan}: {n} KR",
+    "tasksNote": "Lily 13/12: như tầng Intern (nhip-choi.json kpi.tasksNote): 2-5 KR mỗi tuần, KR đầu là KR chính của chị Vy. KPI của chị Thảo (sau BB1) vẫn đi một mình."
   }
 }

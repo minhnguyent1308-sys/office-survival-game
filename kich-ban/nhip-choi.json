@@ -69,7 +69,8 @@
           "ut": 3
         },
         "lineOk": "Anh Tuấn: \"Cả tuần không thấy em ngáp. Anh nghi em có bí quyết.\"",
-        "lineFail": "Anh Tuấn: \"Tuần này em trông như cái laptop còn 5% pin. Cuối tuần sạc đầy nhé.\""
+        "lineFail": "Anh Tuấn: \"Tuần này em trông như cái laptop còn 5% pin. Cuối tuần sạc đầy nhé.\"",
+        "cost": 1
       },
       {
         "id": "kpi_co_ba",
@@ -97,7 +98,8 @@
           "ut": 3
         },
         "lineOk": "Anh Tuấn: \"Cả phòng nhắc tên em nhiều hơn tuần trước. Theo hướng tốt, anh đã kiểm tra.\"",
-        "lineFail": "Anh Tuấn: \"Làm việc tốt rồi, giờ thử nói chuyện với mọi người nhiều hơn chút xem.\""
+        "lineFail": "Anh Tuấn: \"Làm việc tốt rồi, giờ thử nói chuyện với mọi người nhiều hơn chút xem.\"",
+        "cost": 2
       },
       {
         "id": "kpi_hoi_senior",
@@ -125,7 +127,8 @@
           "pin": 5
         },
         "lineOk": "Anh Tuấn: \"Tuần này sếp tổng hỏi anh em là ai. Anh trả lời rất tự hào.\"",
-        "lineFail": "Anh Tuấn: \"Em làm nhiều mà ít người thấy. Tuần sau báo cáo to hơn chút.\""
+        "lineFail": "Anh Tuấn: \"Em làm nhiều mà ít người thấy. Tuần sau báo cáo to hơn chút.\"",
+        "cost": 2
       },
       {
         "id": "kpi_tam_chuyen",
@@ -140,7 +143,230 @@
         },
         "lineOk": "Anh Tuấn: \"Anh không chính thức giao KPI tám chuyện. Nhưng em làm tốt thật.\"",
         "lineFail": "Anh Tuấn: \"Căng tin có ghế cho em mà. Tuần sau xuống ngồi nhé.\""
+      },
+      {
+        "id": "v_bao_cao_1",
+        "title": "Báo cáo anh Tuấn 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "bao_cao_sep",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_giup_mai",
+        "title": "Giúp chị Mai 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "giup_chi_mai",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_co_ba_1",
+        "title": "Ăn trưa với cô Ba 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "an_trua_co_ba",
+          "count": 1
+        },
+        "requires": {
+          "rooms": [
+            "canteen"
+          ]
+        }
+      },
+      {
+        "id": "v_hoi_senior_1",
+        "title": "Hỏi senior học việc 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "hoi_senior",
+          "count": 1
+        }
+      },
+      {
+        "id": "v_tam_1",
+        "title": "Ngồi tám chuyện 1 lần",
+        "side": true,
+        "goal": {
+          "type": "action_count",
+          "action": "tam_chuyen",
+          "count": 1
+        },
+        "requires": {
+          "rooms": [
+            "canteen"
+          ]
+        }
+      },
+      {
+        "id": "v_pin_20",
+        "title": "Giữ Pin từ 20 trở lên cả tuần",
+        "side": true,
+        "goal": {
+          "type": "stat_min",
+          "stat": "pin",
+          "min": 20
+        },
+        "cost": 0
+      },
+      {
+        "id": "v_chao_3",
+        "title": "Chào hỏi 3 người khác nhau",
+        "side": true,
+        "goal": {
+          "type": "talk_count",
+          "count": 3
+        }
+      },
+      {
+        "id": "v_chao_5",
+        "title": "Chào hỏi 5 người khác nhau",
+        "side": true,
+        "goal": {
+          "type": "talk_count",
+          "count": 5
+        },
+        "requires": {
+          "rooms": [
+            "canteen"
+          ]
+        }
+      },
+      {
+        "id": "v_chao_mai",
+        "title": "Ra sảnh hỏi chuyện chị Mai",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "mai"
+        }
+      },
+      {
+        "id": "v_chao_co_ba",
+        "title": "Xuống căng tin chào cô Ba",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "coba"
+        },
+        "requires": {
+          "rooms": [
+            "canteen"
+          ]
+        }
+      },
+      {
+        "id": "v_chao_tuan",
+        "title": "Gõ cửa chào anh Tuấn",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "tuan"
+        }
+      },
+      {
+        "id": "v_chao_hang",
+        "title": "Hỏi chị Hằng một câu",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "hang"
+        }
+      },
+      {
+        "id": "v_chao_minh",
+        "title": "Hỏi anh Minh một câu",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "minh"
+        }
+      },
+      {
+        "id": "v_chao_linh",
+        "title": "Hỏi chị Linh một câu",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "linh"
+        }
+      },
+      {
+        "id": "v_chao_tung",
+        "title": "Hỏi anh Tùng một câu",
+        "side": true,
+        "goal": {
+          "type": "talk_npc",
+          "npc": "tung"
+        }
+      },
+      {
+        "id": "v_tra_sua",
+        "title": "Ghé quán trà sữa mua 1 ly",
+        "side": true,
+        "goal": {
+          "type": "tea_count",
+          "count": 1
+        },
+        "group": "tea"
+      },
+      {
+        "id": "v_tra_sua_moi",
+        "title": "Mua trà sữa mời đồng nghiệp 1 lần",
+        "side": true,
+        "goal": {
+          "type": "tea_count",
+          "kind": "colleague",
+          "count": 1
+        },
+        "group": "tea"
+      },
+      {
+        "id": "v_tra_sua_2",
+        "title": "Ghé quán trà sữa 2 ngày",
+        "side": true,
+        "goal": {
+          "type": "tea_count",
+          "count": 2
+        },
+        "group": "tea"
+      },
+      {
+        "id": "v_cho_tro",
+        "title": "Sắm một món ở Chợ Trọ",
+        "side": true,
+        "goal": {
+          "type": "buy_count",
+          "count": 1,
+          "wallet": 40
+        },
+        "requires": {
+          "flags": [
+            "mo_cho_tro"
+          ]
+        }
+      },
+      {
+        "id": "v_minigame",
+        "title": "Mini-game thứ Sáu: Đạt trở lên",
+        "side": true,
+        "goal": {
+          "type": "minigame_ok"
+        }
       }
-    ]
+    ],
+    "count": [
+      2,
+      5
+    ],
+    "budget": 2,
+    "title": "Giấy nhớ tuần {tuan}: {n} việc",
+    "tasksNote": "Lily 13/12: mỗi KPI tuần có 2-5 việc (count), rút ngẫu nhiên mỗi sáng thứ Hai và lưu trong save. Việc đầu tiên là việc chính (không có side): thưởng và câu khen/nhắc của tuần lấy từ việc này. Các việc side chỉ đi kèm, khuyến khích đi gặp người, ghé quán trà sữa, Chợ Trọ, mini-game. budget = tổng số buổi chiều các việc cần (cost; việc dạng action_count mặc định cost = count), vì mỗi ngày chỉ có một việc chiều. Chỉ rút việc làm được ở tầng này trong tuần đó (engine.js taskOpen); hai việc không trùng group, tối đa hai việc cùng loại goal. Đạt = xong mọi việc trước 17:55 thứ Sáu."
   }
 }
