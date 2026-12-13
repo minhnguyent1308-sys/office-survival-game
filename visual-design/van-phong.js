@@ -399,15 +399,16 @@ function renderHUD(){
   hbBtn.classList.toggle('flash', S.day >= 30 && S.missionsDone.length < HANDBOOK.missions.length);
   goalEl.textContent = goalText();
   const k = G.kpiStatus(S), kEl = document.getElementById('kpi-line');
-  kEl.hidden = !k || S.part === 'over'; if (k) { kEl.textContent = G.kpiLine(S); kEl.classList.toggle('done', k.done); }
+  kEl.hidden = !k || S.part === 'over'; if (k) { lines(kEl, G.kpiLines(S)); kEl.dataset.short = G.kpiLine(S); kEl.classList.toggle('done', k.done); }   // KPI tuần: one line a task (Lily 13/12)
   const note = G.todaysSpecial(S, CARDS) ? null : G.cardById(CARDS, S.today.specialId)?.note, nEl = document.getElementById('day-note');
   nEl.hidden = !note; nEl.textContent = note || '';
   const ev = standIn || S.part === 'over' ? [] : G.eventLines(S), eEl = document.getElementById('event-line');
   eEl.hidden = !ev.length; eEl.textContent = ev.join(' · ');
   // tầng Junior: Na's progress, rules with an end (mì gói, trông hộ), the biên bản watch, invitations about to pause
   const fl = UP && !standIn && S.part !== 'over' ? [G.naLine(S), ...G.timedLines(S), G.watchLine(S), ...G.offerWarnings(S).map(w => w.line)].filter(Boolean) : [], fEl = document.getElementById('floor-lines');
-  fEl.hidden = !fl.length; fEl.replaceChildren(...fl.flatMap((t, i) => i ? [document.createElement('br'), t] : [t]));
+  fEl.hidden = !fl.length; lines(fEl, fl);
 }
+const lines = (e, list) => e.replaceChildren(...list.flatMap((t, i) => i ? [document.createElement('br'), t] : [t]));
 function goalText(){
   if (S.part === 'morning' && !S.today.cardDone) {
     const o = G.todaysOffer(S); if (o) return `${G.NPC_NAME[o.offer.npc] || o.offer.who} đang đợi bạn ở ${ROOM_NAME[o.offer.room] || o.offer.who}`;
@@ -498,11 +499,12 @@ function showSpecial(c){
   })]});
 }
 // Monday of a KPI week (nhip-choi.json): anh Tuấn's sticky note. Nhận: missing it costs nothing. Làm lơ: no KPI this week,
-// and a random 2-5 off Pin, Uy tín or Quan hệ right away (Lily 15/11)
+// and a random 2-5 off Pin, Uy tín or Quan hệ right away (Lily 15/11). Lily 13/12: the note lists 2-5 tasks; met = every task done.
 function showKpi(k){
-  const reward = effectText(k.reward), [lo, hi] = G.KPI_IGNORE_COST, eyebrow = `${G.dayName(S)} · KPI tuần ${S.week.n}`;
-  modal({eyebrow, title:k.title, nodes:[el('p', null, RHYTHM.kpi.intro), el('p', 'quote', `"${k.title}. Hạn: 17:55 thứ Sáu."`),
-      el('p', 'note', `Nhận việc · Đạt: ${reward}. Chưa đạt: không sao, tuần sau làm tiếp.`),
+  const reward = effectText(k.reward), [lo, hi] = G.KPI_IGNORE_COST, eyebrow = `${G.dayName(S)} · KPI tuần ${S.week.n}`, many = k.tasks.length > 1;
+  const note = el('p', 'quote'); lines(note, many ? [...k.tasks.map(t => `• ${t.title}`), 'Hạn: 17:55 thứ Sáu.'] : [`"${k.title}. Hạn: 17:55 thứ Sáu."`]);
+  modal({eyebrow, title:k.title, nodes:[el('p', null, RHYTHM.kpi.intro), note,
+      el('p', 'note', `Nhận việc · Đạt${many ? ` (xong cả ${k.tasks.length} việc)` : ''}: ${reward}. Chưa đạt: không sao, tuần sau làm tiếp.`),
       el('p', 'note', `Làm lơ · Tuần này không có KPI, nhưng mất ngay ${lo}–${hi} điểm của một chỉ số ngẫu nhiên (${G.KPI_IGNORE_STATS.map(x => G.STAT_NAME[x]).join(', ')}).`)],
     actions:[{label:'Nhận việc', onClick:() => { G.kpiSeen(S); save(); closeModal(); setupMorning(); }},
              {label:'Làm lơ', ghost:true, onClick:() => {

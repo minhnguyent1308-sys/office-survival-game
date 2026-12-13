@@ -228,7 +228,7 @@ ok(s.stats.xp - q === 3 && G.timedLines(s)[0] === 'Đang trông hộ dự án c�
 G.chooseOption(s, byId('HI2'), 0); ok(!G.timedLines(s).length, 'xong HI2 thì hết');
 ({s, r} = fresh(20)); G.startMorning(s, CARDS, r);
 ok(!s.week.kpi, 'tuần 1 không có KPI');
-toMorning(s, r, 8); ok(!!s.week.kpi && G.kpiLine(s).startsWith('KPI tuần: '), 'từ tuần 2 tuần nào cũng có KPI của chị Vy');
+toMorning(s, r, 8); ok(!!s.week.kpi && G.kpiLine(s).startsWith('KPI tuần') && s.week.tasks.length >= 1, 'từ tuần 2 tuần nào cũng có KPI của chị Vy');
 s.kpiNext = {week: 3, id: 'kpi_it_tam'}; toMorning(s, r, 15);
 ok(s.week.kpi === 'kpi_it_tam' && G.kpiStatus(s).done, 'sau BB1: tuần sau KPI "Tám chuyện không quá 1 lần" (chị Thảo), đạt cho tới khi vượt');
 s.part = 'afternoon'; s.today.action = null; G.doAction(s, 'tam_chuyen', {partner: 'khoa'}, r); s.part = 'afternoon'; s.today.action = null; G.doAction(s, 'tam_chuyen', {partner: 'khoa'}, r);

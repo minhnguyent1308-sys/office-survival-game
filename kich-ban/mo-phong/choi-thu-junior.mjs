@@ -6,11 +6,12 @@
 // Mini-game tầng Junior: các game "floor": "junior" trong minigames.json, vào các ngày 12, 26, 40...
 import * as G from '../../visual-design/engine.js';
 import fs from 'fs';
+import {kpiAction, kpiTalks, kpiTea, kpiShop, KPIFIRST} from './kpi-bot.mjs';   // weekly KPI tasks (Lily 13/12), same habits as mo-phong.mjs
 const J = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url)));
 const CD = J('cards-junior.json'), CARDS = CD.cards, RV = J('danh-gia-junior.json'), NC = J('nhip-choi-junior.json'), HB = J('handbook-junior.json');
 const N = +(process.env.N || 1000), DAYS = +(process.env.DAYS || 90), SEED = +(process.env.SEED || 0);
 const NOISE = +(process.env.NOISE ?? 0.65), MGR = (process.env.MG || '25,50,25').split(',').map(x => +x / 100), SLACK = 4;
-G.useRhythm(NC); G.useReview(RV, HB); G.useMinigames(J('minigames.json'));   // engine draws only "floor": "junior" games here
+G.useRhythm(NC); G.useReview(RV, HB); G.useMinigames(J('minigames.json')); G.useFurniture(J('noi-that.json'));   // engine draws only "floor": "junior" games here
 
 function rngOf(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; }; }
 const W = {
@@ -35,6 +36,7 @@ const wk = (s, id) => (s.counters.actions[id] || 0) - (s.week?.base.actions[id] 
 function afternoon(s, kind) {
   const ok = id => G.actionAvailable(s, id).ok, A = s.counters.actions, na = G.naOf(s), here = G.naHere(s);
   const hid = s.hidden && NC.kpi.hidden.find(k => k.id === s.hidden.id).goal.action;
+  if (KPIFIRST) { const k = kpiAction(s, ok); if (k) return k; }   // KPIFIRST=1: the KPI before anything else (kiem-tra-kpi-tuan.mjs)
   if (s.stats.pin < 30 && ok('an_trua_co_ba')) return 'an_trua_co_ba';
   if (hid && wk(s, hid) < 1 && ok(hid) && kind !== 'lo') return hid;
   if (kind === 'lo') return ok('lam_task') ? 'lam_task' : 'mot_mot';
@@ -51,8 +53,7 @@ function afternoon(s, kind) {
   if (need.length && need.length >= left - SLACK) { const a = need.find(ok); if (a) return a; }
   if (here && s.day < 45 && na.skill < 7 && s.day > 20 && ok('day_intern')) return 'day_intern';
   if (s.day > 18 && s.stats.qh < 50 && ok('tam_chuyen')) return 'tam_chuyen';
-  const st = G.kpiStatus(s), g = st?.kpi.goal;
-  if (st && !st.done && g.type === 'action_count' && ok(g.action)) return g.action;
+  const k = kpiAction(s, ok); if (k) return k;
   return s.stats.ut < 62 && s.day % 2 && ok('mot_mot') ? 'mot_mot' : 'lam_task';
 }
 
@@ -61,13 +62,14 @@ export function run(kind, seed) {
   const s = G.newGame({rng: R, floor: 'junior', startRooms: CD.rooms.start});
   const firstOpen = {}, log = {yellow: false, record: false};
   const missions = () => G.checkMissions(s, HB);
-  G.startMorning(s, CARDS, R);
+  G.startJuniorHome(s); G.startMorning(s, CARDS, R);
   for (let guard = 0; guard < 2000 && s.part !== 'over' && s.day <= DAYS; guard++) {
     for (const [id, st] of Object.entries(s.offers || {})) if (!(id in firstOpen) && st.state !== 'locked') firstOpen[id] = s.day;
     if (s.sack?.step >= 1) log.yellow = true; if (s.sack?.step >= 2) log.record = true;
     if (s.part === 'morning') {
       for (const n of NC.tang2) if (n !== 'na' || G.naHere(s)) G.recordTalk(s, n);
       if (s.day >= 3) for (const n of ['tuan', 'hang', 'minh']) G.recordTalk(s, n);
+      kpiTalks(s, [...NC.tang2.filter(n => n !== 'na' || G.naHere(s)), 'tuan', 'hang', 'minh', 'mai', 'coba'], R);
       const u = G.todaysUnlock(s, CARDS); if (u) { play(s, u, w, R); missions(); continue; }
       const sp = G.todaysSpecial(s, CARDS); if (sp) { play(s, sp, w, R); missions(); continue; }
       if (G.kpiToAnnounce(s)) { if (R() < NOISE && R() < .5) G.kpiIgnore(s, R); else G.kpiSeen(s); continue; }
@@ -83,13 +85,15 @@ export function run(kind, seed) {
       let a = afternoon(s, kind); if (!G.actionAvailable(s, a).ok) a = 'lam_task';
       if (!G.actionAvailable(s, a).ok) a = Object.keys(NC.actions).find(x => G.actionAvailable(s, x).ok);
       const pool = NC.tang2.filter(n => n !== 'na' || G.naHere(s)), partner = pool[Math.floor(R() * pool.length)];
-      G.doAction(s, a, {partner}, R); missions(); continue;
+      G.doAction(s, a, {partner}, R); missions();
+      const tea = kpiTea(s, R); if (tea) G.buyTea(s, tea);   // the bot buys tea only for a KPI task
+      continue;
     }
     if (s.part === 'evening') {
       if (G.endOfDay(s)) break;
       const f = G.forcedCard(s, CARDS); if (f) { play(s, f, w, R); break; }
       if (s.day === 40) s.at40 = {...s.stats, missions: s.missionsDone.length, na: G.naOf(s).skill};
-      G.goHome(s); const n = G.drawNight(s, CARDS, R); if (n) { play(s, n, w, R); missions(); }
+      G.goHome(s); kpiShop(s, R); const n = G.drawNight(s, CARDS, R); if (n) { play(s, n, w, R); missions(); }
       const r = G.nextDay(s, CARDS, R);
       if (r.weekend) { const c = G.todaysCard(s, CARDS); if (c) play(s, c, w, R); G.endWeekend(s, CARDS, R); }
       missions(); continue;
@@ -109,6 +113,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const na = runs.map(r => r.s.na || {});
     console.log(`\n== Bot ${kind} ==`);
     console.log(`Ngày 40 (còn chơi ${pct(at40.length, N)}): XP ${avg('xp')} · Pin ${avg('pin')} · Uy tín ${avg('ut')} · Quan hệ ${avg('qh')} · sổ tay ${avg('missions')}/10 · tay nghề Na ${avg('na')}`);
+    const kl = runs.flatMap(r => (r.s.kpiLog || []).filter(k => k.week <= 6)), took = kl.filter(k => !k.ignored);
+    console.log(`KPI chị Vy tuần 2-6: ${(took.reduce((a, k) => a + (k.tasks || [k.id]).length, 0) / (took.length || 1)).toFixed(2).replace('.', ',')} việc/KPI · đạt ${pct(took.filter(k => k.ok).length, took.length || 1)} số KPI đã nhận · làm lơ ${(kl.filter(k => k.ignored).length / N).toFixed(2).replace('.', ',')}/ván`);
     console.log(`Na qua thử việc: ${pct(na.filter(n => n.trial === 'pass').length, N)} · trượt hai lần: ${pct(na.filter(n => n.trial === 'fail2').length, N)} · đi du học: ${pct(runs.filter(r => G.hasFlag(r.s, 'na_di_du_hoc')).length, N)}`);
     const by = e => runs.filter(r => r.end === e);
     console.log(`Burnout: ${pct(by('burnout').length, N)} (trung vị ngày ${median(by('burnout').map(r => r.endDay))}) · Sa thải: ${pct(by('fired').length, N)} (trung vị ngày ${median(by('fired').map(r => r.endDay))}) · có thẻ vàng: ${pct(runs.filter(r => r.log.yellow).length, N)} · có biên bản: ${pct(runs.filter(r => r.log.record).length, N)}`);

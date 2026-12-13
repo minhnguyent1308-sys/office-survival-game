@@ -30,7 +30,7 @@ export function gonHUD(){
       s.innerHTML = `<small></small>${val.textContent}<i style="--c:${bar.style.getPropertyValue('--c')}"><i style="width:${bar.querySelector('i')?.style.width || 0}"></i></i>`;
       s.querySelector('small').textContent = SHORT_STAT[name.textContent] || name.textContent; st.appendChild(s);
     }
-    const goal = txt('goal') || txt('kpi-line');
+    const kpi = document.getElementById('kpi-line'), goal = txt('goal') || (kpi && !kpi.hidden ? kpi.dataset.short || kpi.textContent.trim() : '');   // KPI tuần: the short line, not every task
     goalBtn.hidden = !goal; goalBtn.querySelector('span').textContent = goal;
     // ☰: chỉ hiện khi góc phải có nút; số Sổ tay làm huy hiệu, nhấp nháy theo nút Sổ tay
     const tools = tr ? [...tr.children].filter(b => !b.hidden) : [], hb = document.getElementById('open-handbook');
