@@ -19,6 +19,7 @@
     {
       "id": 2,
       "title": "Về thăm tầng 1",
+      "hint": "Đi thang máy xuống tầng 1, ra căng tin bấm nói chuyện với anh Tuấn, chị Hằng và anh Minh.",
       "goal": {
         "type": "talk_all_npcs",
         "npcs": [

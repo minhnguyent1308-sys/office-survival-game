@@ -147,7 +147,14 @@ export const EXTRAS = {runs:['junior'], people:[
   {at:[22.7, 9.5], rot:Math.PI, look:{shirt:'#e8d5a3', pants:'#3a4660', hair:'#6b6b6b', style:'bald', tie:'#3d5a80'}},                         // at the water cooler
   {at:[13.6, 2.0], rot:.4, look:{shirt:'#c3b1e1', pants:'#2f3542', hair:'#2b1d16', style:'bob', scarf:'#e3b23c'}},                          // lobby, waiting for the elevator
 ]};
-export const CLIENT = {look:{shirt:'#30343f', pants:'#30343f', tie:P.yellow, hair:'#9a9a9a', style:'short', bag:true, sunglasses:true}, desk:[14.9, 4.3], sofa:[10.35, 5.0]}; // the random client: signs in, waits on the sofa
+// tầng 1 in a Junior run: Phòng sếp and Phòng Intern stay closed, so anh Tuấn, chị Hằng and anh Minh wait for you in the canteen, by the right-hand wall
+// (Sổ tay Junior "Về thăm tầng 1": talk to all three; before this they stood in the closed rooms and could not be reached)
+export const RUN_AT = {junior:{
+  boss: {at:[25.0, 10.4], rot:.5,  room:'canteen'},
+  hang: {at:[26.4, 10.0], rot:-.3, room:'canteen'},
+  minh: {at:[26.0, 11.5], rot:-1.6, room:'canteen'},
+}};
+export const CLIENT ={look:{shirt:'#30343f', pants:'#30343f', tie:P.yellow, hair:'#9a9a9a', style:'short', bag:true, sunglasses:true}, desk:[14.9, 4.3], sofa:[10.35, 5.0]}; // the random client: signs in, waits on the sofa
 export const PEOPLE = ['boss','hang','linh','minh','tung','letan','client']; // no name tags over people
 // seniors who wander: sometimes sit in the canteen (that opens gossip mode), or stand by the water cooler
 export const WANDER = {ids:['hang','linh','minh','tung'], room:'canteen', stand:[22.7, 9.5]};
