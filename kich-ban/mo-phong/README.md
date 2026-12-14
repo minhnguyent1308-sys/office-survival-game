@@ -142,4 +142,4 @@ Kiểm tra: `node kiem-tra-kpi-tuan.mjs` (cả hai tầng): luật rút, tiến 
 ## Mùa lễ cuối năm (14/12)
 Event `mua_le` trong `su-kien.json`: 1/12 đến 31/12 mỗi năm (`yearly`), cả hai tầng (`floors`). Đợt 1 có 5 lá Ông già Noel giữa buổi trong `su-kien-la.json` (lá chung hai tầng) và bảng quà `giftTables`. Trong tháng 12, tỉ lệ có chuyện giữa buổi là 30% thay cho 25%.
 Kiểm tra: `node kiem-tra-mua-le.mjs` (N=1000 mỗi tầng, 40 ngày): Intern gặp Ông già Noel trung bình 2,96 lần/ván (2% ván không gặp), Junior 3,60 lần; không lá nào lặp; quà tiền trung bình 12 đến 15 nghìn/ván, quà đồ 0,1 món/ván. Ngoài tháng 12 không có gì thay đổi: `mo-phong.mjs` vẫn ra đúng số cũ.
-
+Lịch Advent (đợt 1, PR thứ hai): `advent` trong event `mua_le`, bảng 24 ô ở sảnh tầng 1 (trên ghế sofa) và pantry tầng 2. `kiem-tra-mua-le.mjs` kiểm thêm: ô hôm nay, bóc bù tối đa 3 ô mỗi ngày thật, không bóc trước, không bóc lại, ô 24 là cây thông (có rồi thì 150 nghìn), sau 24/12 không bóc thêm, tầng Junior và năm sau vẫn có.
