@@ -465,7 +465,22 @@ function choiceList(c, onPick){
   G.choicesFor(S, c).forEach((ch, k) => { const b = el('button', 'choice'); b.innerHTML = `<b>${'ABCD'[k]}</b>`; b.append(G.fillName(ch.label, S)); b.onclick = () => onPick(ch.index); box.appendChild(b); });   // only choices whose requires hold, with their own index
   return box;
 }
+// faces react to a choice: you smile when Uy tín, Quan hệ or XP go up, worry when they drop; a colleague whose closeness moved smiles or frowns
+const feel = Wd.feelings(); let moodAt = 0;
+function react(got = {}){
+  const up = (got.ut || 0) + (got.qh || 0) + (got.xp > 0 ? 1 : 0), down = Math.min(0, got.ut || 0) + Math.min(0, got.qh || 0) + Math.min(0, got.pin || 0);
+  if (up > 0) feel.now(player, 'vui'); else if (down < 0) feel.now(player, 'lo');
+  for (const [n, d] of Object.entries(got.close || {})) feel.now(NPCS[id3d(n)]?.c, d > 0 ? 'vui' : 'gian');
+}
+// at rest: tired when Pin is low; worried on a Friday with this week's KPI still open, or while the boss has news for you; whoever carries today's "!" looks surprised
+function restMoods(){
+  const k = G.kpiStatus(S), kpiDue = k && !k.done && !S.week?.scored && G.weekday(S.day) === 4;
+  const mine = Wd.restingMood(S);
+  feel.rest(player, mine !== 'thuong' ? mine : kpiDue || questId === 'tuan' ? 'lo' : 'thuong');
+  for (const [id, n] of Object.entries(NPCS)) if (n.c) feel.rest(n.c, id === questId ? 'ngac' : 'thuong');
+}
 function resultNodes(res){
+  react(res.got);
   const out = [];
   if (res.label) out.push(el('p', 'quote', 'Bạn chọn: ' + res.label));
   if (res.comment) out.push(el('p', 'comment', res.comment));
@@ -612,6 +627,7 @@ function openCard(id){
 function showPhoneCard(c){ showCardModal(c, `${G.dayName(S)} · Điện thoại rung`, 'Đi làm thôi'); }
 // one card in the centred modal: a phone message (lock screen when ui "lockscreen"), a midday event or an afternoon card with no staged scene
 function showCardModal(c, eyebrow, button = 'Tiếp tục'){
+  feel.now(player, 'ngac', 2000);
   const intro = el('p', null, G.cardIntro(S, c));
   modal({eyebrow, title:c.title, nodes:[...(c.ui === 'lockscreen' ? [lockScreen(c)] : []), intro, choiceList(c, i => {
     const res = G.chooseOption(S, c, i); afterChange();
@@ -1383,6 +1399,7 @@ const place = (el, x, y, z) => { v3.set(x, y, z).project(cam);
 const frameDue = Wd.frameCap();
 function tick(now){
   if (!frameDue(now)) { requestAnimationFrame(tick); return; }   // phones: 30 fps (world.js frameCap)
+  if (now - moodAt > 300) { moodAt = now; restMoods(); }   // faces settle back a few times a second, not every frame
   const dt = Math.min(.05, (now - t0)/1000); t0 = now; elapsed += dt; const speed = 3.4; let moving = false;
   const pos = player.g.position;
   let kx = 0, kz = 0;
