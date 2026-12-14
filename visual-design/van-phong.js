@@ -65,7 +65,7 @@ sun.castShadow = true; sun.shadow.mapSize.setScalar(Wd.shadowSize(2048)); sun.sh
 Object.assign(sun.shadow.camera, {left:-21, right:21, top:21, bottom:-21, near:1, far:80}); scene.add(sun);
 
 /* ---------- Builders: one helper for every prop, shared with every map (world.js) ---------- */
-const kit = Wd.makeKit(scene), {mat, makeChar, tagHot, blockers, hotMeshes} = kit;
+const kit = Wd.makeKit(scene), {mat, charMat, makeChar, tagHot, blockers, hotMeshes} = kit;
 
 /* ---------- The map: walls, rooms, furniture (the floor's module), built from the shared office kit (world.js) ---------- */
 const office = Wd.makeOffice(scene, kit, F.LOOK);   // the floor's own colours (ban-do-*.js LOOK), none = the shared palette
@@ -79,7 +79,7 @@ const doorX = [doorL.position.x, doorR.position.x];
 let player = makeChar(Wd.playerLook(G.DEFAULT_LOOK));
 // the look from "Ảnh thẻ hồ sơ" (or an old save's Nam/Nữ): rebuild the character in place
 function wearLook(look, outfit = null){   // outfit: a scene's clothes (canh-ket-cuc.js OUTFITS)
-  const old = player; player = makeChar(Wd.playerLook(look, outfit?.base)); outfit?.trim(player, mat);
+  const old = player; player = makeChar(Wd.playerLook(look, outfit?.base)); outfit?.trim(player, charMat);
   player.g.position.copy(old.g.position); player.g.rotation.copy(old.g.rotation); player.path = old.path; scene.remove(old.g);
 }
 // every new day and every new run starts here: just out of the elevator, facing the floor (Lily 15/11).
@@ -538,7 +538,7 @@ function dressForToday(){
   const color = G.rulesToday(S, CARDS).shirt || null, who = [...F.PEOPLE.filter(id => NPCS[id]).map(id => [id, NPCS[id].c]), ['player', player]];   // colleagues dress for the day, the cook keeps her apron
   for (const [id, c] of who) {
     const own = (id === 'player' ? P.shirt : NPCS[id].look.shirt) || P.shirt, wear = color && (id !== 'player' || S.today.specialPick === 0) ? color : own;
-    c.g.traverse(m => { if (m.isMesh && m.userData.shirt) m.material = mat(wear); });   // makeChar marks the shirt meshes
+    c.g.traverse(m => { if (m.isMesh && m.userData.shirt) m.material = charMat(wear); });   // makeChar marks the shirt meshes
   }
 }
 // rules.look "gieng_than" (event Giếng thần, Lily 19/11): the floor of 2005 seen through an old legend. Dusk indigo sky, warm lantern
