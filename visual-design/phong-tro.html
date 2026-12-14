@@ -234,7 +234,7 @@ sun.castShadow = true; sun.shadow.mapSize.setScalar(Wd.shadowSize(1024)); sun.sh
 Object.assign(sun.shadow.camera, {left:-9*ZOOM, right:9*ZOOM, top:9*ZOOM, bottom:-9*ZOOM, near:1, far:50}); scene.add(sun);
 
 /* ---------- Builders: shared with tầng Intern (world.js) ---------- */
-const {mat, box, textTex, faceMats, sign, plant, makeChar, blockers, hotMeshes} = Wd.makeKit(scene);
+const {mat, charMat, box, textTex, faceMats, sign, plant, makeChar, blockers, hotMeshes} = Wd.makeKit(scene);
 const cyl = (x, y, z, rt, rb, h, c, seg=18) => { const m = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg), mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
 
 /* ---------- Floor: wooden planks, small tiles in the bathroom; a flooring bought in Chợ Trọ replaces the planks (Lily 22/11) ---------- */
@@ -449,7 +449,7 @@ function drawFurniture(){
 // at home the player wears pajamas: matching top and trousers, white collar and buttons, no work lanyard
 const PLAYER_BASE = {shirt:P.pajama, pants:P.pajama, lanyard:false}; // what you wear here
 let player = makeChar(Wd.playerLook(G.DEFAULT_LOOK, PLAYER_BASE));
-{ const add = (w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(P.pajamaTrim)); m.position.set(x, y, z); player.g.add(m); };
+{ const add = (w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), charMat(P.pajamaTrim)); m.position.set(x, y, z); player.g.add(m); };
   add(.34, .06, .04, 0, 1.25, .16);                                     // collar
   [1.12, .98, .84].forEach(y => add(.05, .05, .02, 0, y, .17)); }       // buttons
 const DOOR_IN = [5.6, .95];

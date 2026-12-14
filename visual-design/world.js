@@ -58,6 +58,14 @@ export const ICON = {
 export const BODY_SCALE = .8;
 export const TAG_Y = 1.95;
 
+/* ---------- Voxel mềm: toon light in 3 steps, and an ink outline (a slightly bigger copy, drawn from the inside) ---------- */
+const TOON = (() => { const t = new T.DataTexture(new Uint8Array([115, 190, 255]), 3, 1, T.RedFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();
+const INK = new T.MeshBasicMaterial({color:P.ink, side:T.BackSide});
+const OUTLINE = .022;   // outline width, in a person's own units (before BODY_SCALE)
+function outlineOf(geos){ const g = mergeGeometries(geos), p = g.attributes.position, n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i)*OUTLINE, p.getY(i) + n.getY(i)*OUTLINE, p.getZ(i) + n.getZ(i)*OUTLINE);
+  const m = new T.Mesh(g, INK); m.castShadow = m.receiveShadow = false; m.userData.outline = true; return m; }
+
 /* ---------- Builders + characters, bound to one scene ---------- */
 export function makeKit(scene){
   const matCache = {};
@@ -89,22 +97,30 @@ export function makeKit(scene){
   const plant = (x, z, s=1) => { box(x, z, 0, .6*s, .6*s, .5*s, P.pot, {block:true});
     [[0,.95,0,.38],[.18,1.3,.1,.3],[-.14,1.25,-.12,.27],[0,1.6,0,.22]].forEach(([dx,y,dz,r])=>{
       const m = new T.Mesh(new T.IcosahedronGeometry(r*s,0), mat(P.green)); m.position.set(x+.3*s+dx*s, y*s, z+.3*s+dz*s); m.castShadow = true; scene.add(m); }); };
-  /* Voxel people (Lily 19/11, approved from the preview in nhan-vat-voxel/): flat cubes, big head, big white eyes, short body,
-     stepped hair. Same options and same parts as before, so every page keeps walking, sitting and talking the same way.
-     Boxes of one colour inside one moving part are merged into one mesh: about 15 meshes per person instead of 60. */
+  /* Voxel people (Lily 19/11, approved from the preview in nhan-vat-voxel/): big head, big white eyes, short body, stepped hair.
+     Voxel mềm (Lily 14/12, chosen from phong-cach-nhan-vat-3d/): the same blocks with rounded edges like the furniture, 3-step toon
+     light and an ink outline. Same options and same parts as before, so every page keeps walking, sitting and talking the same way.
+     Boxes of one colour inside one moving part are merged into one mesh, and each part gets one outline mesh. */
   const HIP = .36, SHOULDER = .86, HEAD_W = .92, HEAD_H = .8, HEAD_D = .82, K = BODY_SCALE;
+  const charMats = {}, charMat = c => charMats[c] ||= new T.MeshToonMaterial({color:c, gradientMap:TOON});   // what anything worn on a person is made of
+  const voxel = (w, h, d) => { const r = Math.min(.05, Math.min(w, h, d) * .3);                                // rounded like the furniture; tiny bits stay square
+    return (r > .012 ? new RoundedBoxGeometry(w, h, d, 1, r) : new T.BoxGeometry(w, h, d).toNonIndexed()); };
   const shade = (hex, k) => '#' + new T.Color(hex).multiplyScalar(k).getHexString();
   function makeChar({hair=P.hair, shirt=P.shirt, pants=P.pants, tie=null, lanyard=false, style='short', bag=false, chefHat=false, helmet=null,
-                     glasses=null, sunglasses=false, mustache=false, headphones=null, scarf=null, apron=false, clip=null, blush=false, scale=[1,1,1]}={}){
-    const g = new T.Group(), parts = {}, buckets = new Map();
-    // b(x, y, z, w, h, d): a box centred on x/z, sitting on y, inside `parent`; drawn when that parent is flushed
-    const b = (x, y, z, w, h, d, c, parent=g) => { const geo = new T.BoxGeometry(w, h, d); geo.translate(x, y + h/2, z);
-      let m = buckets.get(parent); if (!m) buckets.set(parent, m = new Map()); if (!m.has(c)) m.set(c, []); m.get(c).push(geo); };
+                     glasses=null, sunglasses=false, mustache=false, headphones=null, scarf=null, apron=false, clip=null, blush=false, scale=[1,1,1],
+                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null}={}){
+    const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map();
+    // b(x, y, z, w, h, d): a box centred on x/z, sitting on y, inside `parent`; drawn when that parent is flushed.
+    // Blocks at least .05 thick get the outline; flat face details (eyes, mouth, badge) do not, so a face stays clean
+    const b = (x, y, z, w, h, d, c, parent=g) => { const geo = voxel(w, h, d); geo.translate(x, y + h/2, z);
+      let m = buckets.get(parent); if (!m) buckets.set(parent, m = new Map()); if (!m.has(c)) m.set(c, []); m.get(c).push(geo);
+      if (Math.min(w, h, d) >= .05) { if (!lines.has(parent)) lines.set(parent, []); lines.get(parent).push(geo.clone()); } };
     // SHIRT stands for the shirt colour and marks those meshes (userData.shirt), so a dress-code day recolours the shirt and nothing else of the same colour
     const SHIRT = 'shirt:' + shirt;
     const flush = parent => { for (const [c, geos] of buckets.get(parent) || []) { const isShirt = c === SHIRT;
-        const mesh = new T.Mesh(mergeGeometries(geos), mat(isShirt ? shirt : c)); mesh.castShadow = mesh.receiveShadow = true; mesh.userData.shirt = isShirt; parent.add(mesh); geos.forEach(x => x.dispose()); }
-      buckets.delete(parent); };
+        const mesh = new T.Mesh(mergeGeometries(geos), charMat(isShirt ? shirt : c)); mesh.castShadow = mesh.receiveShadow = true; mesh.userData.shirt = isShirt; parent.add(mesh); geos.forEach(x => x.dispose()); }
+      const ln = lines.get(parent); if (ln) { parent.add(outlineOf(ln)); ln.forEach(x => x.dispose()); }
+      buckets.delete(parent); lines.delete(parent); };
     const pivot = (x, y) => { const p = new T.Group(); p.position.set(x, y, 0); g.add(p); return p; };
     const shoe = shade(pants, .55), skinDark = '#e3a983';
 
@@ -117,6 +133,10 @@ export function makeKit(scene){
     // torso + what is worn on it
     b(0, HIP, 0, .6, .5, .36, SHIRT);
     b(0, HIP, 0, .62, .08, .38, pants);                                                    // belt line = top of the trousers
+    if (skirt) { b(0, HIP - .2, 0, .72, .28, .46, skirt); b(0, HIP - .22, 0, .76, .05, .5, collar || '#ffffff');               // A-line skirt, frill hem, pleats
+      [-.24, 0, .24].forEach(x => b(x, HIP - .2, .23, .04, .26, .02, shade(skirt, .85))); }
+    if (collar) { [-1, 1].forEach(s => b(s*.13, .74, .17, .22, .1, .06, collar));                                             // round collar, a bow at the neck
+      if (bow) { [-1, 1].forEach(s => b(s*.07, .7, .21, .1, .08, .03, bow)); b(0, .7, .22, .05, .06, .03, shade(bow, .8)); } }
     if (lanyard) { b(0, .5, .19, .14, .16, .02, P.blue); b(0, .54, .19, .08, .06, .025, P.paper); [-.08, .08].forEach(x => b(x, .66, .185, .04, .2, .02, P.red)); }
     if (tie) { b(0, .5, .185, .1, .34, .02, tie); b(0, .78, .185, .14, .07, .025, tie); }
     if (apron) { b(0, .3, .19, .5, .52, .02, '#f2efe6'); b(0, .52, .2, .22, .1, .02, P.red); }
@@ -128,6 +148,9 @@ export function makeKit(scene){
     b(0, 0, 0, hw, hh, hd, P.skin, H);
     [-.47, .47].forEach(x => b(x, .3, 0, .06, .16, .14, skinDark, H));                   // ears
     if (sunglasses) [-1, 1].forEach(s => b(s*.19, .24, fz + .01, .3, .3, .03, '#111111', H));
+    else if (sparkle) [-1, 1].forEach(s => { b(s*.19, .26, fz + .005, .24, .32, .02, '#ffffff', H); b(s*.19 - s*.02, .27, fz + .016, .16, .24, .02, P.ink, H);   // big round eyes:
+      b(s*.19 - s*.06 + .01, .4, fz + .026, .06, .06, .02, '#ffffff', H); b(s*.19 + s*.02, .3, fz + .026, .03, .03, .02, '#ffffff', H);                    // two shines,
+      b(s*.19 + s*.12, .52, fz + .01, .06, .06, .02, P.ink, H); });                                                                                          // a flick of lash
     else [-1, 1].forEach(s => { b(s*.19, .28, fz + .005, .22, .28, .02, '#ffffff', H); b(s*.19 - s*.035, .3, fz + .016, .1, .16, .02, P.ink, H); }); // eyes look slightly inward
     b(0, .2, fz + .04, .1, .12, .08, skinDark, H);                                         // nose
     b(0, .08, fz + .005, .14, .04, .02, '#8a3b3b', H);                                    // mouth
@@ -140,7 +163,15 @@ export function makeKit(scene){
       b(0, .42, fz + .03, .1, .04, .03, frame, H); }
     else [-1, 1].forEach(s => b(s*.19, .6, fz + .01, .2, .05, .02, hair, H));            // eyebrows give each face its mood
     if (clip) b(hw/2 + .08, hh - .22, .18, .08, .14, .2, clip, H);
-    if (headphones) { b(0, hh + .2, 0, hw + .14, .08, .14, headphones, H); [-1, 1].forEach(s => b(s*(hw/2 + .1), .2, 0, .1, .4, .28, headphones, H)); }
+    if (starClip) { const X = hw/2 + .06; b(X, hh - .3, .2, .06, .2, .07, starClip, H); b(X, hh - .24, .2, .06, .07, .2, starClip, H); }
+    // headphones (Lily 14/12): a band that rides above any hair, soft pad, metal sliders, big cups with a white plate and a light, a mic to the mouth
+    if (headphones) { const pad = '#2f3542', side = hw/2;
+      b(0, hh + .38, 0, .5, .1, .2, headphones, H); b(0, hh + .34, 0, .44, .05, .14, pad, H);
+      [-1, 1].forEach(s => { b(s*.32, hh + .3, 0, .16, .12, .2, headphones, H); b(s*.44, hh + .18, 0, .14, .16, .2, headphones, H);
+        b(s*(side + .1), .56, 0, .06, hh - .32, .1, '#d6dbe3', H);
+        b(s*(side + .14), .08, 0, .16, .5, .42, headphones, H); b(s*(side + .05), .12, 0, .05, .42, .34, pad, H);
+        b(s*(side + .23), .16, 0, .03, .32, .26, '#ffffff', H); b(s*(side + .245), .27, .06, .02, .06, .06, P.screen, H); });
+      b(-(side + .17), .06, .24, .05, .05, .3, pad, H); b(-(side + .1), .04, .42, .1, .06, .12, pad, H); b(-.36, .02, fz + .05, .1, .08, .08, headphones, H); }
     // chef hat: the band is a little wider and taller than the hair's top slab (hw + .06, .18 tall) so it wraps it whole;
     // a band that ends at the same height leaves two top faces in one plane and they flicker grey/white as the camera moves (Lily 13/12)
     if (chefHat) { b(0, hh, 0, hw + .1, .2, hd + .1, '#ffffff', H); b(0, hh + .2, 0, .7, .16, .62, '#f4f4f0', H); b(0, hh + .36, 0, 1.0, .24, .9, '#ffffff', H); b(0, hh + .6, 0, .7, .1, .6, '#ffffff', H); }
@@ -163,6 +194,11 @@ export function makeKit(scene){
         if (st === 'long') { sides(hh + .22, hd); b(0, -.3, -fz - .03, hw + .06, hh + .3, .08, hair, Hg); b(0, hh - .16, fz - .02, .5, .16, .08, hair, Hg); b(-.34, hh - .26, fz - .02, .24, .26, .08, hair, Hg); }
         if (st === 'bob') { sides(hh - .08, hd); b(0, hh - .12, fz - .02, hw + .06, .12, .08, hair, Hg); }
         if (st === 'bun') { sides(.36, .7); b(0, hh + .18, -.12, .34, .28, .34, hair, Hg); b(0, hh + .2, -.12, .38, .06, .38, shade(hair, 1.3), Hg); fringe(); }
+        if (st === 'twintails') { sides(.36, .7); b(0, hh - .14, fz - .02, hw + .06, .14, .08, hair, Hg);                          // blunt bangs
+          [-1, 1].forEach(s => { const x = s*(hw/2 + .1); b(x, hh - .16, -.12, .16, .2, .2, hair, Hg);                                    // tied high,
+            b(s*(hw/2 + .24), hh - .3, -.12, .2, .26, .24, hair, Hg); b(s*(hw/2 + .32), .2, -.12, .2, .36, .22, hair, Hg);               // spring out, then fall
+            b(s*(hw/2 + .3), .06, -.1, .16, .16, .18, shade(hair, 1.2), Hg);
+            if (bow) { b(x, hh - .12, 0, .1, .1, .08, shade(bow, .8), Hg); [-1, 1].forEach(t => b(x, hh - .14 + .02*t, t*.13, .1, .22, .16, bow, Hg)); } }); }
         if (st === 'ponytail') { sides(.36, .7); b(0, .1, -fz - .14, .2, .5, .2, hair, Hg); b(0, .56, -fz - .1, .14, .1, .14, P.yellow, Hg); fringe(); }
       }
       flush(Hg); };
@@ -174,7 +210,7 @@ export function makeKit(scene){
     return {g, parts, path:[], phase:0, hip: HIP * scale[1] * K, headY: SHOULDER, lie: (fz + .07) * scale[2] * K};
   }
   const tagHot = (c, id) => c.g.traverse(m => { if (m.isMesh) { m.userData.hot = id; hotMeshes.push(m); } });
-  return {mat, box, textTex, faceMats, sign, plant, makeChar, tagHot, blockers, hotMeshes};
+  return {mat, charMat, box, textTex, faceMats, sign, plant, makeChar, tagHot, blockers, hotMeshes};
 }
 
 /* ---------- Floor patterns: one painter for every patterned floor (office floors, công ty mới) ----------
@@ -347,7 +383,8 @@ export const NPC_LOOKS = {
   tung: {shirt:'#b9dcf2', hair:'#3b2a1e', pants:'#3a3f55', style:'curly', lanyard:true, glasses:'#222'},
   // tầng Junior (cards-junior.json): same body, own signature each, none with the player's white shirt and lanyard (Na is the intern: lanyard, pink shirt)
   vy:   {shirt:'#3d5a80', pants:'#2b2f3a', hair:'#1f1a17', style:'long', glasses:'#7a5cc2'},
-  na:   {shirt:'#ffe3ec', hair:'#3b2a1e', style:'ponytail', lanyard:true, clip:P.green, blush:true, scale:[.95,.92,.95]},
+  // Na (Lily 14/12): playful and cute, still dressed for the office: high twin tails with pink bows, star clip, shiny eyes, round collar, lavender A-line skirt
+  na:   {shirt:'#ffd6e6', pants:'#4a3b52', skirt:'#b9a6e8', collar:'#ffffff', bow:'#ff7aa8', hair:'#3b2a1e', style:'twintails', starClip:P.yellow, sparkle:true, lanyard:true, blush:true, scale:[.95,.92,.95]},
   khoa: {shirt:'#dfe7ef', pants:'#2f3542', tie:P.blue, hair:'#2b1d16', style:'short', glasses:'#7e8895'},
   thao: {shirt:'#c9e4de', pants:'#4a3b52', hair:'#5a3322', style:'bun', glasses:'#2f3542', scarf:P.red},
   hien: {shirt:'#f7c8a0', pants:'#3a4660', hair:'#3a2418', style:'long', blush:true},
