@@ -58,7 +58,7 @@
   .choices{gap:6px}
   .choice{padding:7px 10px}
   .modal-wrap{padding:10px}
-  .modal{padding:14px;gap:8px;max-height:calc(100dvh - 20px)}
+  .modal{padding:14px;gap:8px;max-height:calc(100dvh - 20px);box-sizing:border-box}   /* width 100% includes the padding: no modal spills past the screen edge */
   .floors{gap:4px}
   .floor{padding:4px 10px;grid-template-columns:32px 1fr auto}
   .cat-wrap{padding:10px}

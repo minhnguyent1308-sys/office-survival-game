@@ -12,6 +12,7 @@ export const STAT_NAME = {xp: 'XP', pin: 'Pin', ut: 'Uy tín', qh: 'Quan hệ'};
 const START = {xp: 0, pin: 80, ut: 30, qh: 30};
 const CAP = {xp: 150, pin: 100, ut: 100, qh: 100};
 export const JUNIOR_XP = 100;
+export const FIRED_UT = 10;   // tầng Intern: Uy tín under this at 17:55 = dismissed (endOfDay)
 export const CLOSE_START = 20, CLOSE_UNLOCK = 40;
 export const NPC_IDS = ['tuan', 'hang', 'linh', 'minh', 'tung', 'mai', 'coba'];
 export const NPC_NAME = {tuan: 'Anh Tuấn', hang: 'Chị Hằng', linh: 'Chị Linh', minh: 'Anh Minh', tung: 'Anh Tùng', mai: 'Chị Mai', coba: 'Cô Ba', client: 'Khách hàng',
@@ -915,7 +916,7 @@ export function endOfDay(s) {
   if (!s.today.extra) (s.dayLog ||= {})[s.day] = {g: net > 0 ? 1 : 0, r: s.stats.pin < 20 ? 1 : 0};
   if (s.stats.pin <= 0) s.ending = 'burnout';
   else if (floorOf(s) !== 'intern') watchDismissal(s);   // tầng Junior: no Uy tín floor and no day 40; Quan hệ falling fast starts the dismissal chain
-  else if (s.stats.ut < 10) s.ending = 'fired';
+  else if (s.stats.ut < FIRED_UT) s.ending = 'fired';
   else if (isLastDay(s)) s.ending = 'review';   // day 40 evaluation arrives in step 3
   if (s.ending) s.part = 'over';
   return s.ending;

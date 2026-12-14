@@ -10,6 +10,7 @@ import * as Ho from './ho-so.js';      // player profile across runs: collection
 import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
 import {gonHUD} from './hud-gon.js'; // phone: compact HUD row (Lily 12/12)
 import {makeZoom} from './phong-to.js'; // zoom the map: wheel, + / −, pinch, two buttons (Lily 13/12)
+import * as How from './cach-choi.js';  // bộ thẻ Cách chơi tầng Intern: nội dung ở mo-dau.json "howto" (Lily 14/12)
 import * as Kpi from './kpi-the.js';     // KPI tuần: the board, the Sổ tay tab, the KPI button, the HUD hint (Lily 13/12)
 import {runMinigame, validateMinigames} from './minigames.js'; // mini-game screens; content in minigames.json  // palette, builders, characters, walk grid shared with the rented room
 
@@ -23,6 +24,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="card stats" id="stats" aria-label="Chỉ số"></div>
 </div>
 <div class="hud tr">
+  <button class="card tool" id="open-howto" hidden>Cách chơi</button>
   <button class="card tool" id="open-kpi" hidden>KPI</button>
   <button class="card tool" id="open-handbook" hidden>Sổ tay</button>
   <button class="card tool" id="open-friends">Thân thiết</button>
@@ -329,7 +331,7 @@ G.useMinigames(MINIGAMES); G.useRhythm(RHYTHM); G.usePerks(PERKS); Pl.usePlaceme
 if (UP) { G.useReview(REVIEW, HANDBOOK); G.useFurniture(FURNITURE); }   // tầng Junior: invitations, bé Na, dismissal (floor 1 has its own day-40 review)
 G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'));   // live events on real dates (su-kien.json); ?ngay=2026-12-02 tries another date
 { const floor = UP ? {rooms: CARD_DATA.rooms.ids, npcs: [...RHYTHM.npcs, ...Object.keys(TALK?.tang1 || {})], actions: RHYTHM.actions} : {};
-  const bad = [...G.validateCards(CARD_DATA, floor), ...validateMinigames(MINIGAMES), ...G.validateRhythm(RHYTHM, CARD_DATA), ...(UP ? [] : G.validateEvents(EVENTS, CARD_DATA, MINIGAMES))]; if (bad.length) console.warn(`${FILES.cards} / minigames.json / ${FILES.rhythm} / su-kien.json:`, bad); }
+  const bad = [...G.validateCards(CARD_DATA, floor), ...validateMinigames(MINIGAMES), ...G.validateRhythm(RHYTHM, CARD_DATA), ...(UP ? [] : [...G.validateEvents(EVENTS, CARD_DATA, MINIGAMES), ...How.validateHowto(OPENING.howto)])]; if (bad.length) console.warn(`${FILES.cards} / minigames.json / ${FILES.rhythm} / su-kien.json / mo-dau.json:`, bad); }
 // cards.json names people by their story id; the 3D scene uses its own ids for three of them
 const TO_3D = F.TO_3D || {}, FROM_3D = Object.fromEntries(Object.entries(TO_3D).map(([k, v]) => [v, k]));
 const id3d = n => TO_3D[n] || n, storyId = id => FROM_3D[id] || id;
@@ -1155,6 +1157,7 @@ async function runOpening(){
   const close = await Op.prologue(OPENING, name);
   await newRun({look, name, gender, gift}); openingMode(null);
   await close();
+  if (!Op.guide().howto && !Op.guide().off) { await showHowto(); elapsed = 0; }   // the first run on this browser: the Cách chơi cards once, skippable (then the desk label's 10 s intro starts)
 }
 // a fresh page (not back from the rented room or the shop): the welcome screen first
 // a new run of an upper floor (tầng Junior): same name and look as the run in hand; the run in hand is replaced, so ask first if it is still going
@@ -1308,6 +1311,14 @@ document.getElementById('open-friends').onclick = () => {
 };
 const collEl = document.getElementById('collection');   // Bộ sưu tập: the so.css book, drawn by ho-so.js
 document.getElementById('open-collection').onclick = () => { closeSheet(); Ho.openCollection(collEl, PROFILE.p, REVIEW, CARDS, S.runId, PROFILE, () => ({day: S.day, trang: location.pathname}), G.floorOf(S), S); };
+// Cách chơi (tầng Intern only): the cards from mo-dau.json "howto", numbers from this floor's rules; seen once = not shown again by itself
+const howBtn = document.getElementById('open-howto');
+howBtn.textContent = OPENING.howto.button; howBtn.hidden = UP;
+function showHowto(){
+  closeSheet(); Op.setGuide({howto:true});
+  return How.openHowto({H:OPENING.howto, f:How.facts({review:REVIEW, handbook:HANDBOOK, minigames:MINIGAMES}), wrap:modalWrap, box:modalEl, name:S?.name || ''});
+}
+howBtn.onclick = showHowto;
 modalWrap.addEventListener('keydown', e => { if (e.key === 'Escape' && modalEl.querySelector('.row .btn:last-child')?.textContent === 'Đóng') closeModal(); });
 
 // talking: today's card first; every talk counts for "Chào hỏi cả công ty"

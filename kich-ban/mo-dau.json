@@ -79,11 +79,7 @@
       "walk": "\"{ten}! Bên này em. Chạm xuống sàn để đi, máy tính thì dùng WASD.\"",
       "talk": "\"Mỗi sáng sẽ có một người đợi em như chị bây giờ. Nói chuyện là biết hôm nay có chuyện gì.\"",
       "stats": [
-        {"stat": null, "line": "\"Bốn thanh này là mạng sống của em ở đây. Chị nói nhanh thôi.\""},
-        {"stat": "xp", "line": "\"XP: kinh nghiệm. Qua vạch 100 mới đủ lên Junior. XP chỉ có lên.\""},
-        {"stat": "pin", "line": "\"Pin: sức của em. 17:55 mà Pin về 0 là em xỉu, rồi về quê nuôi gà. Ngủ một đêm được cộng 5.\""},
-        {"stat": "ut", "line": "\"Uy tín: sếp nhìn em thế nào. 17:55 mà dưới 10 là được mời nghỉ sớm.\""},
-        {"stat": "qh", "line": "\"Quan hệ: cả phòng nghĩ gì về em. Phòng này nhớ dai lắm.\""}
+        {"stat": null, "line": "\"Bốn thanh này là mạng sống của em ở đây. Quên thanh nào thì bấm nút Cách chơi mà xem lại.\""}
       ],
       "handbook": "\"Sổ tay có 10 việc. Ngày 40 mà thiếu một ô, XP cao mấy sếp cũng không ký.\"",
       "afternoon": "\"Buổi chiều em được chọn một việc thôi. Mỗi việc ghi rõ được gì, mất gì, đọc kỹ rồi chọn.\"",
@@ -91,6 +87,66 @@
       "evening": "\"Hết giờ rồi. Pin và Uy tín chỉ bị xét đúng lúc này mỗi ngày, nên buổi chiều vẫn còn cứu được.\"",
       "home": {"who": "Mẹo", "line": "Buổi tối thỉnh thoảng có tin nhắn hoặc chuyện bất ngờ. Tự học thì được XP nhưng tốn Pin. Đi ngủ để sang ngày mới."}
     }
+  },
+  "howto": {
+    "note": "Bộ thẻ Cách chơi (Lily duyệt 14/12). Tự hiện một lần sau 4 thẻ dẫn truyện của ván tầng Intern đầu tiên, xem lại bằng nút \"Cách chơi\". Sửa luồng: thêm, bớt, đổi thứ tự object trong cards. Loại block: text, note, ways (rows: label, text, on: touch|mouse), actions (bảng việc buổi chiều, tự lấy từ engine.js), goal (tiles: value, label). Trong chữ: {khoa} là số lấy từ luật game (xp, pin, ut, qh, juniorXp, juniorUt, juniorQh, missions, days, firedUt, wakePin, mgDays, kpiWeeks, perkAt, ten), **chữ** là chữ đậm, [[W]] là một phím. Code: visual-design/cach-choi.js.",
+    "button": "Cách chơi",
+    "eyebrow": "Cách chơi · {n}/{total}",
+    "skip": "Bỏ qua",
+    "back": "Quay lại",
+    "next": "Tiếp",
+    "done": "Vào làm thôi",
+    "places": {"desk": "Bàn của bạn", "canteen": "Căng tin", "boss": "Phòng sếp", "lobby": "Sảnh"},
+    "need": {"qh": "cần {qh} {n}", "sitting": "khi có người đang ngồi", "extra": "đôi khi bị giao thêm việc, mất thêm Pin", "close": "Thân {npc}"},
+    "cards": [
+      {"id": "dieu-khien", "title": "Đi lại và bấm vào mọi thứ", "blocks": [
+        {"type": "ways", "rows": [
+          {"label": "Đi lại", "text": "Chạm xuống sàn, nhân vật tự đi tới.", "on": "touch"},
+          {"label": "Tương tác", "text": "Chạm vào người, đồ vật hoặc nhãn tên.", "on": "touch"},
+          {"label": "Phóng to", "text": "Chụm hai ngón, hoặc nút + − bên phải.", "on": "touch"},
+          {"label": "Menu ☰", "text": "Sổ tay, KPI, Thân thiết, Bộ sưu tập. Chạm hàng ngày giờ để xem đủ thông tin.", "on": "touch"},
+          {"label": "Đi lại", "text": "Bấm xuống sàn, hoặc [[W]][[A]][[S]][[D]] / phím mũi tên.", "on": "mouse"},
+          {"label": "Tương tác", "text": "Bấm vào người, đồ vật hoặc nhãn tên. Đứng gần thì bấm [[E]].", "on": "mouse"},
+          {"label": "Phóng to", "text": "Con lăn chuột, phím [[+]][[−]] ([[0]] về mặc định), hoặc nút bên phải.", "on": "mouse"},
+          {"label": "Dấu !", "text": "Người có dấu ! trên đầu đang đợi bạn. Mỗi sáng gặp họ trước tiên."}
+        ]}
+      ]},
+      {"id": "mot-ngay", "title": "Một ngày làm việc", "blocks": [
+        {"type": "ways", "rows": [
+          {"label": "Buổi sáng", "text": "Nói chuyện với người có dấu !, chọn một cách xử lý. Mỗi lựa chọn được hoặc mất điểm."},
+          {"label": "Buổi chiều", "text": "Chọn **đúng một việc** ở bàn, phòng sếp, căng tin hoặc sảnh."},
+          {"label": "17:55", "text": "Bấm **Tan làm** để về phòng trọ."},
+          {"label": "Buổi tối", "text": "Mở laptop xem tin nhắn hoặc tự học. Đi ngủ để sang ngày mới, được +{wakePin} {pin}."}
+        ]},
+        {"type": "note", "text": "Thử việc {days} ngày. Thứ Bảy, Chủ nhật được nghỉ ở nhà."}
+      ]},
+      {"id": "chi-so", "title": "Bốn thanh chỉ số", "blocks": [
+        {"type": "ways", "rows": [
+          {"label": "{xp}", "text": "Kinh nghiệm. Đủ {juniorXp} mới được xét lên Junior. XP chỉ có tăng."},
+          {"label": "{pin}", "text": "Sức của bạn. 17:55 mà {pin} về 0 là xỉu, hết ván."},
+          {"label": "{ut}", "text": "Sếp nhìn bạn thế nào. 17:55 mà dưới {firedUt} là bị cho nghỉ."},
+          {"label": "{qh}", "text": "Cả phòng nghĩ gì về bạn. Phòng này nhớ dai lắm."}
+        ]},
+        {"type": "note", "text": "{pin} và {ut} chỉ bị xét lúc 17:55, nên buổi chiều vẫn còn cứu được."}
+      ]},
+      {"id": "kiem-diem", "title": "Kiếm điểm: buổi chiều chọn 1 việc", "blocks": [
+        {"type": "note", "text": "Mỗi chiều chỉ được một việc. Nói chuyện với mọi người thì không tốn lượt."},
+        {"type": "actions"},
+        {"type": "note", "text": "Điểm còn đến từ: lựa chọn buổi sáng, tự học buổi tối, mini-game ngày {mgDays}, KPI tuần và {missions} ô Sổ tay."}
+      ]},
+      {"id": "so-tay-kpi", "title": "Sổ tay, KPI và Thân thiết", "blocks": [
+        {"type": "ways", "rows": [
+          {"label": "Sổ tay", "text": "{missions} việc nên làm trong {days} ngày, xong ô nào có thưởng ô đó. Chị Mai đưa bạn ngay sáng đầu tiên."},
+          {"label": "KPI tuần", "text": "Tuần {kpiWeeks}: anh Tuấn giao sáng thứ Hai, chấm tối thứ Sáu. Trượt không sao, **làm lơ** mới bị trừ điểm."},
+          {"label": "Thân thiết", "text": "Nói chuyện, giúp đỡ để thân hơn với từng người. Đạt {perkAt} mở đặc quyền riêng."}
+        ]}
+      ]},
+      {"id": "muc-tieu", "title": "Ngày {days}: lên Junior cần đủ 4 điều", "blocks": [
+        {"type": "goal", "tiles": [{"value": "{juniorXp}", "label": "{xp}"}, {"value": "{juniorUt}", "label": "{ut}"}, {"value": "{juniorQh}", "label": "{qh}"}, {"value": "{missions}/{missions}", "label": "ô Sổ tay"}]},
+        {"type": "text", "text": "Hai luật sống còn, xét lúc **17:55** mỗi ngày: **{pin} về 0** là xỉu, **{ut} dưới {firedUt}** là bị cho nghỉ."},
+        {"type": "note", "text": "Không đủ điều kiện vẫn có kết cục khác, mỗi kết cục là một món trong Bộ sưu tập."}
+      ]}
+    ]
   },
   "tips": {
     "canteen": {"who": "Cô Ba", "line": "\"Ăn trưa với cô thì hồi Pin. Còn ngồi tám với tụi nó thì được Quan hệ, mà phải có người đang ngồi mới tám được.\""},
