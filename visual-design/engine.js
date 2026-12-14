@@ -167,6 +167,31 @@ export function rollGift(s, eventId, tableId, rng = Math.random) {
   const g = weighted(t.items.map(x => ({...x, weight: x.w ?? 1})), rng), r = g && giveGift(s, g, rng);
   return r ? {...r, line: `${t.intro}: ${r.line}`} : null;
 }
+/* ---------- Lịch Advent (su-kien.json advent, Lily 14/12): a board of `days` boxes, one a real day from the event's first day ----------
+   Kept in the player's profile (ho-so.js advent), not in the run: a new run never opens a box again. The page passes what the profile has:
+   opened = box numbers opened this year, caught = catch-up boxes opened today (real date). A past box not opened yet can still be opened,
+   at most catchUp a real day (today's box does not count); after the last box's day nothing more opens. The gift goes to the run in hand. */
+export const adventEvent = () => liveEvents().find(e => e.advent) || null;
+const dayIndex = e => { const t = isoToday(), from = e.yearly ? `${t.slice(0, 4)}-${e.from}` : e.from;
+  return Math.round((Date.parse(t) - Date.parse(from)) / 864e5) + 1; };       // both dates are UTC midnights: whole days
+export const adventToday = isoToday;
+// every box: open | today | catch (a past one, openable now) | wait (a past one, the day's catch-ups are used) | missed (the board is over) | locked (to come)
+export function adventBoard(opened = [], caught = 0) {
+  const e = adventEvent(); if (!e) return null;
+  const a = e.advent, today = dayIndex(e), over = today > a.days, left = Math.max(0, a.catchUp - caught);
+  const boxes = Array.from({length: a.days}, (_, i) => { const n = i + 1;
+    const state = opened.includes(n) ? 'open' : n === today ? 'today' : n > today ? 'locked' : over ? 'missed' : left > 0 ? 'catch' : 'wait';
+    return {n, state, last: n === a.days}; });
+  return {event: e, today: Math.min(today, a.days), over, catchLeft: over ? 0 : left, boxes, ready: boxes.filter(b => b.state === 'today' || b.state === 'catch').length};
+}
+// open box n: {n, catchUp, line, got} or null when it cannot be opened now
+export function openAdvent(s, n, opened = [], caught = 0, rng = Math.random) {
+  const b = adventBoard(opened, caught), box = b?.boxes[n - 1];
+  if (!box || !['today', 'catch'].includes(box.state)) return null;
+  const a = b.event.advent, g = box.last ? giveGift(s, a.last, rng) : null;
+  const r = g ? {...g, line: `${a.lastIntro}: ${g.line}`} : rollGift(s, b.event.id, a.gifts, rng);
+  return r && {...r, n, catchUp: box.state === 'catch'};
+}
 export function validateEvents(data, cardData, mgData) {
   const problems = [], flags = cardData?.flagsBadges || [], ids = new Set(), FLOORS = Object.keys(FLOOR_FILES);
   for (const e of data.events || []) {
@@ -185,6 +210,8 @@ export function validateEvents(data, cardData, mgData) {
         if (g.kind === 'item' && (!(g.from || []).length || (EV_ITEMS.length && !g.from.every(id => EV_ITEMS.some(i => i.id === id))))) problems.push(`${e.id}: quà đồ ở ${t} cần from là id món trong noi-that.json`);
       }
     }
+    const a = e.advent;
+    if (a && (!(a.days > 0) || !(a.catchUp >= 0) || !e.giftTables?.[a.gifts] || !a.last || !GIFT_KINDS.includes(a.last.kind) || !a.lastIntro)) problems.push(`${e.id}: advent cần days, catchUp, gifts (tên bảng trong giftTables), last (một món quà) và lastIntro`);
     if (!onFloor(e)) continue;                                       // what follows needs this floor's cards (Giếng thần: tầng Intern only)
     if (e.firstOpen && cardData && !cardData.cards.some(c => c.id === e.firstOpen && isSpecialDay(c) && c.event === e.id)) problems.push(`${e.id}: firstOpen "${e.firstOpen}" phải là lá special_day có event "${e.id}"`);
     const sh = e.shards; if (!sh) continue;

@@ -109,6 +109,7 @@ const hotActive = id => { if (id === 'client') return client.g.visible;
   if (NPCS[id] && !shown(id) && !NPCS[id].quest) return false;
   if (!NPCS[id] && HOT_PLACE[id] && G.placeOffToday(S, HOT_PLACE[id])) return false;   // a place with nothing to do this afternoon (mất điện: the desk) is locked, not a box of greyed-out buttons
   if (HOT[id].lock) return !G.roomOpen(S, HOT[id].lock);
+  if (HOT[id].advent) return !!adventMesh?.visible;                     // Lịch Advent: only while its event runs
   if (HOT[id].look) return lookNow === HOT[id].look;                   // a thing that only exists on that day's look (the well)
   const q = NPCS[id]?.quest && NPCS[id].c.g.position;                // someone called to today's card: the room they stand in now, not their desk's (chị Linh, Junior run downstairs: her desk is in the closed Phòng Intern)
   return G.roomOpen(S, roomAt(...(q ? [q.x, q.z] : HOT[id].at))?.id); }; // a closed room's people and things are out of reach
@@ -186,6 +187,52 @@ function wellGuide(body){
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
   sheet.hidden = false; document.getElementById('hint').hidden = true;
 }
+// Lịch Advent (Mùa lễ cuối năm, Lily 14/12): the board of su-kien.json advent, on the wall where the map hangs it (F.ADVENT).
+// Opened boxes live in the profile (Ho: by year; catch-ups by real date), the gift goes to the run in hand. engine.js adventBoard/openAdvent.
+const adventKey = () => { const d = G.adventToday(); return {year: d.slice(0, 4), date: d}; };
+const adventNow = () => { const k = adventKey(); return G.adventBoard(PROFILE.adventOpened(k.year), PROFILE.adventCaught(k.date)); };
+const adventCan = () => !standIn && !DRAFT && S.part !== 'over';    // a box needs a run to give its gift to
+const ADVENT_TEXT = {open: 'Đã bóc', today: 'Hôm nay', catch: 'Bóc bù', wait: 'Mai bóc bù', missed: 'Đã qua', locked: ''};
+function adventSheet(body){
+  const b = adventNow(); body.replaceChildren(); if (!b) return;
+  const can = adventCan(), grid = el('div', 'advent');
+  for (const x of b.boxes) {
+    const open = can && (x.state === 'today' || x.state === 'catch'), btn = document.createElement(open ? 'button' : 'div');
+    btn.className = `advent-box ${x.state}${x.last ? ' last' : ''}`; btn.innerHTML = `<b>${x.n}</b><small>${ADVENT_TEXT[x.state]}</small>`;
+    if (open) { btn.type = 'button'; btn.setAttribute('aria-label', `Bóc ô ${x.n}`); btn.onclick = () => openAdventBox(body, x.n); }
+    grid.appendChild(btn);
+  }
+  const line = b.over ? 'Lịch đã hết ô để bóc. Hẹn mùa lễ năm sau.'
+    : `Mỗi ngày từ 1 đến 24/12 bóc được một ô. Hôm nay là ô ${b.today}.` + (b.boxes.some(x => x.state === 'catch') ? ` Hôm nay bạn còn bóc bù được ${b.catchLeft} ô của những ngày đã qua.` : '');
+  body.append(el('p', null, line), grid, ...(can ? [] : [el('p', 'note', 'Vào một ván để bóc ô: quà sẽ vào ván đó.')]), el('p', 'note', 'Ô 24 là ô to nhất. Ô đã bóc không bóc lại được, kể cả khi chơi ván mới.'));
+  for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
+  sheet.hidden = false; document.getElementById('hint').hidden = true;
+  const a = anchorOf('advent'); player.g.rotation.y = Math.atan2(a[0] - player.g.position.x, a[2] - player.g.position.z);
+}
+function openAdventBox(body, n){
+  const k = adventKey(), r = G.openAdvent(S, n, PROFILE.adventOpened(k.year), PROFILE.adventCaught(k.date)); if (!r) return adventSheet(body);
+  PROFILE.markAdvent(k.year, n, k.date, r.catchUp); S.today.notes.push(r.line); react(r.got); afterChange(); paintAdvent();
+  body.replaceChildren(el('p', 'quote', `Bạn bóc ô ${n}.`), el('p', 'comment', r.line), deltaChips(r.got));
+  sheetAction('Xem lại bảng lịch', () => { sheetAction(null); adventSheet(body); });
+}
+// the board itself: 24 little doors that show what is open, what is today's, what waits (built once, only while the event runs)
+let adventMesh = null; const adventDoors = [];
+const ADVENT_COLOR = {open: '#fbf3e4', today: '#ffd76a', catch: '#f4a7ae', wait: '#c8303b', missed: '#9a8f88', locked: '#c8303b'};
+function paintAdvent(){
+  const b = adventNow(), A = F.ADVENT; if (!A || (!b && !adventMesh)) return;
+  if (!adventMesh) {
+    const g = new T.Group(), add = (w, h, d, c, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = false; g.add(m); return m; };
+    const back = add(1.5, 1.12, .04, '#1f6b45', 0, 0, 0); back.userData.hot = 'advent'; hotMeshes.push(back);
+    for (const y of [-.58, .58]) add(1.6, .07, .07, '#b8860b', 0, y, .01);                       // gold frame
+    for (const x of [-.78, .78]) add(.07, 1.23, .07, '#b8860b', x, 0, .01);
+    add(.5, .08, .03, '#fbf3e4', 0, .47, .03);                                                    // the name plate
+    for (let i = 0; i < 24; i++) { const c = i % 6, r = Math.floor(i / 6), big = i === 23;
+      const d = add(big ? .2 : .18, big ? .2 : .17, .03, ADVENT_COLOR.locked, -.6 + c * .24, .27 - r * .22, .035); d.userData.hot = 'advent'; hotMeshes.push(d); adventDoors.push(d); }
+    g.position.set(A.x, A.y, A.z); g.rotation.y = A.rot || 0; scene.add(g); adventMesh = g;
+  }
+  adventMesh.visible = !!b; if (!b) return;
+  b.boxes.forEach((x, i) => { adventDoors[i].material = mat(x.last && x.state === 'locked' ? '#1f9d5a' : ADVENT_COLOR[x.state]); });
+}
 // Bảng KPI (Lily 13/12): the week's list on the wall of the floor's main room, in the Sổ tay's rows
 function kpiBoard(body){
   body.append(...Kpi.kpiNodes(S)); afterChange();
@@ -200,6 +247,7 @@ function openSheet(id){
   const h = HOT[id]; document.getElementById('sheet-eyebrow').textContent = h.eyebrow; document.getElementById('sheet-title').textContent = h.title;
   const body = document.getElementById('sheet-body'); body.replaceChildren();
   if (h.guide) return wellGuide(body);
+  if (h.advent) return adventSheet(body);
   if (h.kpi) return kpiBoard(body);
   if (h.elevator){
     const list = document.createElement('div'); list.className = 'floors';
@@ -1349,6 +1397,7 @@ if (F.EXTRAS?.runs.includes(RUN_FLOOR)) { for (const e of F.EXTRAS.people) {
 wearLook(G.lookOf(S));
 for (const id of Object.keys(HOT).filter(k => HOT[k].lock)) HOT[id].text = CARD_DATA.rooms?.lockedSigns?.[HOT[id].lock] || 'Phòng này chưa mở.';
 applyRooms(); dressForToday();
+paintAdvent();   // Lịch Advent (Mùa lễ cuối năm): on the wall while the event runs
 // resume exactly where the save left off
 // live event with firstOpen (su-kien.json, Lily 19/11): each player meets its special day once, on this morning if the story has not
 // started yet, otherwise on the next ordinary working morning. The profile remembers it once played; a draft (?thu=) never counts.
@@ -1454,7 +1503,7 @@ function tick(now){
     const intro = id === 'desk' && elapsed < INTRO_S && !near && S.day === 1;
     const quest = id === questId && S.part === 'morning' && !S.today.cardDone;                    // today's card: bouncing "!"
     const task = !quest && S.part === 'afternoon' && !S.today.action && !!TASK_TAG[id] && actionsFor(id).length > 0;   // afternoon places light up (the run's own: a Junior run downstairs has only the canteen)
-    const gos = !quest && isGossip(id) && (near || NPCS[id].wander.sitAge < 3), board = id === 'kpi' && Kpi.kpiShort(S), state = [near, gos, intro, quest, task, board].join('|'); // bubble shows 3 s after sitting down, then hides (back when you walk up)
+    const gos = !quest && isGossip(id) && (near || NPCS[id].wander.sitAge < 3), board = id === 'kpi' ? Kpi.kpiShort(S) : id === 'advent' && adventCan() && adventNow()?.ready ? 'Lịch Advent · có ô để bóc' : '', state = [near, gos, intro, quest, task, board].join('|'); // bubble shows 3 s after sitting down, then hides (back when you walk up)
     if (el.dataset.state !== state) { el.dataset.state = state; el.classList.toggle('near', near); el.classList.toggle('gossip', gos); el.classList.toggle('intro', intro); el.classList.toggle('quest', quest); el.classList.toggle('task', task || !!board);
       const label = quest ? ICON.alert : board ? board : task ? TASK_TAG[id] : PEOPLE.has(id) ? (gos ? ICON.dots : 'Nói chuyện') : intro ? HOT[id].tag : HOT[id].act || HOT[id].tag;
       el.innerHTML = label + (near && !gos && !quest ? '<kbd> · E / chạm</kbd>' : ''); }
