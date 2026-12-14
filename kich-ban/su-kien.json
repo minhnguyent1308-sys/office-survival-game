@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Event theo ngày thật (Lily 19/11/2026). Mỗi event có from/to (YYYY-MM-DD, tính cả hai đầu, theo giờ máy người chơi: event chạy từ 00:00 ngày from đến hết 23:59 ngày to). Ngoài khoảng đó mọi thứ gắn `event` tự ẩn: lá trong cards.json, mini-game trong minigames.json, thanh HUD. Lá có `event` chỉ ra khi event đang chạy; lá có `deck` chỉ ra vào ngày đặc biệt có rules.deck trùng tên. `shards`: mỗi sáng ngày làm việc thường (không phải ngày 1, ngày mở phòng, ngày mini-game, ngày 40) có `chance` nhặt một mảnh; ngày đặc biệt có rules.shard (ngày Giếng thần) thì chắc chắn có từ wellDay[0] đến wellDay[1] mảnh; chưa đủ `count` mảnh thì sáng hôm sau giếng lại kéo người chơi về thêm một ngày ngoài lịch, lá ngày đặc biệt mở bằng câu `again` thay cho intro (Lily 19/11, hướng C). Hết event thì giếng thôi kéo về. Đủ `count` mảnh thì sáng đó chơi mini-game `game` (một lần mỗi ván); kết quả nằm trong `badgeAt` thì nhận huy hiệu `badge` (khai báo trong flagsBadges của cards.json và badges của danh-gia.json, group \"su_kien\"). Thử ngày khác: thêm ?ngay=2026-12-02 vào địa chỉ trang. `firstOpen` (Lily 19/11): id lá ngày đặc biệt mà mỗi người chơi (mỗi trình duyệt) gặp đúng một lần, ngay buổi sáng gần nhất ở văn phòng (trừ ngày 1) kể từ lúc mở game trong thời gian event; ngày này không rút ngẫu nhiên theo tuần nữa. Đó là \"ngày ngoài lịch\" (Lily 19/11): luôn được ưu tiên, không chiếm chỗ của chuyện nào; ngày thật (mở phòng, ngày đặc biệt của tuần, KPI, mini-game, lá buổi sáng, sự kiện giữa buổi) được giữ nguyên và đến ngay sáng hôm sau, không tính vào 40 ngày. `soon`: câu báo khi ngày đó phải chờ đến sáng hôm sau. Xem ngay ngày đặc biệt của event: thêm ?thu=gieng_than (ván nháp, không lưu; mini-game: ?thu=ghep_bao_cao).",
+  "note": "Event theo ngày thật (Lily 19/11/2026). Mỗi event có from/to (YYYY-MM-DD, tính cả hai đầu, theo giờ máy người chơi: event chạy từ 00:00 ngày from đến hết 23:59 ngày to). Ngoài khoảng đó mọi thứ gắn `event` tự ẩn: lá trong cards.json, mini-game trong minigames.json, thanh HUD. Lá có `event` chỉ ra khi event đang chạy; lá có `deck` chỉ ra vào ngày đặc biệt có rules.deck trùng tên. `shards`: mỗi sáng ngày làm việc thường (không phải ngày 1, ngày mở phòng, ngày mini-game, ngày 40) có `chance` nhặt một mảnh; ngày đặc biệt có rules.shard (ngày Giếng thần) thì chắc chắn có từ wellDay[0] đến wellDay[1] mảnh; chưa đủ `count` mảnh thì sáng hôm sau giếng lại kéo người chơi về thêm một ngày ngoài lịch, lá ngày đặc biệt mở bằng câu `again` thay cho intro (Lily 19/11, hướng C). Hết event thì giếng thôi kéo về. Đủ `count` mảnh thì sáng đó chơi mini-game `game` (một lần mỗi ván); kết quả nằm trong `badgeAt` thì nhận huy hiệu `badge` (khai báo trong flagsBadges của cards.json và badges của danh-gia.json, group \"su_kien\"). Thử ngày khác: thêm ?ngay=2026-12-02 vào địa chỉ trang. `firstOpen` (Lily 19/11): id lá ngày đặc biệt mà mỗi người chơi (mỗi trình duyệt) gặp đúng một lần, ngay buổi sáng gần nhất ở văn phòng (trừ ngày 1) kể từ lúc mở game trong thời gian event; ngày này không rút ngẫu nhiên theo tuần nữa. Đó là \"ngày ngoài lịch\" (Lily 19/11): luôn được ưu tiên, không chiếm chỗ của chuyện nào; ngày thật (mở phòng, ngày đặc biệt của tuần, KPI, mini-game, lá buổi sáng, sự kiện giữa buổi) được giữ nguyên và đến ngay sáng hôm sau, không tính vào 40 ngày. `soon`: câu báo khi ngày đó phải chờ đến sáng hôm sau. Xem ngay ngày đặc biệt của event: thêm ?thu=gieng_than (ván nháp, không lưu; mini-game: ?thu=ghep_bao_cao). Mùa lễ cuối năm (Lily 14/12): `yearly: true` = from/to dạng MM-DD, event quay lại mỗi năm (from > to thì chạy vắt qua năm mới). `floors`: tầng nào có event (không ghi = chỉ tầng Intern, như Giếng thần). `midday.chance`: trong event, tỉ lệ có chuyện giữa buổi mỗi ngày thường là số lớn hơn giữa số này và events.midday của nhip-choi*.json. `giftTables`: bảng quà bốc thăm, lựa chọn của lá ghi `gift: <tên bảng>` thì sau khi cộng chỉ số còn bốc một món (engine.js rollGift): money (amount là số hoặc [thấp, cao], bội số của 10, vào ví Chợ Trọ), stat (stat, amount, line), item (from = id món trong noi-that.json, món chưa có, gửi về phòng trọ; có hết rồi thì dùng else), joke (line, stat và amount không bắt buộc); w = trọng số. Lá event của event chạy cả hai tầng nằm ở su-kien-la.json: chỉ nhắc anh Tùng, chị Linh, chị Mai, cô Ba, không ghi room; stage dùng chỗ của bản đồ tầng 1, ở tầng Junior lá hiện trong khung giữa màn hình. Thử: ?ngay=2026-12-14.",
   "events": [
     {
       "id": "gieng_than",
@@ -35,6 +35,117 @@
           "Mảnh giấy dán dưới đáy cốc trà sữa ai đó bỏ quên trên bàn bạn."
         ],
         "full": "Đủ 5 mảnh rồi. Mấy mảnh giấy tự xếp thành hình một bản báo cáo, chỉ còn chờ bạn ghép."
+      }
+    },
+    {
+      "id": "mua_le",
+      "name": "Mùa lễ cuối năm",
+      "from": "12-01",
+      "to": "12-31",
+      "yearly": true,
+      "floors": [
+        "intern",
+        "junior"
+      ],
+      "hud": "Mùa lễ cuối năm · đến hết 31/12",
+      "midday": {
+        "chance": 0.3
+      },
+      "giftTables": {
+        "qua_noel": {
+          "intro": "Trong gói quà",
+          "items": [
+            {
+              "kind": "money",
+              "amount": [
+                20,
+                50
+              ],
+              "w": 4
+            },
+            {
+              "kind": "stat",
+              "stat": "pin",
+              "amount": 5,
+              "line": "Một chai cà phê sữa đá, đá còn chưa tan. Uống xong tỉnh hẳn.",
+              "w": 3
+            },
+            {
+              "kind": "stat",
+              "stat": "qh",
+              "amount": 2,
+              "line": "Một tấm thiệp có chữ ký của cả phòng, kể cả người ít nói nhất.",
+              "w": 3
+            },
+            {
+              "kind": "item",
+              "from": [
+                "day_den_noel",
+                "nguoi_tuyet",
+                "tuan_loc"
+              ],
+              "else": {
+                "kind": "money",
+                "amount": 50
+              },
+              "w": 1
+            },
+            {
+              "kind": "joke",
+              "line": "Một cục than, kèm mảnh giấy: \"Năm sau ngoan hơn nhé.\"",
+              "stat": "pin",
+              "amount": -2,
+              "w": 1
+            }
+          ]
+        },
+        "goi_cuoi": {
+          "intro": "Gói cuối cùng trong bao tải",
+          "items": [
+            {
+              "kind": "joke",
+              "line": "Một cục than, kèm mảnh giấy: \"Năm sau ngoan hơn nhé.\"",
+              "stat": "pin",
+              "amount": -2,
+              "w": 5
+            },
+            {
+              "kind": "money",
+              "amount": [
+                20,
+                50
+              ],
+              "w": 1
+            },
+            {
+              "kind": "stat",
+              "stat": "pin",
+              "amount": 5,
+              "line": "Một chai cà phê sữa đá, đá còn chưa tan. Uống xong tỉnh hẳn.",
+              "w": 1
+            },
+            {
+              "kind": "stat",
+              "stat": "qh",
+              "amount": 2,
+              "line": "Một tấm thiệp có chữ ký của cả phòng, kể cả người ít nói nhất.",
+              "w": 1
+            },
+            {
+              "kind": "item",
+              "from": [
+                "day_den_noel",
+                "nguoi_tuyet",
+                "tuan_loc"
+              ],
+              "else": {
+                "kind": "money",
+                "amount": 50
+              },
+              "w": 1
+            }
+          ]
+        }
       }
     }
   ]

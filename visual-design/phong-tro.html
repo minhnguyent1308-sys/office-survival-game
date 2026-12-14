@@ -643,11 +643,11 @@ const toast = msg => { toastEl.textContent = msg; toastEl.hidden = false; toastT
 
 /* ---------- Game: the evening at home. Rules live in engine.js, content in cards.json ---------- */
 const RUN = G.filesOf(S), UP = G.floorOf(S) !== 'intern';   // the run's floor picks the data (engine FLOOR_FILES): tầng Junior has its own cards and rules
-const [CARD_DATA, HANDBOOK, MINIGAMES, RHYTHM, PLACEMENTS, OPENING, REVIEW, PERKS, EVENTS] = await Promise.all([RUN.cards, RUN.handbook, 'minigames.json', RUN.rhythm, 'placements.json', 'mo-dau.json', RUN.review, 'than-thiet.json', 'su-kien.json'].map(u => fetch(u).then(r => r.json())));
-const CARDS = CARD_DATA.cards;
+const [FLOOR_CARDS, HANDBOOK, MINIGAMES, RHYTHM, PLACEMENTS, OPENING, REVIEW, PERKS, EVENTS, EVENT_CARDS] = await Promise.all([RUN.cards, RUN.handbook, 'minigames.json', RUN.rhythm, 'placements.json', 'mo-dau.json', RUN.review, 'than-thiet.json', 'su-kien.json', 'su-kien-la.json'].map(u => fetch(u).then(r => r.json())));
+const CARD_DATA = G.withSharedCards(FLOOR_CARDS, EVENT_CARDS), CARDS = CARD_DATA.cards;   // + the event cards both floors share (su-kien-la.json): the next morning may draw one
 G.useMinigames(MINIGAMES); // the next morning may be a mini-game day (nextDay/endWeekend draw it)
 G.usePerks(PERKS);        // closeness perks (than-thiet.json): the evening cards and the next wake-up use them too
-G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'));   // live events (su-kien.json): the next morning may bring a shard
+G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'), {floor: G.floorOf(S)});   // live events of this run's floor (su-kien.json): the next morning may bring a shard
 G.useRhythm(RHYTHM);       // tonight's odds, and the next morning's special day / KPI / midday event (nhip-choi.json)
 Pl.usePlacements(PLACEMENTS);
 if (UP) G.useReview(REVIEW, HANDBOOK);   // tầng Junior: the next morning's invitations, bé Na's trial, the dismissal chain
@@ -750,6 +750,7 @@ function resultNodes(res){
   const out = [];
   if (res.label) out.push(el('p', 'quote', 'Bạn chọn: ' + res.label));
   if (res.comment) out.push(el('p', 'comment', res.comment));
+  if (res.gift) out.push(el('p', 'note', res.gift));   // a gift from su-kien.json giftTables
   out.push(deltaChips(res.got));
   return out;
 }

@@ -81,14 +81,23 @@ export function useReview(rv, handbook = null) { RV = rv || null; HB = handbook;
 export const reviewData = () => RV;
 
 /* ---------- Live events on real dates (su-kien.json, Lily 19/11): on from 00:00 of `from` to the end of `to`, the player's clock ---------- */
-// Each page loads su-kien.json and calls useEvents(data, today?) once. Without it (the simulator): no event, the game is as before.
+// Each page loads su-kien.json and calls useEvents(data, today?, {floor, items}) once. Without it (the simulator): no event, the game is as before.
 // today: 'YYYY-MM-DD' to try another date (the page passes ?ngay=...); left out = the device's date when asked.
+// floor: the run's floor ('intern' | 'junior'); an event runs on the floors in its `floors` (left out = tầng Intern only, like Giếng thần).
+// items: noi-that.json's items, only to name a furniture gift (giftTables) on a page that does not run the room (the office).
+// `yearly` (Lily 14/12, Mùa lễ cuối năm): from/to are 'MM-DD' and the event comes back every year ("12-20" to "01-05" spans the new year).
 // A card or mini-game with `event` only shows while that event is on; a card with `deck` only on a special day whose rules.deck names it.
-let EV = {events: []}, TODAY = null;
-export function useEvents(data, today = null) { if (data) EV = {...EV, ...data}; TODAY = /^\d{4}-\d{2}-\d{2}$/.test(today || '') ? today : null; }
+let EV = {events: []}, TODAY = null, EV_FLOOR = 'intern', EV_ITEMS = [];
+export function useEvents(data, today = null, {floor = null, items = null} = {}) {
+  if (data) EV = {...EV, ...data}; TODAY = /^\d{4}-\d{2}-\d{2}$/.test(today || '') ? today : null;
+  EV_FLOOR = floor || 'intern'; if (items) EV_ITEMS = items;
+}
 const isoToday = () => { if (TODAY) return TODAY; const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 export const eventById = id => EV.events.find(e => e.id === id) || null;
-export const eventOn = id => { const e = eventById(id), t = isoToday(); return !!e && t >= e.from && t <= e.to; };
+const onFloor = e => (e.floors || ['intern']).includes(EV_FLOOR);
+const inDates = (e, t) => { if (!e.yearly) return t >= e.from && t <= e.to;
+  const md = t.slice(5); return e.from <= e.to ? md >= e.from && md <= e.to : md >= e.from || md <= e.to; };
+export const eventOn = id => { const e = eventById(id); return !!e && onFloor(e) && inDates(e, isoToday()); };
 export const liveEvents = () => EV.events.filter(e => eventOn(e.id));
 const eventOk = c => !c.event || eventOn(c.event);
 // shards (event.shards): one may turn up each ordinary working morning; enough of them = the event's mini-game, once per run.
@@ -134,20 +143,76 @@ export function playEventGame(s, eventId, result, extras = []) {
   if (game.lines?.[result]) s.today.notes.push(game.lines[result]);
   return got;
 }
+/* ---------- Gifts (su-kien.json giftTables, Lily 14/12: Mùa lễ cuối năm) ----------
+   One roll from an event's table: Ông già Noel now; Lịch Advent and the year-end lucky draw use the same tables later.
+   table = {intro, items: [entry]}; entry kinds: money {amount: n | [lo, hi], a multiple of 10} into the room's wallet;
+   stat {stat, amount, line}; item {from: [noi-that ids], else: entry}: one not owned yet, sent home (all owned: else);
+   joke {line, stat?, amount?}. w = weight (default 1). The page shows `line`; `got` joins the choice's stat chips. */
+export const GIFT_KINDS = ['money', 'stat', 'item', 'joke'];
+const itemName = id => (itemById(id) || EV_ITEMS.find(i => i.id === id))?.name || id;
+// before mẹ's gift (a new run, the room not visited yet) the wallet is null: the money waits in home.early, ensureHome adds it
+function addMoney(s, n) { const h = (s.home ||= {wallet: null}); if (h.wallet == null) h.early = (h.early || 0) + n; else h.wallet += n; }
+function giveGift(s, g, rng) {
+  if (g.kind === 'money') { const [lo, hi = lo] = [g.amount].flat(), n = lo + 10 * Math.floor(rng() * ((hi - lo) / 10 + 1)); addMoney(s, n); return {line: `${n} nghìn, bỏ ngay vào ví.`, got: {}}; }
+  if (g.kind === 'item') {
+    const owned = ((s.home ||= {wallet: null}).owned ||= {}), left = g.from.filter(id => !owned[id]);
+    if (!left.length) return g.else ? giveGift(s, g.else, rng) : null;
+    const id = left[Math.floor(rng() * left.length)]; owned[id] = 1;
+    return {line: `${itemName(id)}. Đã gửi về phòng trọ.`, got: {}, item: id};
+  }
+  return {line: g.line, got: g.stat ? applyEffects(s, {[g.stat]: g.amount}) : {}};   // stat, joke
+}
+export function rollGift(s, eventId, tableId, rng = Math.random) {
+  const t = eventById(eventId)?.giftTables?.[tableId]; if (!t) return null;
+  const g = weighted(t.items.map(x => ({...x, weight: x.w ?? 1})), rng), r = g && giveGift(s, g, rng);
+  return r ? {...r, line: `${t.intro}: ${r.line}`} : null;
+}
 export function validateEvents(data, cardData, mgData) {
-  const problems = [], flags = cardData?.flagsBadges || [], ids = new Set();
+  const problems = [], flags = cardData?.flagsBadges || [], ids = new Set(), FLOORS = Object.keys(FLOOR_FILES);
   for (const e of data.events || []) {
     if (!e.id || ids.has(e.id)) problems.push(`event "${e.id}" thiếu id hoặc trùng`); ids.add(e.id);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(e.to || '') || e.from > e.to) problems.push(`${e.id}: from/to phải là YYYY-MM-DD và from ≤ to`);
+    const day = e.yearly ? /^\d{2}-\d{2}$/ : /^\d{4}-\d{2}-\d{2}$/;
+    if (!day.test(e.from || '') || !day.test(e.to || '') || (!e.yearly && e.from > e.to)) problems.push(`${e.id}: from/to phải là ${e.yearly ? 'MM-DD (yearly)' : 'YYYY-MM-DD và from ≤ to'}`);
+    if (e.floors && (!e.floors.length || !e.floors.every(f => FLOORS.includes(f)))) problems.push(`${e.id}: floors chỉ gồm ${FLOORS.join(', ')}`);
+    if (e.midday && !(e.midday.chance >= 0 && e.midday.chance <= 1)) problems.push(`${e.id}: midday.chance phải từ 0 đến 1`);
+    for (const [t, tb] of Object.entries(e.giftTables || {})) {
+      if (!tb.intro || !(tb.items || []).length) problems.push(`${e.id}: giftTables.${t} cần intro và items`);
+      for (const g of (tb.items || []).flatMap(g => [g, ...(g.else ? [g.else] : [])])) {
+        if (!GIFT_KINDS.includes(g.kind)) { problems.push(`${e.id}: quà loại "${g.kind}" lạ ở ${t}`); continue; }
+        if (g.kind === 'money' && ![g.amount].flat().every(n => n > 0 && n % 10 === 0)) problems.push(`${e.id}: quà tiền ở ${t} cần amount là bội số của 10`);
+        if ((g.kind === 'stat' || g.kind === 'joke') && !g.line) problems.push(`${e.id}: quà ${g.kind} ở ${t} cần line`);
+        if ((g.kind === 'stat' || g.stat) && !STATS.includes(g.stat)) problems.push(`${e.id}: quà ở ${t} có stat "${g.stat}" lạ`);
+        if (g.kind === 'item' && (!(g.from || []).length || (EV_ITEMS.length && !g.from.every(id => EV_ITEMS.some(i => i.id === id))))) problems.push(`${e.id}: quà đồ ở ${t} cần from là id món trong noi-that.json`);
+      }
+    }
+    if (!onFloor(e)) continue;                                       // what follows needs this floor's cards (Giếng thần: tầng Intern only)
     if (e.firstOpen && cardData && !cardData.cards.some(c => c.id === e.firstOpen && isSpecialDay(c) && c.event === e.id)) problems.push(`${e.id}: firstOpen "${e.firstOpen}" phải là lá special_day có event "${e.id}"`);
     const sh = e.shards; if (!sh) continue;
     if (!(sh.count > 0) || !(sh.chance >= 0 && sh.chance <= 1) || !(sh.lines || []).length) problems.push(`${e.id}: shards cần count > 0, chance 0–1, lines`);
     if (mgData && !(mgData.games || []).some(g => g.id === sh.game)) problems.push(`${e.id}: mini-game "${sh.game}" không có trong minigames.json`);
     if (cardData && !flags.includes(sh.badge)) problems.push(`${e.id}: huy hiệu "${sh.badge}" chưa có trong flagsBadges của cards.json`);
   }
-  for (const c of cardData?.cards || []) if (c.event && !ids.has(c.event)) problems.push(`${c.id}: event "${c.event}" không có trong su-kien.json`);
+  for (const c of cardData?.cards || []) {
+    if (c.event && !ids.has(c.event)) problems.push(`${c.id}: event "${c.event}" không có trong su-kien.json`);
+    for (const ch of c.choices || []) if (ch.gift && !eventById(c.event)?.giftTables?.[ch.gift]) problems.push(`${c.id}: gift "${ch.gift}" không có trong giftTables của event "${c.event}"`);
+  }
   return problems;
 }
+// su-kien-la.json (Lily 14/12): event cards both floors read. They name only people met on both floors and no room, so one card plays anywhere.
+// A stage (tầng Intern's staged scene) is kept; on a map without that spot the card opens in the centred modal, as tầng Junior's midday events do.
+export const SHARED_PEOPLE = ['tung', 'linh', 'mai', 'coba'];
+export function validateSharedCards(data) {
+  const problems = [];
+  for (const c of data.cards || []) {
+    if (!c.event) problems.push(`${c.id}: lá trong su-kien-la.json phải có event`);
+    if (c.room) problems.push(`${c.id}: lá chung không ghi room (mỗi tầng có phòng riêng)`);
+    for (const n of [c.npc, ...(c.stage?.people || [])].filter(Boolean)) if (!SHARED_PEOPLE.includes(n)) problems.push(`${c.id}: "${n}" không có ở cả hai tầng (chỉ ${SHARED_PEOPLE.join(', ')})`);
+    for (const ch of c.choices || []) for (const n of [ch.qhTarget, ...Object.keys(ch.close || {})].filter(Boolean)) if (!SHARED_PEOPLE.includes(n)) problems.push(`${c.id}: "${n}" không có ở cả hai tầng`);
+  }
+  return problems;
+}
+// the floor's cards plus the shared event cards (su-kien-la.json): what every page that draws or lists cards uses
+export const withSharedCards = (data, shared) => (shared ? {...data, cards: [...data.cards, ...(shared.cards || [])]} : data);
 
 /* ---------- Closeness perks (than-thiet.json): two per person, on at closeness 40 and 60; data-driven ---------- */
 // effect.kind decides what the engine does with it (see the note in than-thiet.json). A perk is on while closeness >= at.
@@ -430,7 +495,8 @@ function drawDay(s, cards, rng) {
 const ordinaryDay = (s, cards, day) => day > 1 && day < lastDayOf(s) && !isWeekend(day) && !isMinigameDay(day) && !cards.some(c => c.type === 'unlock' && c.day === day);
 // Office event between the morning card and the afternoon (when "midday"): rolled at 08:29, played once the morning is done.
 function drawMidday(s, cards, rng) {
-  if (!ordinaryDay(s, cards, s.day) || rng() >= (RH.events.midday || 0)) return;
+  const chance = Math.max(RH.events.midday || 0, ...liveEvents().map(e => e.midday?.chance || 0));   // a live event may bring more of them (Mùa lễ: 35%)
+  if (!ordinaryDay(s, cards, s.day) || rng() >= chance) return;
   const phase = phaseOf(s.day);
   const pool = cards.filter(c => isMidday(c) && (c.phases || []).includes(phase) && !s.used.includes(c.id) && roomOpen(s, c.room) && requiresOk(s, c.requires) && eventOk(c));
   const c = weighted(pool, rng);
@@ -654,8 +720,8 @@ export const todaysUnlock = (s, cards) => (s.today.unlockId && !s.today.unlockDo
 // A card that resolves itself when the player already has the right flags (e.g. U2).
 export const autoResolves = (s, c) => !!(c.autoResolve && c.autoResolve.ifFlags.every(f => hasFlag(s, f)));
 
-export function chooseOption(s, c, index) {
-  let got, comment, label;
+export function chooseOption(s, c, index, rng = Math.random) {
+  let got, comment, label, gift = null;
   if (autoResolves(s, c)) {
     got = applyEffects(s, c.autoResolve.effects, c.npc); comment = c.autoResolve.comment; label = null;
   } else {
@@ -671,6 +737,8 @@ export function chooseOption(s, c, index) {
       const key = c.id + '>' + ch.followup.card;
       if (!s.followupsMade.includes(key)) { s.followupsMade.push(key); s.followups.push({card: ch.followup.card, due: s.day + ch.followup.afterDays}); }
     }
+    if (ch.gift) { gift = rollGift(s, c.event, ch.gift, rng);                      // su-kien.json giftTables (Ông già Noel)
+      for (const [k, v] of Object.entries(gift?.got || {})) got[k] = (got[k] || 0) + v; }
     comment = ch.comment || null; label = ch.label;
   }
   addUnique(s.played ||= [...(s.used || [])], c.id);                       // every card ever answered: the collection (ho-so.js) lists events, special days and character events from it
@@ -684,7 +752,8 @@ export function chooseOption(s, c, index) {
   else if (isNightCard(c)) s.today.nightDone = true;     // evening at home: the day part stays 'evening'
   else { s.today.cardDone = true; if (c.type !== 'weekend') toAfternoon(s); }
   if (comment) s.today.notes.push(comment);
-  return {got, comment, label, after: c.afterLine || null};
+  if (gift) s.today.notes.push(gift.line);
+  return {got, comment, label, after: c.afterLine || null, gift: gift?.line || null};
 }
 
 // result: a grade id. extras: side effects the game itself earned, e.g. [{effects: {qh: 2}, npc: 'linh'}] for a favour done.
@@ -778,7 +847,7 @@ export const itemById = id => NT?.items.find(i => i.id === id) || null;
 export function ensureHome(s) {
   if (!NT || !s) return null;
   const h = (s.home ||= {wallet: 0});
-  if (h.wallet == null) h.wallet = NT.money.start;
+  if (h.wallet == null) { h.wallet = NT.money.start + (h.early || 0); delete h.early; }   // a gift that came before (rollGift)
   h.room ||= Object.keys(NT.rooms)[0]; h.owned ||= {}; h.placed ||= {}; h.paid ||= [];
   h.placed[h.room] ||= [];
   return h;

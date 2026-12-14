@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "note": "Lá event dùng chung cho cả hai tầng (Lily 14/12, Mùa lễ cuối năm). Mọi trang tải file này cùng cards.json hoặc cards-junior.json (engine.js withSharedCards). Chỉ nhắc người có ở cả hai tầng (anh Tùng, chị Linh, chị Mai, cô Ba), không ghi room; engine.js validateSharedCards kiểm. stage dùng chỗ của bản đồ tầng 1; ở tầng Junior lá hiện trong khung giữa màn hình. Lựa chọn có gift: bốc thêm một món từ giftTables của event trong su-kien.json.",
+  "cards": [
+    {
+      "id": "NOEL_PHAT_QUA",
+      "title": "Ông già Noel phát quà",
+      "type": "event",
+      "when": "midday",
+      "event": "mua_le",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "lobby_crowd",
+        "time": "10:30",
+        "people": [
+          "tung",
+          "linh",
+          "mai"
+        ]
+      },
+      "intro": "10:30, cả tầng bị gọi ra sảnh. Một ông già Noel râu bông dán lệch, bụng độn gối, vác bao tải đỏ đi vào: \"Ho ho ho! Bé nào ngoan cả năm?\" Giọng ông giống anh Tùng đến lạ.",
+      "choices": [
+        {
+          "label": "Giơ tay thật cao: \"Em ngoan cả năm ạ!\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 1
+          },
+          "gift": "qua_noel",
+          "comment": "Ông già Noel nheo mắt nhìn bạn rất lâu, như đang đọc lại bảng chấm công, rồi rút cho bạn một gói quà."
+        },
+        {
+          "label": "Chỉ về phía phòng sếp: \"Người ngoan nhất ở trong kia\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 3
+          },
+          "comment": "Cả sảnh cười ồ. Ông già Noel gõ cửa phòng sếp, đưa một gói quà và một tờ giấy ghi \"Xin bớt họp\". Sếp cười, giữ cả hai."
+        }
+      ]
+    },
+    {
+      "id": "NOEL_CHUP_ANH",
+      "title": "Ảnh fanpage mùa lễ",
+      "type": "event",
+      "when": "midday",
+      "event": "mua_le",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "linh",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "lobby_crowd",
+        "time": "11:10",
+        "people": [
+          "linh",
+          "tung"
+        ]
+      },
+      "intro": "Chị Linh dựng cây thông giữa sảnh, giơ điện thoại: \"Ảnh fanpage Giáng sinh! Ai muốn ngồi cạnh ông già Noel thì lên nhanh, ông chỉ có mười phút trước giờ họp.\"",
+      "choices": [
+        {
+          "label": "Ngồi hẳn lên đùi ông già Noel",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": -2,
+            "qh": 4
+          },
+          "comment": "Ảnh đẹp nhất năm. Đúng lúc đó sếp đi ngang qua, dừng lại nhìn ba giây, rồi đi tiếp không nói gì. Ba giây đó dài hơn cả buổi họp."
+        },
+        {
+          "label": "Đứng nghiêm chỉnh ở hàng sau",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 0
+          },
+          "comment": "Trong ảnh bạn chỉ lộ nửa khuôn mặt và cái cà vạt. Mẹ bạn vẫn nhận ra, và vẫn chia sẻ."
+        }
+      ]
+    },
+    {
+      "id": "NOEL_TRON_HOP",
+      "title": "Ông già Noel trốn họp",
+      "type": "event",
+      "when": "midday",
+      "event": "mua_le",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "copier",
+        "time": "10:05",
+        "people": [
+          "tung"
+        ]
+      },
+      "intro": "Bạn ra lấy bản in thì thấy ông già Noel ngồi thu lu sau tủ tài liệu, tay cầm cốc trà sữa. Ông thì thầm: \"Họp tổng kết năm ba tiếng. Em không thấy anh, nhé?\"",
+      "choices": [
+        {
+          "label": "Gật đầu, đứng che cho ông",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 3
+          },
+          "gift": "qua_noel",
+          "comment": "Ông già Noel nháy mắt, dúi vào tay bạn một gói quà nhỏ: \"Quà giữ bí mật. Loại quà quý nhất mùa này.\""
+        },
+        {
+          "label": "Nhắn sếp: \"Ông già Noel ở cạnh máy photo ạ\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 2,
+            "qh": -2
+          },
+          "comment": "Năm phút sau ông già Noel bị dắt vào phòng họp, râu vẫn dán. Cả buổi tổng kết ông ngồi ở góc, ánh mắt không rời khỏi bạn."
+        }
+      ]
+    },
+    {
+      "id": "NOEL_GOI_CUOI",
+      "title": "Gói quà cuối cùng",
+      "type": "event",
+      "when": "midday",
+      "event": "mua_le",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "lobby_crowd",
+        "time": "11:30",
+        "people": [
+          "tung",
+          "mai"
+        ]
+      },
+      "intro": "Ông già Noel quay lại sảnh lần nữa, lật ngược bao tải: còn đúng một gói, nhỏ và hơi méo. \"Ai muốn thử vận may không? Ông báo trước: gói cuối thường là gói người ta trả lại.\"",
+      "choices": [
+        {
+          "label": "Thử vận may, xin gói cuối",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "gift": "goi_cuoi",
+          "comment": "Bạn mở gói quà trước sự chứng kiến của cả sảnh. Chị Mai đã giơ sẵn điện thoại."
+        },
+        {
+          "label": "Nhường gói cuối cho chị Mai",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": "mai",
+          "comment": "Chị Mai mở ra: một cục than. Chị cười đến chảy nước mắt và dán nó lên quầy lễ tân, kèm biển \"Quà của bạn {ten}\"."
+        }
+      ]
+    },
+    {
+      "id": "NOEL_BANH_KHUC",
+      "title": "Bánh khúc cây của cô Ba",
+      "type": "event",
+      "when": "midday",
+      "event": "mua_le",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 2,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "coba",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "canteen_counter",
+        "time": "11:45",
+        "people": [
+          "coba"
+        ]
+      },
+      "intro": "Quầy cơm hôm nay có thêm khay bánh khúc cây phủ socola. Cô Ba đội mũ Noel, cắt cho bạn một miếng to nhất: \"Phần của con. Ông già Noel gửi kèm cái này nữa, cô giữ hộ từ sáng.\"",
+      "choices": [
+        {
+          "label": "Ăn liền miếng bánh khi còn mát",
+          "effects": {
+            "xp": 0,
+            "pin": 6,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Socola, kem bơ, và một chút rượu rum mà cô Ba thề là không có. Buổi chiều bỗng dễ thở hơn hẳn."
+        },
+        {
+          "label": "Gói bánh mang về, mở gói quà kèm theo",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 1
+          },
+          "gift": "qua_noel",
+          "comment": "Cô Ba gói bánh bằng hai lớp giấy bạc: \"Để dành tối ăn, đừng cho con mèo.\" Bạn chưa từng kể với cô là bạn nuôi mèo."
+        }
+      ]
+    }
+  ]
+}
