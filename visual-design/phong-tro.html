@@ -606,7 +606,7 @@ addEventListener('blur', () => keys.clear());
 /* ---------- Gender toggle ---------- */
 // the look from "Ảnh thẻ hồ sơ" (tầng Intern's opening), kept in the save: rebuild the character in place
 function wearLook(look){
-  const old = player; player = makeChar(Wd.playerLook(look, PLAYER_BASE));
+  const old = player; player = makeChar({...Wd.playerLook(look, PLAYER_BASE), mood: Wd.restingMood(S)});   // home after a long day: low Pin shows on the face
   player.g.position.copy(old.g.position); player.g.rotation.copy(old.g.rotation); player.path = old.path; scene.remove(old.g);
 }
 

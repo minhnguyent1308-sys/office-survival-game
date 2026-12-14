@@ -108,11 +108,12 @@ export function makeKit(scene){
   const shade = (hex, k) => '#' + new T.Color(hex).multiplyScalar(k).getHexString();
   function makeChar({hair=P.hair, shirt=P.shirt, pants=P.pants, tie=null, lanyard=false, style='short', bag=false, chefHat=false, helmet=null,
                      glasses=null, sunglasses=false, mustache=false, headphones=null, scarf=null, apron=false, clip=null, blush=false, scale=[1,1,1],
-                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null}={}){
+                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null,
+                     eyeColor='#5a3a24', mood='thuong'}={}){
     const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map();
     // b(x, y, z, w, h, d): a box centred on x/z, sitting on y, inside `parent`; drawn when that parent is flushed.
     // Blocks at least .05 thick get the outline; flat face details (eyes, mouth, badge) do not, so a face stays clean
-    const b = (x, y, z, w, h, d, c, parent=g) => { const geo = voxel(w, h, d); geo.translate(x, y + h/2, z);
+    const b = (x, y, z, w, h, d, c, parent=g, rot=0) => { const geo = voxel(w, h, d); if (rot) geo.rotateZ(rot); geo.translate(x, y + h/2, z);
       let m = buckets.get(parent); if (!m) buckets.set(parent, m = new Map()); if (!m.has(c)) m.set(c, []); m.get(c).push(geo);
       if (Math.min(w, h, d) >= .05) { if (!lines.has(parent)) lines.set(parent, []); lines.get(parent).push(geo.clone()); } };
     // SHIRT stands for the shirt colour and marks those meshes (userData.shirt), so a dress-code day recolours the shirt and nothing else of the same colour
@@ -148,20 +149,13 @@ export function makeKit(scene){
     b(0, 0, 0, hw, hh, hd, P.skin, H);
     [-.47, .47].forEach(x => b(x, .3, 0, .06, .16, .14, skinDark, H));                   // ears
     if (sunglasses) [-1, 1].forEach(s => b(s*.19, .24, fz + .01, .3, .3, .03, '#111111', H));
-    else if (sparkle) [-1, 1].forEach(s => { b(s*.19, .26, fz + .005, .24, .32, .02, '#ffffff', H); b(s*.19 - s*.02, .27, fz + .016, .16, .24, .02, P.ink, H);   // big round eyes:
-      b(s*.19 - s*.06 + .01, .4, fz + .026, .06, .06, .02, '#ffffff', H); b(s*.19 + s*.02, .3, fz + .026, .03, .03, .02, '#ffffff', H);                    // two shines,
-      b(s*.19 + s*.12, .52, fz + .01, .06, .06, .02, P.ink, H); });                                                                                          // a flick of lash
-    else [-1, 1].forEach(s => { b(s*.19, .28, fz + .005, .22, .28, .02, '#ffffff', H); b(s*.19 - s*.035, .3, fz + .016, .1, .16, .02, P.ink, H); }); // eyes look slightly inward
-    b(0, .2, fz + .04, .1, .12, .08, skinDark, H);                                         // nose
-    b(0, .08, fz + .005, .14, .04, .02, '#8a3b3b', H);                                    // mouth
-    if (blush) [-1, 1].forEach(s => b(s*.31, .14, fz + .005, .12, .06, .02, '#f2a0a6', H));
+    b(0, .2, fz + .02, .08, .08, .04, skinDark, H);                                        // small nose
     if (mustache) b(0, .12, fz + .02, .32, .07, .04, hair, H);
     const frame = sunglasses ? '#111111' : glasses;
     if (frame) { [-1, 1].forEach(s => { const x = s*.19;
         b(x, .56, fz + .03, .3, .04, .03, frame, H); b(x, .24, fz + .03, .3, .04, .03, frame, H);
         b(x - .13, .24, fz + .03, .04, .32, .03, frame, H); b(x + .13, .24, fz + .03, .04, .32, .03, frame, H); });
       b(0, .42, fz + .03, .1, .04, .03, frame, H); }
-    else [-1, 1].forEach(s => b(s*.19, .6, fz + .01, .2, .05, .02, hair, H));            // eyebrows give each face its mood
     if (clip) b(hw/2 + .08, hh - .22, .18, .08, .14, .2, clip, H);
     if (starClip) { const X = hw/2 + .06; b(X, hh - .3, .2, .06, .2, .07, starClip, H); b(X, hh - .24, .2, .06, .07, .2, starClip, H); }
     // headphones (Lily 14/12): a band that rides above any hair, soft pad, metal sliders, big cups with a white plate and a light, a mic to the mouth
@@ -203,6 +197,39 @@ export function makeKit(scene){
       }
       flush(Hg); };
     parts.setHair(helmet ? 'none' : style);                                              // hair stays under the helmet
+    /* face (Lily 14/12, expressions): pixel-art eyes (white, iris, pupil, shine, upper lid), brows, mouth, blush, in their own group
+       so a mood can swap them: parts.setFace('thuong' | 'vui' | 'ngac' | 'met' | 'lo' | 'gian'). Glasses and sunglasses stay on the head. */
+    const faceG = new T.Group(); H.add(faceG);
+    const IRIS = eyeColor, LIP = '#8a3b3b', F = (x, y, w, h, c, dz = 0, rot = 0) => b(x, y, fz + .005 + dz, w, h, .02, c, faceG, rot);
+    parts.setFace = (mood = 'thuong') => { faceG.children.forEach(m => m.geometry.dispose()); faceG.clear(); parts.mood = mood;
+      const eyesOpen = (h = .3, iris = .2, lookY = 0) => [-1, 1].forEach(s => { const x = s*.19, big = sparkle ? 1.12 : 1;
+        F(x, .28, .24*big, h*big, '#ffffff'); F(x - s*.02, .29 + lookY, .16*big, iris*big, IRIS, .01); F(x - s*.02, .31 + lookY, .08, iris*.55, P.ink, .02);   // white, iris, pupil
+        F(x - s*.06, .28 + h*big - .1 + lookY, .05, .05, '#ffffff', .03); if (sparkle) F(x + s*.03, .32 + lookY, .03, .03, '#ffffff', .03);              // shine
+        F(x, .28 + h*big - .01, .26*big, .035, P.ink, .03); if (sparkle) F(x + s*.14, .28 + h*big - .04, .04, .05, P.ink, .03); });         // upper lid (+ lash)
+      const brows = (y = .62, tilt = 0, w = .2, t = .045) => { if (!frame) [-1, 1].forEach(s => F(s*.19, y, w, t, hair, 0, -s*tilt)); };
+      const mouth = {
+        smile: () => { F(0, .07, .12, .035, LIP); [-1, 1].forEach(s => F(s*.07, .095, .035, .035, LIP)); },
+        grin:  () => { F(0, .04, .18, .09, LIP); F(0, .1, .18, .03, '#ffffff', .005); F(0, .04, .1, .03, '#e8707a', .005); },
+        o:     () => { F(0, .03, .1, .12, LIP); F(0, .05, .05, .06, '#e8707a', .005); },
+        flat:  () => F(0, .08, .14, .03, LIP),
+        frown: () => { F(0, .09, .12, .035, LIP); [-1, 1].forEach(s => F(s*.07, .065, .035, .035, LIP)); },
+        wavy:  () => [-.06, 0, .06].forEach((x, i) => F(x, .07 + (i%2)*.025, .05, .03, LIP)) };
+      if (!sunglasses) {
+        if (mood === 'vui') [-1, 1].forEach(s => { F(s*.19 - .05, .4, .14, .04, P.ink, 0, .6); F(s*.19 + .05, .4, .14, .04, P.ink, 0, -.6); });   // ^ ^
+        else if (mood === 'ngac') eyesOpen(.36, .16);
+        else if (mood === 'met') [-1, 1].forEach(s => { F(s*.19, .28, .24, .14, '#ffffff'); F(s*.19 - s*.02, .28, .16, .1, IRIS, .01); F(s*.19 - s*.02, .28, .08, .07, P.ink, .02);
+          F(s*.19, .41, .27, .04, P.ink, .03); F(s*.19, .24, .18, .025, shade(P.skin, .85), .0); });                          // heavy lids, dark circles
+        else if (mood === 'lo') eyesOpen(.28, .18, -.04);
+        else if (mood === 'gian') [-1, 1].forEach(s => { F(s*.19, .28, .24, .2, '#ffffff'); F(s*.19 - s*.02, .28, .16, .16, IRIS, .01); F(s*.19 - s*.02, .3, .08, .1, P.ink, .02);
+          F(s*.19, .47, .27, .04, P.ink, .03, s*.25); });
+        else eyesOpen();
+      }
+      ({vui: () => { brows(.66); mouth.grin(); }, ngac: () => { brows(.72); mouth.o(); }, met: () => { brows(.56); mouth.flat(); },
+        lo: () => { brows(.62, .3); mouth.wavy(); F(hw/2 - .08, .56, .06, .1, '#9fdcf5', .02); F(hw/2 - .08, .53, .04, .04, '#9fdcf5', .02); },   // a drop of sweat
+        gian: () => { brows(.56, -.35, .22, .06); mouth.frown(); }, thuong: () => { brows(); mouth.smile(); }})[mood]?.() ?? (brows(), mouth.smile());
+      if (blush) [-1, 1].forEach(s => { F(s*.31, .13, .14, .06, '#f2a0a6'); F(s*.31, .11, .08, .1, '#f2a0a6'); });   // round blush
+      flush(faceG); };
+    parts.setFace(mood);
     for (const p of [g, parts.legL, parts.legR, parts.armL, parts.armR]) flush(p);
     g.scale.set(...scale.map(v => v * K));
     scene.add(g);
@@ -211,6 +238,15 @@ export function makeKit(scene){
   }
   const tagHot = (c, id) => c.g.traverse(m => { if (m.isMesh) { m.userData.hot = id; hotMeshes.push(m); } });
   return {mat, charMat, box, textTex, faceMats, sign, plant, makeChar, tagHot, blockers, hotMeshes};
+}
+
+/* ---------- Moods (Lily 14/12): a face reacts for a moment, then goes back to how that person feels at rest ----------
+   const feel = feelings(); feel.now(c, 'vui') after a good choice; feel.rest(c, mood) a few times a second (cheap: the face is rebuilt only when it changes). */
+export const restingMood = s => s.stats.pin < 30 ? 'met' : 'thuong';   // the player: low Pin shows on the face
+export function feelings(){
+  const until = new WeakMap(), set = (c, mood) => { if (c?.parts?.setFace && c.parts.mood !== mood) c.parts.setFace(mood); };
+  return {now(c, mood, ms = 2500){ if (!c) return; set(c, mood); until.set(c, performance.now() + ms); },
+          rest(c, mood){ if (c && (until.get(c) || 0) <= performance.now()) set(c, mood); }};
 }
 
 /* ---------- Floor patterns: one painter for every patterned floor (office floors, công ty mới) ----------
