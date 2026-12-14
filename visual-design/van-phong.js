@@ -323,13 +323,13 @@ const FRESH = new URLSearchParams(location.search).has('van-moi');
 const PREVIEW_ID = new URLSearchParams(location.search).get('canh');   // ?canh=<ending id>: watch that ending's scene (see PREVIEW below); &van=junior: a Junior ending staged on this floor
 const RUN_FLOOR = saved && !FRESH && !PREVIEW_ID ? G.floorOf(saved) : PREVIEW_ID && F.runs.includes(new URLSearchParams(location.search).get('van')) ? new URLSearchParams(location.search).get('van') : F.id, FILES = G.FLOOR_FILES[RUN_FLOOR], UP = RUN_FLOOR !== 'intern';
 if (!F.runs.includes(RUN_FLOOR)) { location.replace(FILES.page); await new Promise(() => {}); }   // a run that has no business on this map: back to its own floor
-const [CARD_DATA, HANDBOOK, MINIGAMES, REVIEW, RHYTHM, PLACEMENTS, OPENING, PERKS, EVENTS, TALK, FURNITURE] = await Promise.all([FILES.cards, FILES.handbook, 'minigames.json', FILES.review, FILES.rhythm, 'placements.json', 'mo-dau.json', 'than-thiet.json', 'su-kien.json', FILES.talk, UP && 'noi-that.json'].map(u => u ? fetch(u).then(r => r.json()) : null));
-const CARDS = CARD_DATA.cards;
+const [FLOOR_CARDS, HANDBOOK, MINIGAMES, REVIEW, RHYTHM, PLACEMENTS, OPENING, PERKS, EVENTS, EVENT_CARDS, TALK, FURNITURE] = await Promise.all([FILES.cards, FILES.handbook, 'minigames.json', FILES.review, FILES.rhythm, 'placements.json', 'mo-dau.json', 'than-thiet.json', 'su-kien.json', 'su-kien-la.json', FILES.talk, 'noi-that.json'].map(u => u ? fetch(u).then(r => r.json()) : null));
+const CARD_DATA = G.withSharedCards(FLOOR_CARDS, EVENT_CARDS), CARDS = CARD_DATA.cards;   // + the event cards both floors share (su-kien-la.json, Lily 14/12)
 G.useMinigames(MINIGAMES); G.useRhythm(RHYTHM); G.usePerks(PERKS); Pl.usePlacements(PLACEMENTS);
 if (UP) { G.useReview(REVIEW, HANDBOOK); G.useFurniture(FURNITURE); }   // tầng Junior: invitations, bé Na, dismissal (floor 1 has its own day-40 review)
-G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'));   // live events on real dates (su-kien.json); ?ngay=2026-12-02 tries another date
+G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'), {floor: RUN_FLOOR, items: FURNITURE.items});   // live events on real dates (su-kien.json) of this run's floor; ?ngay=2026-12-02 tries another date. items: to name a gift (the room's money stays in phong-tro)
 { const floor = UP ? {rooms: CARD_DATA.rooms.ids, npcs: [...RHYTHM.npcs, ...Object.keys(TALK?.tang1 || {})], actions: RHYTHM.actions} : {};
-  const bad = [...G.validateCards(CARD_DATA, floor), ...validateMinigames(MINIGAMES), ...G.validateRhythm(RHYTHM, CARD_DATA), ...(UP ? [] : G.validateEvents(EVENTS, CARD_DATA, MINIGAMES))]; if (bad.length) console.warn(`${FILES.cards} / minigames.json / ${FILES.rhythm} / su-kien.json:`, bad); }
+  const bad = [...G.validateCards(CARD_DATA, floor), ...validateMinigames(MINIGAMES), ...G.validateRhythm(RHYTHM, CARD_DATA), ...G.validateEvents(EVENTS, CARD_DATA, MINIGAMES), ...G.validateSharedCards(EVENT_CARDS)]; if (bad.length) console.warn(`${FILES.cards} / minigames.json / ${FILES.rhythm} / su-kien.json / su-kien-la.json:`, bad); }
 // cards.json names people by their story id; the 3D scene uses its own ids for three of them
 const TO_3D = F.TO_3D || {}, FROM_3D = Object.fromEntries(Object.entries(TO_3D).map(([k, v]) => [v, k]));
 const id3d = n => TO_3D[n] || n, storyId = id => FROM_3D[id] || id;
@@ -485,6 +485,7 @@ function resultNodes(res){
   if (res.label) out.push(el('p', 'quote', 'Bạn chọn: ' + res.label));
   if (res.comment) out.push(el('p', 'comment', res.comment));
   if (res.after) out.push(el('p', 'note', res.after));                     // tầng Junior: what happens next (afterLine)
+  if (res.gift) out.push(el('p', 'note', res.gift));                       // a gift from su-kien.json giftTables (Ông già Noel)
   out.push(deltaChips(res.got));
   return out;
 }
@@ -1352,7 +1353,7 @@ applyRooms(); dressForToday();
 // live event with firstOpen (su-kien.json, Lily 19/11): each player meets its special day once, on this morning if the story has not
 // started yet, otherwise on the next ordinary working morning. The profile remembers it once played; a draft (?thu=) never counts.
 function eventDayCheck(){
-  if (standIn || DRAFT || UP) return;   // live events belong to tầng 1's cards
+  if (standIn || DRAFT) return;         // live events of this run's floor only (su-kien.json floors)
   for (const e of G.liveEvents()) {
     if (!e.firstOpen || PROFILE.eventDone(e.id)) continue;
     const r = G.queueEventDay(S, CARDS, e.firstOpen);

@@ -138,3 +138,8 @@ Luật rút (engine.js `drawKpiTasks`, `taskOpen`): chỉ rút việc làm đư�
 
 Trung bình 3,5 việc mỗi KPI. Budget 3 đẩy Junior tầng Intern lên ~43% và KPI Junior xuống 63%, nên chọn 2. Phần lớn chỗ tụt ở tầng Junior là việc "Đạt mini-game thứ Sáu" (trượt 20%, may rủi chứ không phải không làm được).
 Kiểm tra: `node kiem-tra-kpi-tuan.mjs` (cả hai tầng): luật rút, tiến độ từng loại việc, save cũ, làm lơ, chấm thứ Sáu, và "người chơi lý tưởng" 300 ván mỗi tầng làm xong 100% mọi việc "làm X n lần", chào hỏi, trà sữa, Chợ Trọ, mini-game.
+
+## Mùa lễ cuối năm (14/12)
+Event `mua_le` trong `su-kien.json`: 1/12 đến 31/12 mỗi năm (`yearly`), cả hai tầng (`floors`). Đợt 1 có 5 lá Ông già Noel giữa buổi trong `su-kien-la.json` (lá chung hai tầng) và bảng quà `giftTables`. Trong tháng 12, tỉ lệ có chuyện giữa buổi là 30% thay cho 25%.
+Kiểm tra: `node kiem-tra-mua-le.mjs` (N=1000 mỗi tầng, 40 ngày): Intern gặp Ông già Noel trung bình 2,96 lần/ván (2% ván không gặp), Junior 3,60 lần; không lá nào lặp; quà tiền trung bình 12 đến 15 nghìn/ván, quà đồ 0,1 món/ván. Ngoài tháng 12 không có gì thay đổi: `mo-phong.mjs` vẫn ra đúng số cũ.
+
