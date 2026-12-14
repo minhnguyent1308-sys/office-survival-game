@@ -333,11 +333,13 @@ box(8.82, .69, .65, .04, .03, .4, P.dark, {round:.01});
 box(8.4, .69, .9, .16, .01, .16, P.yellow, {round:0, cast:false});               // magnet note
 
 /* ---------- Bed, nightstand, wardrobe along the left wall ---------- */
-box(0, 3.0, 0, 2.15, 1.55, .32, P.wood, {block:true, hot:'bed'});
-box(0, 3.0, 0, .12, 1.55, .9, P.woodDark, {round:.03, hot:'bed'});               // headboard
-box(.12, 3.05, .32, 2.0, 1.45, .16, P.paper, {round:.06, hot:'bed'});             // mattress
-box(.75, 3.02, .4, 1.42, 1.5, .14, P.yellow, {round:.07, hot:'bed'});             // blanket
-box(.2, 3.25, .48, .45, 1.05, .14, '#ffd6dc', {round:.07, hot:'bed'});            // pillow
+// the landlord's bed; a styled bed from Chợ Trọ (slot "giuong") stands in its place and hides it (Lily 14/12). Its blocker stays: same footprint
+const BED = new T.Group(); scene.add(BED); const BB = (...a) => inGroup(BED, box(...a));
+BB(0, 3.0, 0, 2.15, 1.55, .32, P.wood, {block:true, hot:'bed'});
+BB(0, 3.0, 0, .12, 1.55, .9, P.woodDark, {round:.03, hot:'bed'});               // headboard
+BB(.12, 3.05, .32, 2.0, 1.45, .16, P.paper, {round:.06, hot:'bed'});             // mattress
+BB(.75, 3.02, .4, 1.42, 1.5, .14, P.yellow, {round:.07, hot:'bed'});             // blanket
+BB(.2, 3.25, .48, .45, 1.05, .14, '#ffd6dc', {round:.07, hot:'bed'});            // pillow
 // nightstand, wardrobe, rug, low table, cushion, plants, lamps: shop items now (noi-that.json), drawn from the save below
 
 /* ---------- Balcony (Lily's request): terracotta tiles, railing, plants; glass sliding door with one panel open ---------- */
@@ -369,6 +371,7 @@ const FURN = new T.Group(); scene.add(FURN);
 const extraBlockers = [];                 // tonight's guest
 let furn = [];                            // what stands in the room now: {index, item, g, rect, twinkle}
 const DESK = 'ban_hoc';                   // the one item with a fixed slot: the laptop moves onto it
+const deskOn = () => !!G.inSlot(S, 'ban_hoc');   // any desk in the desk slot: bàn học or a styled desk (Lily 14/12)
 const NO_FURN = [{x0:0, z0:0, x1:2.6, z1:2.6}, {x0:4.95, z0:0, x1:6.25, z1:1.75}];   // the bathroom, and the way in from the door
 // wall items (wall: true in noi-that.json, Lily 18/11) hang on the back wall (rot 0, z = 0) or the left wall (rot 1, x = 0), over nothing on the floor.
 // What is already on a wall, as spans along it: a wall item may hang over a span only if its lowest point clears the span's top (the bathroom never).
@@ -396,7 +399,7 @@ function rectOf(item, x, z, rot){ const [w, d] = item.size, t = rot % 2 === 1; r
 const furnAt = id => furn.find(f => f.item.id === id);
 function rebuildBlockers(){
   blockers.length = 0; blockers.push(...BASE_BLOCKERS, ...furn.filter(f => !f.item.flat && !f.item.wall).map(f => f.rect), ...extraBlockers);
-  if (!G.isPlaced(S, DESK)) blockers.push(LAPTOP_FLOOR_RECT);
+  if (!deskOn()) blockers.push(LAPTOP_FLOOR_RECT);
   buildGrid();
 }
 // boxed in by furniture: walk through it rather than get stuck (Lily 17/11)
@@ -433,7 +436,10 @@ function drawFurniture(){
     if (h) { const id = 'item:' + index; setHot(id, h); g.traverse(m => { if (m.isMesh) { m.userData.hot = id; m.userData.furn = true; hotMeshes.push(m); } }); }
     return f;
   }).filter(Boolean);
-  const desk = G.isPlaced(S, DESK); LAP_DESK.visible = desk; LAP_FLOOR.visible = !desk;
+  const bed = furn.find(f => f.item.slot === 'giuong'); BED.visible = !bed;
+  if (bed) bed.g.traverse(m => { if (m.isMesh) { m.userData.hot = 'bed'; hotMeshes.push(m); } });   // a styled bed is still the bed: tap it to sleep
+  WALL_SPANS.left[1].top = bed ? bb3.setFromObject(bed.g).max.y : .95;   // wall items clear its headboard
+  const desk = deskOn(); LAP_DESK.visible = desk; LAP_FLOOR.visible = !desk;
   Object.assign(HOT.laptop, LAPTOP_AT[desk ? 'desk' : 'floor']); ANCHOR.laptop = HOT.laptop.anchor;
   rebuildBlockers();
   document.getElementById('arrange').hidden = !furn.length;
@@ -904,9 +910,9 @@ function spotProblem(item, rect, skip){
   if (BASE_BLOCKERS.some(b => overlap(b, rect))) return 'Vướng đồ của chủ trọ';
   if (item.flat) return null;
   if (furn.some(f => f.index !== skip && !f.item.flat && !f.item.wall && overlap(f.rect, rect))) return 'Vướng món khác';
-  const desk = G.itemById(DESK), slot = G.homeRoom(S).slots[desk.slot];
-  if (item.id !== DESK && !G.isPlaced(S, DESK) && (overlap(LAPTOP_FLOOR_RECT, rect) || overlap(rectOf(desk, slot.x, slot.z, slot.rot || 0), rect))) return 'Chỗ này để dành cho bàn học';
-  if (item.id !== DESK && G.isPlaced(S, DESK) && furnAt(DESK) && overlap(furnAt(DESK).rect, rect) && skip !== furnAt(DESK).index) return 'Vướng món khác';
+  const desk = G.itemById(DESK), slot = G.homeRoom(S).slots[desk.slot], deskF = furn.find(f => f.item.slot === 'ban_hoc');
+  if (item.slot !== 'ban_hoc' && !deskF && (overlap(LAPTOP_FLOOR_RECT, rect) || overlap(rectOf(desk, slot.x, slot.z, slot.rot || 0), rect))) return 'Chỗ này để dành cho bàn học';
+  if (item.slot !== 'ban_hoc' && deskF && overlap(deskF.rect, rect) && skip !== deskF.index) return 'Vướng món khác';
   const p = player.g.position; if (overlap(rect, {x0:p.x - .2, z0:p.z - .2, x1:p.x + .2, z1:p.z + .2})) return 'Bạn đang đứng ở đó';
   return null;
 }
@@ -930,8 +936,9 @@ function placeAuto(item){ furn = G.placedHere(S).map((p, index) => ({index, item
 function startPlace(item, {index = null, must = false} = {}){
   closeSheet(); closeCatalog(); keys.clear(); player.path = []; pendingHot = null;
   if (index == null && item.slot) {                                       // the desk: straight into its slot
-    G.putItem(S, item.id, 0, 0, 0); drawFurniture(); afterChange();
-    toast(item.id === DESK ? `${item.name} đã vào chỗ dưới cửa sổ. Laptop lên bàn rồi.` : `${item.name} đã vào chỗ.`); return renderPlace();
+    const old = G.inSlot(S, item.slot); G.putItem(S, item.id, 0, 0, 0); drawFurniture(); afterChange();
+    const was = old ? ` ${G.itemById(old.id).name} vào thùng đồ.` : '';   // a styled bed or desk swaps with the one in its slot (Lily 14/12)
+    toast(item.slot === 'ban_hoc' ? `${item.name} đã vào chỗ dưới cửa sổ. Laptop lên bàn rồi.${was}` : item.slot === 'giuong' ? `${item.name} đã vào chỗ giường.${was}` : `${item.name} đã vào chỗ.`); return renderPlace();
   }
   const p = index != null ? G.placedHere(S)[index] : null;
   placing = {item, index, must, rot:p?.rot ?? 0, x:p?.x ?? 0, z:p?.z ?? 0, fixed:!!item.slot};
