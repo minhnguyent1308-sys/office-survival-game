@@ -34,14 +34,14 @@ export const MODELS = {
   },
   // plain wooden chair, back toward the camera (you sit facing the desk)
   gheGo(g, mat){ const {box} = kitFor(g, mat);
-    box(0, 0, .45, .6, .56, .06, P.wood); box(0, .5, .5, .6, .06, .55, P.wood);
+    box(0, 0, .45, .6, .56, .06, P.wood); box(0, .5, .51, .6, .06, .54, P.wood);
     [[.02, .02], [.54, .02], [.02, .48], [.54, .48]].forEach(([x, z]) => box(x, z, 0, .05, .05, .45, P.woodDark, {round: 0}));
   },
   // fabric wardrobe on a metal frame: sky-blue cover, zip down the middle, the right flap rolled up showing two shirts
   tuQuanAo(g, mat){ const {box, cyl} = kitFor(g, mat);
     box(0, 0, 1.5, 1.2, .55, .06, P.trim, {round: .02});                              // top
-    [[0, 0], [1.16, 0], [0, .51], [1.16, .51]].forEach(([x, z]) => box(x, z, 0, .04, .04, 1.52, P.metalDark, {round: 0}));
-    box(.02, .02, .12, 1.16, .51, 1.38, P.sky, {round: .04});                         // cover
+    [[0, 0], [1.16, 0], [0, .51], [1.16, .51]].forEach(([x, z]) => box(x, z, 0, .04, .04, 1.5, P.metalDark, {round: 0}));
+    box(.02, .02, .12, 1.16, .51, 1.37, P.sky, {round: .04});                         // cover
     box(.59, .53, .14, .02, .015, 1.32, P.metalDark, {round: 0, cast: false});        // zip
     box(.64, .53, .5, .5, .02, .96, '#7fcbe9', {round: .02, cast: false});            // open panel
     box(.7, .55, .78, .16, .02, .62, P.shirt, {round: .02, cast: false}); box(.9, .55, .8, .16, .02, .6, P.pajama, {round: .02, cast: false});
@@ -132,8 +132,8 @@ export const MODELS = {
   // armchair for a waiting corner: dark frame, a cushion in opts.color, back on -z
   gheBanh(g, mat, {color = P.yellow, frame = P.dark} = {}){ const {box} = kitFor(g, mat);
     box(0, 0, .08, .75, .7, .3, frame, {round: .05}); box(0, 0, .38, .75, .18, .45, frame, {round: .05});
-    box(0, 0, .38, .1, .7, .2, frame, {round: .04}); box(.65, 0, .38, .1, .7, .2, frame, {round: .04});
-    box(.1, .15, .38, .55, .52, .12, color, {round: .05}); box(.1, .17, .5, .55, .1, .32, color, {round: .04});
+    box(0, .18, .38, .1, .52, .2, frame, {round: .04}); box(.65, .18, .38, .1, .52, .2, frame, {round: .04});
+    box(.1, .18, .38, .55, .49, .12, color, {round: .05}); box(.1, .17, .5, .55, .1, .32, color, {round: .04});
     [[.03, .03], [.66, .03], [.03, .61], [.66, .61]].forEach(([x, z]) => box(x, z, 0, .06, .06, .1, frame, {round: .01}));
   },
   /* ---------- Room styles (Lily 18/11, concepts in visual-design/phong-cach/). Wall items (`wall` in the json): back against z = 0, hung above the floor ---------- */
@@ -210,10 +210,11 @@ export const MODELS = {
   },
   // Wibu: lit glass cabinet, three shelves of little figures
   tuFigure(g, mat){ const {box, cyl, ball} = kitFor(g, mat), w = '#eeeef4';
-    box(0, 0, 0, .6, .04, 1.5, w, {round: 0}); box(0, 0, 0, .03, .4, 1.5, w, {round: 0}); box(.57, 0, 0, .03, .4, 1.5, w, {round: 0});
-    box(0, 0, 0, .6, .4, .38, w, {round: .02}); box(0, 0, 1.48, .6, .4, .04, w, {round: 0});
+    box(0, 0, 0, .03, .4, 1.52, w, {round: 0}); box(.57, 0, 0, .03, .4, 1.52, w, {round: 0});               // sides
+    box(.03, 0, .38, .54, .04, 1.1, w, {round: 0});                                   // back, between the sides, base and top
+    box(.03, 0, 0, .54, .39, .38, w, {round: .02}); box(.03, .04, 1.48, .54, .35, .04, w, {round: 0});
     box(.03, .37, .4, .54, .02, 1.08, '#cfefff', {round: 0, cast: false, material: new T.MeshStandardMaterial({color: '#cfefff', transparent: true, opacity: .22, roughness: .05, depthWrite: false})});
-    [.4, .76, 1.12].forEach((y, r) => { box(.03, .03, y, .54, .34, .03, '#ffffff', {round: 0});
+    [.4, .76, 1.12].forEach((y, r) => { box(.03, .04, y, .54, .33, .03, '#ffffff', {round: 0});
       ['#ff8fc8', '#7ad7ff', '#ffd166'].forEach((c, k) => { const fx = .12 + k*.18, fz = .2;
         cyl(fx, y + .06, fz, .035, .045, .06, '#2c3152'); cyl(fx, y + .15, fz, .03, .045, .12, ['#ffffff', '#2c3152', '#ff5d8f'][(k + r) % 3]);
         ball(fx, y + .27, fz, .055, '#ffe3d1'); ball(fx, y + .3, fz - .01, .06, c, [1, .8, 1]); }); });
@@ -288,7 +289,7 @@ export const MODELS = {
   // Hoài cổ: gallery wall, three gold frames and a round mirror
   tuongTranh(g, mat){ const {box, cyl} = kitFor(g, mat), gold = '#c9a24a', f = {round: .005, cast: false};
     [[0, 1.55, .5, .62, '#2f7f7a', '#e6b04a'], [.6, 1.75, .42, .5, '#8e2f3c', '#f3e3c3'], [.6, 1.3, .42, .36, '#d9a441', '#2a3a66']].forEach(([x, y, w, h, a, b]) => {
-      box(x, 0, y, w, .04, h, gold, f); box(x + .05, .02, y + .05, w - .1, .03, h - .1, a, f); box(x + .1, .03, y + .1, (w - .2)*.6, .02, (h - .2)*.5, b, f); });
+      box(x, 0, y, w, .04, h, gold, f); box(x + .05, .02, y + .05, w - .1, .03, h - .1, a, f); box(x + .1, .03, y + .1, (w - .2)*.6, .03, (h - .2)*.5, b, f); });
     const r = cyl(1.33, 1.85, .03, .24, .24, .04, gold, {seg: 28, cast: false}); r.rotation.x = Math.PI/2;
     const m = cyl(1.33, 1.85, .05, .2, .2, .02, '#cfe6ee', {seg: 28, cast: false}); m.rotation.x = Math.PI/2;
   },
@@ -305,14 +306,14 @@ export const MODELS = {
   dongHoQuaLac(g, mat){ const {box, cyl, ball} = kitFor(g, mat), wal = '#6b4226';
     box(0, 0, 0, .5, .35, .3, wal, {round: .02}); box(.05, .03, .3, .4, .3, 1.25, wal, {round: .02}); box(0, 0, 1.55, .5, .35, .42, wal, {round: .03}); box(.08, .05, 1.97, .34, .28, .06, '#8a5a36', {round: .02});
     const face = cyl(.25, 1.76, .36, .15, .15, .02, '#f3e3c3', {seg: 28, cast: false}); face.rotation.x = Math.PI/2;
-    box(.24, .37, 1.76, .02, .01, .1, P.ink, {round: 0, cast: false}); box(.24, .37, 1.75, .08, .01, .02, P.ink, {round: 0, cast: false});
+    box(.24, .37, 1.76, .02, .01, .1, P.ink, {round: 0, cast: false}); box(.24, .38, 1.75, .08, .01, .02, P.ink, {round: 0, cast: false});
     box(.1, .33, .45, .3, .02, .95, null, {round: 0, cast: false, material: new T.MeshStandardMaterial({color: '#cfe6ee', transparent: true, opacity: .25, roughness: .05, depthWrite: false})});
     cyl(.25, 1.05, .26, .008, .008, .6, '#c9a24a', {seg: 4}); ball(.25, .72, .26, .07, '#e0b84f', [1, 1, .3]);
   },
   // Giáng sinh: wooden reindeer, a red scarf and a red nose
   tuanLoc(g, mat){ const {box, cyl, ball} = kitFor(g, mat), w = '#b9874f', d = '#8a5a36';
     [[.1, .06], [.1, .24], [.52, .06], [.52, .24]].forEach(([x, z]) => box(x, z, 0, .06, .06, .38, d, {round: .01}));
-    box(.06, .04, .36, .56, .28, .22, w, {round: .06}); box(.5, .1, .5, .12, .14, .3, w, {round: .04});
+    box(.06, .04, .36, .56, .28, .22, w, {round: .06}); box(.51, .1, .5, .1, .14, .3, w, {round: .04});
     box(.5, .08, .78, .26, .18, .14, w, {round: .05}); ball(.78, .84, .17, .035, '#e5383b');
     [-.06, .06].forEach(dz => { const a = cyl(.56, 1.02, .17 + dz*2, .01, .012, .22, d, {seg: 5}); a.rotation.x = dz*6;
       const b = cyl(.6, 1.08, .17 + dz*2.6, .008, .008, .1, d, {seg: 4}); b.rotation.z = -.9; });
@@ -326,18 +327,18 @@ export const MODELS = {
   /* Beds (slot giuong: in the landlord's bed's place, headboard on the left wall at x = 0) and desks (slot ban_hoc: top at .77, the laptop
      sits on x .5 to 1.05) for each style, Lily 14/12. Chairs face the desk, back toward the camera, like gheGo. */
   giuongGoCo(g, mat){ const {box, cyl} = kitFor(g, mat), wal = '#6b4226';
-    box(0, 0, 0, 2.15, 1.55, .3, wal, {round: .03}); box(0, 0, 0, .1, 1.55, 1.05, wal, {round: .03});
+    box(.1, 0, 0, 1.97, 1.55, .3, wal, {round: .03}); box(0, 0, 0, .1, 1.55, 1.05, wal, {round: .03});   // frame between head- and footboard
     const arch = cyl(.05, 1.0, .775, .7, .7, .1, wal, {seg: 24}); arch.rotation.z = Math.PI/2; arch.scale.set(1, 1, .35);   // carved arch on top
     box(.1, .2, .5, .02, 1.15, .4, '#8a5a36', {round: .02, cast: false});
     box(2.07, 0, 0, .08, 1.55, .55, wal, {round: .03});
     box(.1, .05, .3, 1.97, 1.45, .16, '#f6eedc', {round: .06});
     const q = ['#e0ac4a', '#8e2f3c', '#2f7f7a', '#f3e3c3'];
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) box(.75 + i*.33, .04 + j*.37, .44, .33, .37, .1, q[(i + j*3) % 4], {round: .02, cast: false});
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) box(.75 + i*.33, .04 + j*.37, .44, .32, .37, .1, q[(i + j*3) % 4], {round: .02, cast: false});
     box(.18, .2, .46, .42, 1.15, .14, '#f3e3c3', {round: .07}); box(.2, .3, .6, .36, .4, .03, '#e0ac4a', {round: .01, cast: false});
   },
   banNganKeo(g, mat){ const {box, cyl} = kitFor(g, mat), wal = '#6b4226', br = '#d9b25a';
     box(0, 0, .72, 1.6, .75, .05, wal, {round: .02});
-    [0, 1.12].forEach(x => { box(x, .02, 0, .48, .7, .72, wal, {round: .02}); [.1, .32, .54].forEach(y => { box(x + .04, .71, y, .4, .02, .18, '#8a5a36', {round: .01, cast: false}); box(x + .2, .73, y + .08, .08, .02, .02, br, {round: .005, cast: false}); }); });
+    [0, 1.12].forEach(x => { box(x, .02, 0, .48, .7, .72, wal, {round: .02}); [.1, .32, .54].forEach(y => { box(x + .04, .71, y, .4, .02, .17, '#8a5a36', {round: .01, cast: false}); box(x + .2, .73, y + .08, .08, .02, .02, br, {round: .005, cast: false}); }); });
     cyl(1.35, .78, .2, .07, .08, .02, br); cyl(1.35, .88, .2, .012, .012, .18, br, {seg: 6});
     const sh = cyl(1.35, .98, .25, .06, .1, .26, '#2f7a45'); sh.rotation.x = Math.PI/2; sh.scale.set(1, 1, .5);
     box(1.2, .55, .77, .22, .14, .04, '#8e2f3c', {round: .01});
@@ -350,11 +351,11 @@ export const MODELS = {
     cyl(.3, .48, .28, .22, .22, .02, '#8e2f3c', {seg: 22});
   },
   giuongNoel(g, mat){ const {box, ball} = kitFor(g, mat), wh = '#f4f1ea';
-    box(0, 0, 0, 2.15, 1.55, .3, wh, {round: .03}); box(0, 0, 0, .1, 1.55, .95, wh, {round: .03}); box(2.05, 0, 0, .1, 1.55, .55, wh, {round: .03});
+    box(.1, 0, 0, 1.95, 1.55, .3, wh, {round: .03}); box(0, 0, 0, .1, 1.55, .95, wh, {round: .03}); box(2.05, 0, 0, .1, 1.55, .55, wh, {round: .03});
     for (let k = 0; k < 14; k++) ball(.12, .8 + Math.sin(k*.9)*.06, .08 + k*.1, .06, '#2e7d4f', [1, 1, 1], {ico: 0});   // fir garland on the headboard
     box(.08, .7, .82, .08, .18, .14, '#e5383b', {round: .04});
     box(.1, .05, .3, 1.95, 1.45, .16, '#fbfaf6', {round: .06});
-    box(.8, .02, .4, 1.32, 1.5, .14, '#c1272d', {round: .07}); box(.8, .02, .53, .12, 1.5, .02, '#f4f1ea', {round: 0, cast: false});
+    box(.8, .02, .4, 1.32, 1.5, .14, '#c1272d', {round: .07}); box(.82, .015, .53, .12, 1.51, .02, '#f4f1ea', {round: 0, cast: false});
     box(.18, .2, .46, .42, .55, .14, '#fbfaf6', {round: .07}); box(.18, .8, .46, .42, .55, .14, '#2e7d4f', {round: .07});
   },
   banTrangNoel(g, mat){ const {box, ball} = kitFor(g, mat), wh = '#f4f1ea';
@@ -367,7 +368,7 @@ export const MODELS = {
   },
   gheDemDo(g, mat){ const {box, cyl, ball} = kitFor(g, mat), wh = '#f4f1ea';
     [[.02, .02], [.54, .02], [.02, .48], [.54, .48]].forEach(([x, z]) => box(x, z, 0, .05, .05, .45, wh, {round: 0}));
-    box(0, 0, .45, .6, .56, .05, wh); box(.05, .05, .5, .5, .46, .06, '#c1272d', {round: .03});
+    box(0, 0, .45, .6, .56, .05, wh); box(.05, .05, .5, .5, .45, .06, '#c1272d', {round: .03});
     box(0, .5, .5, .6, .06, .55, wh); box(.06, .48, .58, .48, .04, .4, '#c1272d', {round: .03});
     const hat = new T.Mesh(new T.ConeGeometry(.1, .22, 10), mat('#e5383b')); hat.position.set(.3, 1.18, .53); hat.rotation.z = -.3; g.add(hat);
     cyl(.3, 1.07, .53, .11, .11, .04, wh, {seg: 14}); ball(.36, 1.27, .53, .035, wh);
@@ -391,7 +392,7 @@ export const MODELS = {
   vongNguyetQue(g, mat){ const {ball, box} = kitFor(g, mat);
     const w = new T.Mesh(new T.TorusGeometry(.24, .08, 10, 24), mat('#2e7d4f')); w.position.set(.35, 1.85, .08); w.castShadow = true; g.add(w);
     for (let k = 0; k < 10; k++) { const a = k*.63; ball(.35 + Math.cos(a)*.26, 1.85 + Math.sin(a)*.26, .14, .03, k % 3 ? '#e5383b' : '#ffd34d'); }
-    box(.25, .07, 1.55, .2, .06, .1, '#e5383b', {round: .03}); box(.31, .08, 1.45, .08, .05, .14, '#c1272d', {round: .02});
+    box(.25, .07, 1.55, .2, .06, .1, '#e5383b', {round: .03}); box(.31, .08, 1.45, .08, .06, .14, '#c1272d', {round: .02});
   },
   // Giáng sinh: string of coloured bulbs along the wall
   dayDenNoel(g, mat){ const {ball, box} = kitFor(g, mat), cols = ['#ff4d5a', '#3fd17a', '#ffd34d', '#5aa0ff'], mats = cols.map(c => glow(mat, c, 1.5));
@@ -404,9 +405,9 @@ export const MODELS = {
   loSuoi(g, mat){ const {box} = kitFor(g, mat), fire = glow(mat, '#ff8a2a', 1.4);
     box(0, 0, 0, 1.4, .4, 1.0, '#b5523b', {round: .02});
     for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) box(.02 + c*.235 + (r % 2)*.11, .4, .03 + r*.16, .2, .01, .02, '#d88a6f', {round: 0, cast: false});
-    box(.35, .4, .1, .7, .01, .55, '#2a1a14', {round: 0, cast: false}); box(.45, .38, .12, .5, .04, .3, null, {round: .04, material: fire, cast: false});
+    box(.35, .41, .1, .7, .005, .55, '#2a1a14', {round: 0, cast: false}); box(.45, .38, .12, .5, .05, .3, null, {round: .04, material: fire, cast: false});
     box(-.08, -.02, 1.0, 1.56, .46, .08, '#f4f1ea', {round: .02});
-    [[.2, '#e5383b'], [.62, '#2e7d4f'], [1.04, '#e5383b']].forEach(([x, c]) => { box(x, .43, .62, .14, .05, .32, c, {round: .03}); box(x, .43, .62, .24, .05, .1, c, {round: .03}); box(x, .43, .9, .16, .06, .08, '#f4f1ea', {round: .02}); });
+    [[.2, '#e5383b'], [.62, '#2e7d4f'], [1.04, '#e5383b']].forEach(([x, c]) => { box(x, .43, .62, .14, .05, .32, c, {round: .03}); box(x + .005, .435, .615, .235, .04, .1, c, {round: .03}); box(x - .005, .425, .9, .17, .07, .08, '#f4f1ea', {round: .02}); });
     g.userData.twinkle = fire;
     const l = new T.PointLight('#ff9a4a', 1.6, 2.4, 1.6); l.position.set(.7, .4, .8); g.add(l);
   },
