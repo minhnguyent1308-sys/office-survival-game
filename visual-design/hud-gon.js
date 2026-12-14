@@ -16,11 +16,11 @@ export function gonHUD(){
   const txt = id => { const e = document.getElementById(id); return e && !e.hidden ? e.textContent.trim() : ''; };
 
   function render(){
-    // "Ngày 9 · Thứ Ba, 13:30" → "Ngày 9 · 13:30" / "Tầng 2 · T3"
-    const parts = txt('day-line').split(' · '), last = parts.pop() || '', [wd, time] = last.split(', ');
-    const place = txt('room-name').split(' · ')[0];
-    dayBtn.querySelector('b').textContent = time ? [...parts, time].join(' · ') : parts.concat(last).join(' · ');
-    dayBtn.querySelector('span').textContent = [place, time ? SHORT_DAY[wd] || wd : ''].filter(Boolean).join(' · ');
+    // "Ngày 9 · Thứ Ba, 13:30" → "Ngày 9 · 13:30" / "Tầng 2 · T3"; "Cuối tuần sau ngày 12" → "Cuối tuần" / "sau ngày 12" (cả dòng dài đẩy chỉ số xuống dưới ☰, Lily 14/12; tên Phòng trọ vẫn ở thẻ đầy đủ)
+    const line = txt('day-line'), place = txt('room-name').split(' · ')[0], weekend = line.match(/^(Cuối tuần) (sau ngày \d+)$/);
+    const parts = line.split(' · '), last = parts.pop() || '', [wd, time] = last.split(', ');
+    dayBtn.querySelector('b').textContent = weekend ? weekend[1] : time ? [...parts, time].join(' · ') : parts.concat(last).join(' · ');
+    dayBtn.querySelector('span').textContent = weekend ? weekend[2] : [place, time ? SHORT_DAY[wd] || wd : ''].filter(Boolean).join(' · ');
     // 4 chỉ số: mỗi chỉ số trong #stats là 3 ô liền nhau (tên, thanh, số)
     const cells = [...document.querySelectorAll('#stats > span')], st = $('.mini-st'); st.replaceChildren();
     for (let i = 0; i + 2 < cells.length; i += 3) {
