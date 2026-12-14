@@ -134,6 +134,15 @@ export async function open({badges = [], store = new BrowserProfileStore()} = {}
     // live events met once per player (su-kien.json firstOpen): kept here so a new run does not bring the day back
     eventDone: id => !!p.events?.[id],
     markEvent(id, runId) { if (p.events?.[id]) return; (p.events ||= {})[id] = runId || true; store.save(p); },
+    // Lịch Advent (Lily 14/12): boxes opened, by year, and the catch-up boxes opened on one real date. Apart from events:
+    // "Ván mới" twice forgets events (the well comes back), never the advent boxes.
+    adventOpened: year => p.advent?.[year] || [],
+    adventCaught: date => (p.adventCatch?.date === date ? p.adventCatch.n : 0),
+    markAdvent(year, n, date, catchUp) {
+      ((p.advent ||= {})[year] ||= []).push(n);
+      if (catchUp) p.adventCatch = {date, n: (p.adventCatch?.date === date ? p.adventCatch.n : 0) + 1};
+      store.save(p);
+    },
     // the player deletes the run in hand to start over (Lily 19/11): the events' days come back too. The collection stays.
     forgetEvents() { if (!p.events) return; delete p.events; store.save(p); },
     // the player's switch in the collection: off = nothing is sent from this browser

@@ -215,6 +215,7 @@ export const HOT = {
   thao:     {at:[14.1,16.6], tag:'Chị Thảo', eyebrow:'Nhân sự', title:'Chị Thảo, Nhân sự', intro:'"Chị là Thảo, Nhân sự. Em cười đẹp đấy. Chị chỉ nói vậy thôi, chưa ghi vào đâu."'},
   kpi:      {at:[0.8,13.6],  tag:'Bảng KPI', where:'Bảng KPI ở khu Junior', eyebrow:'Khu Junior · Bảng KPI', title:'Bảng KPI tuần', kpi:true},
   elevator: {at:[11.3,1.2],  tag:'Thang máy', act:'Đi thang máy', eyebrow:'Di chuyển giữa các tầng', title:'Thang máy', elevator:true},
+  advent:   {at:[17.9,1.7],  advent:true, tag:'Lịch Advent', eyebrow:'Mùa lễ cuối năm · 1 đến 24/12', title:'Lịch Advent'},   // event Mùa lễ (su-kien.json advent): over the pantry counter
   pantry:   {at:[16.4,1.6],  tag:'Pantry', act:'Pha cà phê', eyebrow:'Pantry tầng 2', title:'Quầy pantry', text:'Máy pha cà phê, ấm siêu tốc và ba cái cốc không ai nhận là của mình.'},
   mot1:     {at:[25.6,4.4],  tag:'Buồng 1:1', act:'Ngồi thử', eyebrow:'Buồng 1:1', title:'Buồng 1:1', text:'Hai cái ghế, một cái bàn nhỏ, một chậu lưỡi hổ. Vách kính, nên ai đi ngang cũng thấy ai đang được gọi vào.'},
   cauthang: {at:[23.4,15.6], tag:'Cầu thang bộ', act:'Ngồi một lát', eyebrow:'Cầu thang bộ', title:'Cầu thang bộ tầng 2', text:'Bậc thứ ba hơi lạnh. Đèn hành lang hắt xuống, không ai đi thang bộ trừ người cần ngồi một mình.'},
@@ -223,7 +224,9 @@ export const HOT = {
   lock_pantry:  {at:[17,6.7],   lock:'pantry', tag:'Chưa mở', act:'Xem biển', eyebrow:'Pantry · tạm đóng', title:'Cửa pantry'},
   lock_mot1:    {at:[25.5,6.7], lock:'mot1',   tag:'Chưa mở', act:'Xem biển', eyebrow:'Buồng 1:1 · tạm đóng', title:'Cửa buồng 1:1'},
 };
-export const ANCHOR = {kpi:[.1,1.0,15.4], mot1:[25.6,1.6,2.9], cauthang:[23.2,1.4,16.4], desk:[4.2,2.0,10.7], elevator:[11.3,2.95,.1], pantry:[16.4,1.7,.5], lock_junior:[8,1.25,8], lock_vy:[7,1.25,3], lock_pantry:[17,1.25,6], lock_mot1:[25.5,1.25,6]};
+export const ANCHOR = {kpi:[.1,1.0,15.4], advent:[17.85,2.55,.1], mot1:[25.6,1.6,2.9], cauthang:[23.2,1.4,16.4], desk:[4.2,2.0,10.7], elevator:[11.3,2.95,.1], pantry:[16.4,1.7,.5], lock_junior:[8,1.25,8], lock_vy:[7,1.25,3], lock_pantry:[17,1.25,6], lock_mot1:[25.5,1.25,6]};
+// Lịch Advent (Mùa lễ cuối năm, Lily 14/12): on the pantry's back wall over the mugs, right of the window, facing the room (+z). van-phong.js builds it
+export const ADVENT = {x:17.85, y:1.75, z:.06, rot:0};
 export const WAIT = {junior:[7.6, 12.9], vy:[4.6, 4.2], mot1:[25.6, 4.4], pantry:[16.8, 5.0], cauthang:[23.2, 11.0]}; // where a summoned person stands
 export const HOME_ROOM = {vy:'vy', na:'junior', khoa:'junior', tung:'junior', linh:'junior', thao:'junior'};
 export const ROOM_SPOT = {junior:'desk', vy:'vy', pantry:'pantry', mot1:'mot1', cauthang:'cauthang'};                // a card with no person opens here

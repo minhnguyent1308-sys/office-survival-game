@@ -154,3 +154,18 @@ body.opening .hud,body.opening #tags,body.opening .hint,body.opening .toast{disp
 button.floor{font:inherit;font-size:var(--fs-14);text-align:left;width:100%;background:transparent;cursor:pointer}
 button.floor:disabled{cursor:default}
 button.floor.go:hover{background:#fff4d6}
+/* Lịch Advent (Mùa lễ cuối năm, Lily 14/12): 24 little doors, 6 a row (4 on a phone); today's glows, a catch-up one is pink, the 24th is the big one */
+.advent{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0;padding:10px;border-radius:12px;background:#1f6b45;border:2px solid var(--ink)}
+.advent-box{display:grid;place-items:center;gap:0;aspect-ratio:1;border-radius:8px;border:2px solid var(--ink);background:#c8303b;color:#ffe9b0;font:inherit;padding:2px;min-width:0}
+.advent-box b{font-family:var(--font-display);font-size:var(--fs-20);line-height:1}
+.advent-box small{font-size:11px;line-height:1.1;min-height:1.1em}
+.advent-box.open{background:#fbf3e4;color:var(--muted)}
+.advent-box.today{background:var(--yellow);color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer;animation:chip-pulse 1.4s ease-in-out infinite}
+.advent-box.catch{background:#f4a7ae;color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.advent-box.wait,.advent-box.missed{opacity:.6}
+.advent-box.last{background:#1f9d5a}
+.advent-box.last.open{background:#fbf3e4}.advent-box.last.today,.advent-box.last.catch{background:var(--yellow)}
+button.advent-box:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+@media (max-width:640px){.advent{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px}.advent-box{aspect-ratio:5/3}}
+@media (max-height:500px){.advent-box{aspect-ratio:5/3}} /* phone on its side: a shorter board */
+@media (prefers-reduced-motion:reduce){.advent-box.today{animation:none}}

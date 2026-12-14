@@ -398,6 +398,8 @@ export const GOSSIP = {
 };
 
 /* ---------- Hotspots: where the player stands + what they read ---------- */
+// Lịch Advent (Mùa lễ cuối năm, Lily 14/12): the board hangs on the lobby's left wall over the sofa, facing the room (+x). van-phong.js builds it
+export const ADVENT = {x:9.08, y:1.75, z:5.0, rot:Math.PI / 2};
 export const WELL = [10.05, 2.35];   // Giếng thần well: lobby, back left corner between the plant and the sofa (shown on that day only, see dayLook)
 export const HOT = {
   desk:     {at:[4.2,12.5],  runs:['intern'], tag:'Bàn của bạn', act:'Làm task', eyebrow:'Hoạt động: làm task', title:'Bàn intern', text:'Màn hình hiện 47 email chưa đọc. Tờ note vàng dán trên màn hình ghi: "Em ơi làm giúp chị file này nhé ❤".'},
@@ -415,10 +417,11 @@ export const HOT = {
   lock_canteen:  {at:[17,7.3],   lock:'canteen', tag:'Chưa mở', act:'Xem biển', eyebrow:'Căng tin · tạm đóng', title:'Biển dán trên cửa căng tin'},
   lock_canteen2: {at:[13.3,12],  lock:'canteen', tag:'Chưa mở', act:'Xem biển', eyebrow:'Căng tin · tạm đóng', title:'Biển dán trên cửa căng tin'},
   lock_meeting:  {at:[27.2,6.7], lock:'meeting', tag:'Chưa mở', act:'Xem biển', eyebrow:'Phòng họp · tạm đóng', title:'Biển dán trên cửa phòng họp'},
+  advent:   {at:[10.8,4.9],  advent:true, tag:'Lịch Advent', eyebrow:'Mùa lễ cuối năm · 1 đến 24/12', title:'Lịch Advent'},   // event Mùa lễ (su-kien.json advent): over the sofa
   well:     {at:[11.4,4.0],  look:'gieng_than', tag:'Giếng thần', act:'Xem giếng', eyebrow:'Event Giếng thần · năm 2005', title:'Giếng thần kho hồ sơ', guide:true},
   client:   {at:[0,0],       tag:'Khách hàng', eyebrow:'Nhân vật ngẫu nhiên', title:'Khách hàng', dynamic:true, intro:'"Chào em, anh là khách hàng bên đối tác."'},
 };
-export const ANCHOR = {kpi:[.1,1.0,15.4], well:[WELL[0],1.7,WELL[1]], desk:[4.2,2.0,10.7], copier:[1.3,1.6,9.6], elevator:[11.3,2.95,.1], water:[22.7,1.9,8.45], lock_canteen:[17,1.25,8], lock_canteen2:[14,1.25,12], lock_meeting:[27.2,1.25,6]};
+export const ANCHOR = {kpi:[.1,1.0,15.4], advent:[9.1,2.35,5.0], well:[WELL[0],1.7,WELL[1]], desk:[4.2,2.0,10.7], copier:[1.3,1.6,9.6], elevator:[11.3,2.95,.1], water:[22.7,1.9,8.45], lock_canteen:[17,1.25,8], lock_canteen2:[14,1.25,12], lock_meeting:[27.2,1.25,6]};
 export const WAIT = {intern:[9.8, 12.9], lobby:[12.8, 4.6], canteen:[17.6, 10.2], boss:[4.6, 4.2], meeting:[27.3, 4.6]}; // where a summoned person stands
 export const HOME_ROOM = {boss:'boss', letan:'lobby', chef:'canteen', hang:'intern', linh:'intern', minh:'intern', tung:'intern'};
 export const ROOM_SPOT = {canteen:'chef', lobby:'letan', boss:'boss', intern:'desk'};        // a card with no person opens here

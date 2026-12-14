@@ -54,6 +54,25 @@ let OPEN_WALLET = () => {};
   const res = G.chooseOption(s2, c, 1, rngOf(5));
   ok(res.gift?.startsWith('Trong gói quà: ') && s2.today.notes.includes(res.gift), 'lựa chọn có gift: trả câu quà cho trang và ghi vào nhật ký ngày'); }
 
+// ---------- Lịch Advent ----------
+{ at('2026-12-14'); const s = G.newGame({rng: rngOf(9)}), r = rngOf(11), b = G.adventBoard([], 0);
+  ok(b && b.today === 14 && b.boxes[13].state === 'today' && b.boxes[0].state === 'catch' && b.boxes[14].state === 'locked' && b.boxes[23].last, '14/12: ô 14 là hôm nay, ô 1 đến 13 bóc bù được, ô 15 trở đi khoá, ô 24 là ô cuối');
+  ok(G.openAdvent(s, 15, [], 0, r) === null, 'không bóc trước ô của ngày mai');
+  const o14 = G.openAdvent(s, 14, [], 0, r), opened = [14];
+  ok(o14 && !o14.catchUp && o14.line.startsWith('Trong gói quà: '), 'bóc ô hôm nay: có quà, không tính là bóc bù');
+  ok(G.openAdvent(s, 14, opened, 0, r) === null, 'ô đã bóc không bóc lại');
+  let caught = 0; for (const n of [1, 2, 3]) { const x = G.openAdvent(s, n, opened, caught, r); if (x?.catchUp) { opened.push(n); caught++; } }
+  ok(caught === 3 && G.openAdvent(s, 4, opened, caught, r) === null && G.adventBoard(opened, caught).boxes[3].state === 'wait', 'bóc bù tối đa 3 ô mỗi ngày thật, ô bù thứ 4 chờ hôm sau');
+  ok(G.adventBoard(opened, 0).boxes[3].state === 'catch', 'sang ngày thật khác: lại bóc bù được');
+  at('2026-12-24'); const s2 = G.newGame({rng: rngOf(4)}), o24 = G.openAdvent(s2, 24, [], 0, r);
+  ok(o24 && s2.home.owned.cay_thong === 1 && o24.line.startsWith('Ô 24, ô to nhất: Cây thông'), 'ô 24: cây thông Noel về phòng trọ');
+  const s3 = G.newGame({rng: rngOf(5)}); s3.home.owned = {cay_thong: 1}; const o24b = G.openAdvent(s3, 24, [], 0, r);
+  ok(o24b && /150 nghìn/.test(o24b.line) && s3.home.early === 150, 'ô 24 khi đã có cây thông: 150 nghìn');
+  at('2026-12-25'); const late = G.adventBoard([1, 2], 0);
+  ok(late.over && late.boxes[5].state === 'missed' && late.boxes[0].state === 'open' && late.ready === 0 && G.openAdvent(s3, 6, [1, 2], 0, r) === null, '25/12: lịch vẫn treo để xem, không bóc thêm ô nào');
+  at('2026-11-30'); ok(G.adventBoard() === null, '30/11: chưa có lịch');
+  at('2027-12-03', 'junior'); ok(G.adventBoard([], 0)?.today === 3, 'tầng Junior và năm sau: có lịch, hôm nay là ô 3'); }
+
 // ---------- bot: mỗi tầng N ván 40 ngày trong tháng 12, so với tháng 11 (không có event) ----------
 function step(s, r, cards) {
   if (s.part === 'morning') {
