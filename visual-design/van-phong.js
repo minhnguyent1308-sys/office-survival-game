@@ -408,7 +408,7 @@ function renderHUD(){
   statsEl.innerHTML = row('xp', 150, `<s style="left:${G.JUNIOR_XP / 150 * 100}%"></s>`) + row('pin', 100) + row('ut', 100) + row('qh', 100);
   document.getElementById('who-line').textContent = FILES.rank + ' · ' + G.playerName(S) + (DRAFT ? ' · Ván nháp, không lưu' : '');
   hbBtn.hidden = !G.hasFlag(S, 'co_so_tay');
-  hbBtn.textContent = `Sổ tay ${S.missionsDone.length}/${HANDBOOK.missions.length}`;
+  // Lily 13/12: nút Sổ tay không ghi số nhiệm vụ nữa (dễ lẫn với số KPI "1/5" cạnh bên); số nằm ở tab Nhiệm vụ bên trong
   hbBtn.classList.toggle('flash', S.day >= 30 && S.missionsDone.length < HANDBOOK.missions.length);
   goalEl.textContent = goalText();
   // KPI tuần (Lily 13/12): never the list on the HUD, only where to read it (the KPI button, this floor's board); the button blinks until it is read
