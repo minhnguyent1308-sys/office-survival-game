@@ -55,9 +55,10 @@ export const MODELS = {
   },
   // bookshelf: 3 boards, books on the lower two, the badges you own on the top one (opts.badges = how many)
   keSach(g, mat, opts = {}){ const {box, cyl} = kitFor(g, mat);
-    box(0, 0, 0, 1.0, .05, 1.4, P.woodDark, {round: 0});                              // back panel
-    box(0, 0, 0, .05, .35, 1.4, P.wood, {round: 0}); box(.95, 0, 0, .05, .35, 1.4, P.wood, {round: 0});
-    [0, .45, .9, 1.35].forEach(y => box(0, 0, y, 1.0, .35, .05, P.wood, {round: 0}));
+    // pieces meet edge to edge, never overlap: two faces in the same plane flicker (z-fighting), Lily 14/12
+    box(0, 0, 0, .05, .35, 1.4, P.wood, {round: 0}); box(.95, 0, 0, .05, .35, 1.4, P.wood, {round: 0});   // sides
+    box(.05, 0, 0, .9, .04, 1.4, P.woodDark, {round: 0});                             // back panel, between the sides
+    [0, .45, .9, 1.35].forEach(y => box(.05, .04, y, .9, .3, .05, P.wood, {round: 0})); // boards, in front of the panel, a hair behind the sides' front edge
     const books = [[P.red, .3], [P.blue, .34], [P.yellow, .28], [P.green, .32], [P.paper, .3], [P.red, .26], [P.blue, .33]];
     let x = .08; for (const [c, h] of books) { box(x, .07, .05, .1, .24, h, c, {round: .01}); x += .12; }
     x = .1; for (const [c, h] of books.slice(2, 6)) { box(x, .07, .5, .12, .24, h + .02, c, {round: .01}); x += .14; }
