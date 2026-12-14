@@ -107,6 +107,16 @@
       "group": "phong_cach",
       "line": "Chị Mai: \"LED nhà em sáng tới tận cầu thang. Chị không phàn nàn, chị chỉ ghi lại.\""
     },
+    "bo_hoai_co": {
+      "name": "Phim nhựa",
+      "group": "phong_cach",
+      "line": "Chị Mai: \"Vào phòng em mà chị tưởng về nhà bà ngoại. Tivi đó còn bắt được kênh nào không em?\""
+    },
+    "bo_giang_sinh": {
+      "name": "Noel 33 độ",
+      "group": "phong_cach",
+      "line": "Chị Mai: \"Cây thông nhà em đẹp hơn cây ở sảnh công ty. Đừng nói với chị Hằng là chị khen nhé.\""
+    },
     "bao_cao_ngoc": {
       "name": "Báo cáo ngọc",
       "group": "su_kien",
@@ -547,6 +557,8 @@
       "bo_am_cung": "Mua đủ 5 món của bộ Ấm cúng ở Chợ Trọ.",
       "bo_de_thuong": "Mua đủ 5 món của bộ Dễ thương ở Chợ Trọ.",
       "bo_wibu": "Mua đủ 5 món của bộ Wibu ở Chợ Trọ.",
+      "bo_hoai_co": "Mua đủ 5 món của bộ Hoài cổ ở Chợ Trọ.",
+      "bo_giang_sinh": "Mua đủ 5 món của bộ Giáng sinh ở Chợ Trọ.",
       "bao_cao_ngoc": "Chỉ có trong event Giếng thần (19/11 đến hết 1/12/2026): gom đủ 5 Mảnh báo cáo rồi ghép lại.",
       "SD_GIENG_THAN": "Chỉ có trong event Giếng thần (19/11 đến hết 1/12/2026). Một ngày, chị Mai nhờ bạn xuống kho lưu trữ cũ.",
       "G_TUAN_2005": "Chuyện lạ ở công ty năm 2005, chỉ gặp vào ngày Giếng thần.",

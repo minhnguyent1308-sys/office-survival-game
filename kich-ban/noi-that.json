@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Nội thất phòng trọ (Lily chốt 17/11). Chỉ dùng ở phòng trọ; không món nào cộng chỉ số (perk = ngoại hình, câu thoại, chỗ mèo nằm). Tiền: quà mẹ 200 lúc bắt đầu ván mới, phụ cấp 350 mỗi tối thứ Sáu (ngày 5, 12, 19, 26, 33), thưởng KPI 50 mỗi tuần đạt; save cũ bắt đầu với 0 và phòng trống. Giá tính bằng nghìn đồng: người chăm chỉ (2.150) mua được bất kỳ 10 món. Thêm món mới = thêm một object vào `items` + một hàm dựng cùng tên `model` trong visual-design/noi-that.js. `size` = [rộng x, sâu z] tính bằng ô khi chưa xoay; mặt trước quay về +z (phía camera). `slot`: tên chỗ cố định trong `rooms.<id>.slots` (đồ không đặt tự do), hoặc null = người chơi tự đặt. `max`: số lần mua được (mặc định 1). Phòng là dữ liệu (`rooms`): sau này thêm phòng to hơn (sự kiện chuyển nhà) = thêm một phòng; đồ đã đặt lưu riêng theo phòng trong save: home = {room, owned: {id: số lượng}, placed: {<roomId>: [{id, x, z, rot}]}}. Thùng đồ (Lily 17/11, đổi 21h40): là một món bán trong shop, 40 nghìn, ghim đầu danh sách (`pinned`). Chưa mua thùng: món mới mua đặt ngay vào phòng, chỉ dời chỗ được, không cất được. Có thùng: món đã mua mà chưa đặt trong phòng hiện tại thì nằm trong thùng (= owned trừ placed), không cần lưu riêng; cất vào hay mang ra bao nhiêu lần cũng được, không mất tiền. Bàn học cũng cất được, khi đó laptop về lại sàn. Chuyển nhà sau này: phòng mới bắt đầu với mọi món trong thùng. Đợt 2 (chưa làm): thú cưng trong shop (mèo khác màu, dùng chung hành vi mèo Deadline, đặt tên khi mua); số thú tối đa là spec của từng phòng (`maxPets`, phòng hiện tại 2 tính cả mèo Deadline hay không thì chốt ở đợt 2). Cửa hàng (Lily 17/11): màn catalog tên `shop.name`, dòng hướng dẫn `shop.tagline`, hàng icon theo `shop.categories`; mỗi món có `category`. Thêm nhóm mới = thêm một object vào categories + một icon trong noi-that-xem-truoc.html (sau này là phong-tro.html). `desc`: mô tả hiện ở màn Chợ Trọ khi bấm vào món; `perk`: dòng tác dụng ngắn ngay dưới. Gắn vào game (Lily duyệt 17/11): `box` = id món thùng đồ; `lines` (không bắt buộc) = câu thoại khi bấm vào món đã đặt trong phòng; kệ sách thêm một câu về số huy hiệu. Lá `unlock.card` đã chép sang cards.json (sửa lá thì sửa ở cards.json). Phong cách (Lily 18/11, concept ở visual-design/phong-cach/): `styles` = các bộ đồ; mỗi món thuộc nhiều nhất một bộ. Mua đủ mọi món của bộ (mua, không cần đặt) thì được cờ `badge` một lần, là huy hiệu nhóm \"phong_cach\" trong danh-gia.json (hiện ở mục Phong cách phòng trọ của Bộ sưu tập, anh Tuấn không đọc ở buổi đánh giá). Thêm bộ = thêm một object vào styles + cờ vào flagsBadges của cards.json + huy hiệu, gợi ý ở danh-gia.json + biểu tượng ở bieu-tuong.js. `wall: true` = đồ treo tường: chỉ đặt sát tường (xoay 0 = tường trong, xoay 1 = tường trái), không vướng đồ dưới sàn, không chắn lối đi; chỉ vướng đồ treo tường khác, cửa sổ, cửa ra vào và nhà vệ sinh. Tầng Junior (Lily 22/11, chốt lại 10/12): vào tầng Junior thì ván Junior mang theo căn phòng (đồ, đồ đã đặt, tiền còn lại) của ván tầng 1 gần nhất đạt kết cục Junior (hồ sơ giữ, ho-so.js finish), cộng thưởng lên chức `money.junior.start`; không có thì chỉ giường, laptop và tiền thưởng. Mỗi ván mới ở tầng 2 bắt đầu lại từ đúng căn phòng đó (đồ mua ở ván Junior trước không mang sang). Lương Junior bằng lương tầng 1 (`money.weekly`, đúng chuyện \"lương sau Tết\" của lá EO_LUONG) mỗi tối thứ Sáu, không có ngày cuối; thưởng KPI `money.junior.kpiBonus`. `grantedBy` (cờ) = quà tặng: giá 0, không bán, không thuộc bộ nào, có cờ thì tự vào thùng (bình giữ nhiệt của lá EO_GIAI, cốc của Na ở lá NA_DU_HOC, cards-junior.json). Chợ Trọ mở ngay từ ngày 1 của tầng Junior. Món có `floor: \"junior\"` hiện ở Chợ Trọ tầng 1 với nút \"Mở ở tầng Junior\", chỉ mua được ở tầng Junior. `surface` (\"wall\" | \"floor\") = giấy dán tường hoặc sàn: `colors` [tường trái, tường sau] hoặc [ván/ô A, B], `pattern` (tường: tron, soc, cham; sàn: van_go, gach, tham); mua là dán ngay cho phòng đang ở, món cũ vẫn giữ để đổi lại bằng nút Dùng trong Chợ Trọ, không vào thùng. `room` = món chuyển nhà: mua là chuyển ngay sang phòng đó, mọi đồ đã có nằm chờ trong thùng (chưa có thùng thì tự bày ra). Cân bằng: chuyển phòng rộng + 1 tường + 1 sàn + bộ đắt nhất (Trọ tiêu chuẩn 790) = 2.840; với người lên Junior bằng phòng trống: thưởng 750 + lương 350 x 6 tuần = 2.850 ở tối thứ Sáu ngày 40 kể cả không đạt KPI nào, và 2.820 ở ngày 33 kể cả đạt 4 KPI, chưa đủ (kiem-tra-noi-that.mjs kiểm). Người mang phòng và tiền từ tầng 1 lên thì đủ sớm hơn: phần thưởng cho việc tiết kiệm (Lily 10/12). Phòng cần tối thiểu 9 x 7 ô vì nhà vệ sinh, cửa, bếp và giường đứng cố định ở góc trong; phòng to hơn thì ban công dời theo mép phải.",
+  "note": "Nội thất phòng trọ (Lily chốt 17/11). Chỉ dùng ở phòng trọ; không món nào cộng chỉ số (perk = ngoại hình, câu thoại, chỗ mèo nằm). Tiền: quà mẹ 200 lúc bắt đầu ván mới, phụ cấp 350 mỗi tối thứ Sáu (ngày 5, 12, 19, 26, 33), thưởng KPI 50 mỗi tuần đạt; save cũ bắt đầu với 0 và phòng trống. Giá tính bằng nghìn đồng: người chăm chỉ (2.150) mua được bất kỳ 10 món. Thêm món mới = thêm một object vào `items` + một hàm dựng cùng tên `model` trong visual-design/noi-that.js. `size` = [rộng x, sâu z] tính bằng ô khi chưa xoay; mặt trước quay về +z (phía camera). `slot`: tên chỗ cố định trong `rooms.<id>.slots` (đồ không đặt tự do), hoặc null = người chơi tự đặt. `max`: số lần mua được (mặc định 1). Phòng là dữ liệu (`rooms`): sau này thêm phòng to hơn (sự kiện chuyển nhà) = thêm một phòng; đồ đã đặt lưu riêng theo phòng trong save: home = {room, owned: {id: số lượng}, placed: {<roomId>: [{id, x, z, rot}]}}. Thùng đồ (Lily 17/11, đổi 21h40): là một món bán trong shop, 40 nghìn, ghim đầu danh sách (`pinned`). Chưa mua thùng: món mới mua đặt ngay vào phòng, chỉ dời chỗ được, không cất được. Có thùng: món đã mua mà chưa đặt trong phòng hiện tại thì nằm trong thùng (= owned trừ placed), không cần lưu riêng; cất vào hay mang ra bao nhiêu lần cũng được, không mất tiền. Bàn học cũng cất được, khi đó laptop về lại sàn. Chuyển nhà sau này: phòng mới bắt đầu với mọi món trong thùng. Đợt 2 (chưa làm): thú cưng trong shop (mèo khác màu, dùng chung hành vi mèo Deadline, đặt tên khi mua); số thú tối đa là spec của từng phòng (`maxPets`, phòng hiện tại 2 tính cả mèo Deadline hay không thì chốt ở đợt 2). Cửa hàng (Lily 17/11): màn catalog tên `shop.name`, dòng hướng dẫn `shop.tagline`, hàng icon theo `shop.categories`; mỗi món có `category`. Thêm nhóm mới = thêm một object vào categories + một icon trong noi-that-xem-truoc.html (sau này là phong-tro.html). `desc`: mô tả hiện ở màn Chợ Trọ khi bấm vào món; `perk`: dòng tác dụng ngắn ngay dưới. Gắn vào game (Lily duyệt 17/11): `box` = id món thùng đồ; `lines` (không bắt buộc) = câu thoại khi bấm vào món đã đặt trong phòng; kệ sách thêm một câu về số huy hiệu. Lá `unlock.card` đã chép sang cards.json (sửa lá thì sửa ở cards.json). Phong cách (Lily 18/11, concept ở visual-design/phong-cach/): `styles` = các bộ đồ; mỗi món thuộc nhiều nhất một bộ. Mua đủ mọi món của bộ (mua, không cần đặt) thì được cờ `badge` một lần, là huy hiệu nhóm \"phong_cach\" trong danh-gia.json (hiện ở mục Phong cách phòng trọ của Bộ sưu tập, anh Tuấn không đọc ở buổi đánh giá). Thêm bộ = thêm một object vào styles + cờ vào flagsBadges của cards.json + huy hiệu, gợi ý ở danh-gia.json + biểu tượng ở bieu-tuong.js. `wall: true` = đồ treo tường: chỉ đặt sát tường (xoay 0 = tường trong, xoay 1 = tường trái), không vướng đồ dưới sàn, không chắn lối đi; chỉ vướng đồ treo tường khác, cửa sổ, cửa ra vào và nhà vệ sinh. Tầng Junior (Lily 22/11, chốt lại 10/12): vào tầng Junior thì ván Junior mang theo căn phòng (đồ, đồ đã đặt, tiền còn lại) của ván tầng 1 gần nhất đạt kết cục Junior (hồ sơ giữ, ho-so.js finish), cộng thưởng lên chức `money.junior.start`; không có thì chỉ giường, laptop và tiền thưởng. Mỗi ván mới ở tầng 2 bắt đầu lại từ đúng căn phòng đó (đồ mua ở ván Junior trước không mang sang). Lương Junior bằng lương tầng 1 (`money.weekly`, đúng chuyện \"lương sau Tết\" của lá EO_LUONG) mỗi tối thứ Sáu, không có ngày cuối; thưởng KPI `money.junior.kpiBonus`. `grantedBy` (cờ) = quà tặng: giá 0, không bán, không thuộc bộ nào, có cờ thì tự vào thùng (bình giữ nhiệt của lá EO_GIAI, cốc của Na ở lá NA_DU_HOC, cards-junior.json). Chợ Trọ mở ngay từ ngày 1 của tầng Junior. Món có `floor: \"junior\"` hiện ở Chợ Trọ tầng 1 với nút \"Mở ở tầng Junior\", chỉ mua được ở tầng Junior. `surface` (\"wall\" | \"floor\") = giấy dán tường hoặc sàn: `colors` [tường trái, tường sau] hoặc [ván/ô A, B], `pattern` (tường: tron, soc, cham; sàn: van_go, gach, tham); mua là dán ngay cho phòng đang ở, món cũ vẫn giữ để đổi lại bằng nút Dùng trong Chợ Trọ, không vào thùng. `room` = món chuyển nhà: mua là chuyển ngay sang phòng đó, mọi đồ đã có nằm chờ trong thùng (chưa có thùng thì tự bày ra). Cân bằng: chuyển phòng rộng + 1 tường + 1 sàn + bộ đắt nhất (Trọ tiêu chuẩn 790) = 2.840; với người lên Junior bằng phòng trống: thưởng 750 + lương 350 x 6 tuần = 2.850 ở tối thứ Sáu ngày 40 kể cả không đạt KPI nào, và 2.820 ở ngày 33 kể cả đạt 4 KPI, chưa đủ (kiem-tra-noi-that.mjs kiểm). Người mang phòng và tiền từ tầng 1 lên thì đủ sớm hơn: phần thưởng cho việc tiết kiệm (Lily 10/12). Phòng cần tối thiểu 9 x 7 ô vì nhà vệ sinh, cửa, bếp và giường đứng cố định ở góc trong; phòng to hơn thì ban công dời theo mép phải. Phong cách đợt 2 (Lily 14/12): bộ Hoài cổ và Giáng sinh, mỗi bộ 5 món tính huy hiệu; món đặc trưng thêm (tivi, đồng hồ, tuần lộc, thảm tuyết, giường, bàn, ghế) bán lẻ, không thuộc bộ. Giường và bàn theo phong cách dùng chỗ cố định: `slot` \"giuong\" (giường của chủ trọ ẩn đi khi có giường khác ở chỗ đó, cất giường mới thì giường cũ hiện lại) và \"ban_hoc\" (bàn nào ở chỗ này cũng nhận laptop). Một chỗ chỉ một món: đặt món mới thì món đang ở đó vào thùng, nên chưa có thùng thì không mua được giường/bàn thứ hai. Giấy dán tường có thể có `accent` (màu hoa của mẫu `hoa`).",
   "money": {
     "start": 200,
     "weekly": 350,
@@ -41,6 +41,11 @@
           "x": 1.3,
           "z": 3.15,
           "rot": 0
+        },
+        "giuong": {
+          "x": 0,
+          "z": 3.0,
+          "rot": 0
         }
       },
       "start": [
@@ -67,6 +72,11 @@
         "tren_giuong": {
           "x": 1.3,
           "z": 3.15,
+          "rot": 0
+        },
+        "giuong": {
+          "x": 0,
+          "z": 3.0,
           "rot": 0
         }
       }
@@ -746,6 +756,356 @@
       "pattern": "tham",
       "desc": "Thảm trải kín sàn, êm như phòng sếp tổng. Làm rơi bút không còn nghe tiếng.",
       "perk": "Đổi sàn của phòng đang ở (nhà vệ sinh giữ nguyên). Mua rồi thì đổi qua lại lúc nào cũng được."
+    },
+    {
+      "id": "may_hat_dia_than",
+      "name": "Máy hát đĩa than",
+      "price": 170,
+      "model": "mayHatDiaThan",
+      "size": [
+        0.8,
+        0.45
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí; bấm vào để nghe một bài nhạc xưa.",
+      "desc": "Tủ gỗ óc chó, mâm đĩa than và cái loa kèn bằng đồng. Đĩa duy nhất kèm theo là nhạc Trịnh, quay mãi không chán.",
+      "lines": [
+        "Kim chạm đĩa, tiếng rè rè trước khi nhạc vào. Bạn thấy mình sống chậm được ba phút.",
+        "Bạn bật một bài hát cũ. Mèo ngồi nghe, ra vẻ hiểu.",
+        "Đĩa nhảy một vạch, đúng chỗ hay nhất. Giống mọi kế hoạch của bạn."
+      ],
+      "slot": null
+    },
+    {
+      "id": "ghe_nhung",
+      "name": "Ghế bành nhung xanh cổ vịt",
+      "price": 160,
+      "model": "gheNhung",
+      "size": [
+        0.75,
+        0.7
+      ],
+      "category": "ban_ghe",
+      "perk": "Ngồi được; trang trí.",
+      "desc": "Nhung xanh cổ vịt, chân gỗ, ba nút đồng trên lưng. Ngồi vào là muốn mặc áo len dù trời ba mươi độ.",
+      "lines": [
+        "Bạn ngồi lún vào ghế nhung. Tự nhiên muốn viết nhật ký.",
+        "Ghế đẹp đến mức bạn ngại ngồi. Mèo thì không ngại."
+      ],
+      "slot": null
+    },
+    {
+      "id": "tham_ba_tu",
+      "name": "Thảm Ba Tư đỏ rượu",
+      "price": 120,
+      "model": "thamBaTu",
+      "size": [
+        2.4,
+        1.6
+      ],
+      "category": "trang_tri",
+      "flat": true,
+      "perk": "Trải sàn; đi lên được.",
+      "desc": "Đỏ rượu vang, viền vàng mù tạt, có tua hai đầu. Hàng chợ Bến Thành, \"Ba Tư\" là tên người bán đặt.",
+      "slot": null
+    },
+    {
+      "id": "den_tua_rua",
+      "name": "Đèn cây chao tua rua",
+      "price": 100,
+      "model": "denTuaRua",
+      "size": [
+        0.45,
+        0.45
+      ],
+      "category": "den",
+      "perk": "Buổi tối sáng vàng ấm.",
+      "desc": "Chân đồng, chao vải vàng mù tạt viền tua đỏ. Bật lên là phòng thành phim Wong Kar-wai.",
+      "slot": null
+    },
+    {
+      "id": "tuong_tranh",
+      "name": "Góc tranh treo tường",
+      "price": 70,
+      "model": "tuongTranh",
+      "size": [
+        1.6,
+        0.08
+      ],
+      "wall": true,
+      "category": "trang_tri",
+      "perk": "Treo sát tường.",
+      "desc": "Ba khung tranh viền vàng và một gương tròn. Tranh mua ở hội chợ đồ cũ, gương thì soi được.",
+      "slot": null
+    },
+    {
+      "id": "giuong_go_co",
+      "name": "Giường gỗ đầu chạm",
+      "price": 380,
+      "model": "giuongGoCo",
+      "size": [
+        2.15,
+        1.55
+      ],
+      "slot": "giuong",
+      "category": "ban_ghe",
+      "perk": "Thay giường của phòng trọ. Cất vào thùng thì giường cũ quay lại.",
+      "desc": "Giường gỗ óc chó, đầu giường cao uốn vòm, chăn chắp vải nhiều màu. Ngủ như ở nhà bà."
+    },
+    {
+      "id": "ban_ngan_keo",
+      "name": "Bàn gỗ ngăn kéo",
+      "price": 280,
+      "model": "banNganKeo",
+      "size": [
+        1.6,
+        0.75
+      ],
+      "slot": "ban_hoc",
+      "category": "ban_ghe",
+      "perk": "Đặt ở chỗ bàn học dưới cửa sổ; laptop lên bàn.",
+      "desc": "Bàn gỗ óc chó hai dãy ngăn kéo tay nắm đồng, đèn bàn chao xanh. Viết email trên đây thấy mình như nhà văn."
+    },
+    {
+      "id": "ghe_go_uon",
+      "name": "Ghế gỗ uốn",
+      "price": 150,
+      "model": "gheGoUon",
+      "size": [
+        0.6,
+        0.56
+      ],
+      "slot": null,
+      "category": "ban_ghe",
+      "perk": "Ngồi được.",
+      "desc": "Ghế gỗ uốn cong kiểu quán cà phê xưa, mặt ngồi tròn. Ngồi thẳng lưng hơn hẳn."
+    },
+    {
+      "id": "tivi_cu",
+      "name": "Tivi đời cũ",
+      "price": 140,
+      "model": "tiviCu",
+      "size": [
+        0.9,
+        0.5
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí; bấm vào để xem tivi.",
+      "desc": "Tivi màn lồi trên tủ gỗ chân cao, ăng-ten tai thỏ. Chỉ bắt được kênh thời tiết, mà thế là đủ.",
+      "lines": [
+        "Bạn chỉnh ăng-ten. Hình lên được nửa, đủ xem dự báo mưa.",
+        "Tivi rè rè. Mèo ngồi xem như phim tài liệu."
+      ],
+      "slot": null
+    },
+    {
+      "id": "dong_ho_qua_lac",
+      "name": "Đồng hồ quả lắc",
+      "price": 130,
+      "model": "dongHoQuaLac",
+      "size": [
+        0.5,
+        0.35
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí; tích tắc suốt đêm.",
+      "desc": "Tủ gỗ cao gần hai mét, mặt kem, quả lắc đồng. Mỗi tiếng gõ một lần, nhắc bạn mai còn đi làm.",
+      "slot": null
+    },
+    {
+      "id": "tuong_hoa_nhi",
+      "name": "Giấy dán tường vàng kem hoa nhí",
+      "price": 250,
+      "model": "gocPhong",
+      "size": [
+        0.9,
+        0.9
+      ],
+      "category": "nha",
+      "floor": "junior",
+      "surface": "wall",
+      "colors": [
+        "#ecd6a6",
+        "#f1dfb8"
+      ],
+      "pattern": "hoa",
+      "accent": "#dcbf86",
+      "desc": "Vàng kem như ảnh phim cũ, hoa nhí rải thưa cùng tông. Nhìn như nhà bà ngoại, nhưng sáng sủa hơn.",
+      "perk": "Đổi màu hai bức tường của phòng đang ở. Mua rồi thì đổi qua lại lúc nào cũng được.",
+      "slot": null
+    },
+    {
+      "id": "cay_thong",
+      "name": "Cây thông Noel",
+      "price": 250,
+      "model": "cayThong",
+      "size": [
+        1.0,
+        1.0
+      ],
+      "category": "cay",
+      "perk": "Buổi tối ngôi sao trên đỉnh nhấp nháy.",
+      "desc": "Cao hai mét, năm tầng lá, quả châu đỏ vàng xanh, dây kim tuyến và ngôi sao sáng trên đỉnh. Ba hộp quà bên dưới là hộp rỗng, đừng mở.",
+      "lines": [
+        "Ngôi sao trên đỉnh nhấp nháy. Năm nay bạn ước tháng sau được giữ lại.",
+        "Bạn lắc thử hộp quà dưới gốc. Rỗng, như ví cuối tháng.",
+        "Mèo đã gỡ được một quả châu. Nó tự hào."
+      ],
+      "slot": null
+    },
+    {
+      "id": "vong_nguyet_que",
+      "name": "Vòng nguyệt quế",
+      "price": 60,
+      "model": "vongNguyetQue",
+      "size": [
+        0.7,
+        0.12
+      ],
+      "wall": true,
+      "category": "trang_tri",
+      "perk": "Treo sát tường.",
+      "desc": "Vòng lá xanh, quả mọng đỏ và cái nơ to. Treo lên là có không khí, dù ngoài kia 30 độ.",
+      "slot": null
+    },
+    {
+      "id": "day_den_noel",
+      "name": "Dây đèn Noel nhiều màu",
+      "price": 80,
+      "model": "dayDenNoel",
+      "size": [
+        2.4,
+        0.12
+      ],
+      "wall": true,
+      "category": "den",
+      "perk": "Treo sát tường. Buổi tối nhấp nháy bốn màu.",
+      "desc": "Bóng đỏ, xanh, vàng, lam nhấp nháy theo nhạc tưởng tượng. Chủ trọ dặn rút điện trước khi ngủ.",
+      "slot": null
+    },
+    {
+      "id": "lo_suoi",
+      "name": "Lò sưởi giả và tất Noel",
+      "price": 150,
+      "model": "loSuoi",
+      "size": [
+        1.4,
+        0.45
+      ],
+      "category": "trang_tri",
+      "perk": "Ngọn lửa đèn LED bập bùng buổi tối.",
+      "desc": "Lò sưởi gạch đỏ làm bằng bìa cứng, lửa là đèn LED, ba chiếc tất treo trên bệ. Ấm áp hoàn toàn bằng tinh thần.",
+      "lines": [
+        "Lửa LED bập bùng. Bạn hơ tay cho có không khí.",
+        "Bạn nhét một tờ giấy vào tất: \"Xin tăng lương\". Ông già Noel đã xem."
+      ],
+      "slot": null
+    },
+    {
+      "id": "nguoi_tuyet",
+      "name": "Người tuyết bông",
+      "price": 60,
+      "model": "nguoiTuyet",
+      "size": [
+        0.5,
+        0.5
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí; ôm được.",
+      "desc": "Người tuyết nhồi bông, khăn đỏ, mũ đen, mũi cà rốt. Tuyết duy nhất bạn thấy năm nay.",
+      "slot": null
+    },
+    {
+      "id": "giuong_noel",
+      "name": "Giường trắng chăn đỏ",
+      "price": 360,
+      "model": "giuongNoel",
+      "size": [
+        2.15,
+        1.55
+      ],
+      "slot": "giuong",
+      "category": "ban_ghe",
+      "perk": "Thay giường của phòng trọ. Cất vào thùng thì giường cũ quay lại.",
+      "desc": "Giường gỗ sơn trắng, chăn đỏ viền trắng, đầu giường quấn dây lá thông và nơ đỏ. Sáng mai biết đâu có quà."
+    },
+    {
+      "id": "ban_trang_noel",
+      "name": "Bàn trắng mùa lễ",
+      "price": 240,
+      "model": "banTrangNoel",
+      "size": [
+        1.6,
+        0.75
+      ],
+      "slot": "ban_hoc",
+      "category": "ban_ghe",
+      "perk": "Đặt ở chỗ bàn học dưới cửa sổ; laptop lên bàn.",
+      "desc": "Bàn gỗ trắng, viền lá thông, một cây thông mini và hũ kẹo gậy. Deadline cũng bớt đáng sợ."
+    },
+    {
+      "id": "ghe_dem_do",
+      "name": "Ghế đệm đỏ",
+      "price": 140,
+      "model": "gheDemDo",
+      "size": [
+        0.6,
+        0.56
+      ],
+      "slot": null,
+      "category": "ban_ghe",
+      "perk": "Ngồi được.",
+      "desc": "Ghế trắng đệm nhung đỏ, lưng ghế đội mũ ông già Noel."
+    },
+    {
+      "id": "tuan_loc",
+      "name": "Tuần lộc gỗ",
+      "price": 90,
+      "model": "tuanLoc",
+      "size": [
+        0.85,
+        0.35
+      ],
+      "category": "trang_tri",
+      "perk": "Trang trí.",
+      "desc": "Tuần lộc gỗ thông, quàng khăn đỏ, mũi đỏ. Không kéo được xe, nhưng đứng rất có tâm.",
+      "slot": null
+    },
+    {
+      "id": "tham_tuyet",
+      "name": "Thảm lông trắng tuyết",
+      "price": 100,
+      "model": "thamTuyet",
+      "size": [
+        2.0,
+        1.6
+      ],
+      "category": "trang_tri",
+      "flat": true,
+      "perk": "Trải sàn; đi lên được.",
+      "desc": "Thảm lông trắng có hoa tuyết xanh nhạt. Tuyết duy nhất không tan ở Sài Gòn.",
+      "slot": null
+    },
+    {
+      "id": "tuong_hong_tuyet",
+      "name": "Giấy dán tường hồng phấn chấm tuyết",
+      "price": 250,
+      "model": "gocPhong",
+      "size": [
+        0.9,
+        0.9
+      ],
+      "category": "nha",
+      "floor": "junior",
+      "surface": "wall",
+      "colors": [
+        "#f0d5cf",
+        "#f5dfda"
+      ],
+      "pattern": "cham",
+      "desc": "Hồng phấn ấm, chấm trắng li ti như tuyết rơi. Nhẹ nhàng để cây thông và lò sưởi nổi bật.",
+      "perk": "Đổi màu hai bức tường của phòng đang ở. Mua rồi thì đổi qua lại lúc nào cũng được.",
+      "slot": null
     }
   ],
   "shop": {
@@ -869,6 +1229,30 @@
         "goi_om",
         "led_rgb",
         "meo_vay_tay"
+      ]
+    },
+    {
+      "id": "hoai_co",
+      "name": "Hoài cổ",
+      "badge": "bo_hoai_co",
+      "items": [
+        "may_hat_dia_than",
+        "ghe_nhung",
+        "tham_ba_tu",
+        "den_tua_rua",
+        "tuong_tranh"
+      ]
+    },
+    {
+      "id": "giang_sinh",
+      "name": "Giáng sinh",
+      "badge": "bo_giang_sinh",
+      "items": [
+        "cay_thong",
+        "vong_nguyet_que",
+        "day_den_noel",
+        "lo_suoi",
+        "nguoi_tuyet"
       ]
     }
   ]

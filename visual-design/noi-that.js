@@ -254,6 +254,169 @@ export const MODELS = {
     box(.13, .2, .06, .04, .14, .02, P.gold, {round: .005}); box(.17, .3, .06, .04, .03, .02, P.gold, {round: .005}); // blade + tooth
     box(.2, .06, .06, .12, .1, .015, P.red, {round: .01});                             // tag
   },
+  /* ---------- Room styles, đợt 2 (Lily 14/12): Hoài cổ, Giáng sinh. Styled beds and desks share the slots giuong and ban_hoc ---------- */
+  // Hoài cổ: record player with a brass horn on a walnut cabinet
+  mayHatDiaThan(g, mat){ const {box, cyl} = kitFor(g, mat), wal = '#6b4226';
+    [[.04, .04], [.7, .04], [.04, .35], [.7, .35]].forEach(([x, z]) => box(x, z, 0, .06, .06, .3, wal, {round: 0}));
+    box(0, 0, .3, .8, .45, .4, wal, {round: .03}); box(.06, .44, .36, .32, .02, .28, '#8a5a36', {round: .01, cast: false}); box(.42, .44, .36, .32, .02, .28, '#8a5a36', {round: .01, cast: false});
+    box(.08, .05, .7, .64, .36, .1, '#3b2416', {round: .02});
+    cyl(.32, .81, .23, .15, .15, .015, P.ink, {seg: 28}); cyl(.32, .82, .23, .05, .05, .01, '#8e2f3c', {seg: 20});
+    box(.52, .08, .81, .03, .2, .03, '#d9b25a', {round: .01});
+    const h = cyl(.6, 1.08, .2, .03, .05, .4, '#d9b25a', {seg: 12}); h.rotation.z = .5;
+    const horn = cyl(.72, 1.38, .2, .26, .02, .38, '#e0b84f', {seg: 22}); horn.rotation.z = 1.1;
+  },
+  // Hoài cổ: teal velvet armchair on a walnut frame (the armchair model with other colours, buttons on the back)
+  gheNhung(g, mat){ MODELS.gheBanh(g, mat, {color: '#2f7f7a', frame: '#6b4226'}); const {ball} = kitFor(g, mat);
+    [[.25, .7], [.5, .7], [.375, .6]].forEach(([x, y]) => ball(x, y, .28, .018, '#d9a441'));
+  },
+  // Hoài cổ: Persian-style rug: burgundy field, mustard border, navy medallion, cream fringe
+  thamBaTu(g, mat){ const {box} = kitFor(g, mat), f = {round: 0, cast: false};
+    box(0, .08, 0, 2.4, 1.44, .02, '#d9a441', f); box(.12, .2, .005, 2.16, 1.2, .02, '#8e2f3c', f);
+    const m = box(.85, .45, .01, .7, .7, .02, '#2a3a66', f); m.rotation.y = Math.PI/4; m.scale.set(1.2, 1, .8);
+    const c = box(1.05, .65, .015, .3, .3, .02, '#f3e3c3', f); c.rotation.y = Math.PI/4;
+    [[.25, .3], [1.95, .3], [.25, 1.3], [1.95, 1.3]].forEach(([x, z]) => box(x, z, .012, .2, .2, .02, '#2a3a66', f));
+    for (let k = 0; k < 24; k++) { box(.05 + k*.1, 0, 0, .04, .08, .01, '#f3e3c3', f); box(.05 + k*.1, 1.52, 0, .04, .08, .01, '#f3e3c3', f); }
+  },
+  // Hoài cổ: floor lamp, brass pole, mustard shade with a fringe
+  denTuaRua(g, mat){ const {cyl, box} = kitFor(g, mat), shade = glow(mat, '#e6b04a', .7);
+    cyl(.22, .02, .22, .18, .2, .04, '#6b4226'); cyl(.22, .78, .22, .02, .02, 1.5, '#c9a24a', {seg: 8});
+    cyl(.22, 1.55, .22, .12, .21, .28, null, {material: shade});
+    for (let k = 0; k < 16; k++) { const a = k/16*Math.PI*2; box(.22 + Math.cos(a)*.2 - .01, .22 + Math.sin(a)*.2 - .01, 1.33, .02, .02, .08, '#8e2f3c', {round: 0, cast: false}); }
+    const l = new T.PointLight('#ffcf80', 3, 3.2, 1.6); l.position.set(.22, 1.4, .22); g.add(l);
+  },
+  // Hoài cổ: gallery wall, three gold frames and a round mirror
+  tuongTranh(g, mat){ const {box, cyl} = kitFor(g, mat), gold = '#c9a24a', f = {round: .005, cast: false};
+    [[0, 1.55, .5, .62, '#2f7f7a', '#e6b04a'], [.6, 1.75, .42, .5, '#8e2f3c', '#f3e3c3'], [.6, 1.3, .42, .36, '#d9a441', '#2a3a66']].forEach(([x, y, w, h, a, b]) => {
+      box(x, 0, y, w, .04, h, gold, f); box(x + .05, .02, y + .05, w - .1, .03, h - .1, a, f); box(x + .1, .03, y + .1, (w - .2)*.6, .02, (h - .2)*.5, b, f); });
+    const r = cyl(1.33, 1.85, .03, .24, .24, .04, gold, {seg: 28, cast: false}); r.rotation.x = Math.PI/2;
+    const m = cyl(1.33, 1.85, .05, .2, .2, .02, '#cfe6ee', {seg: 28, cast: false}); m.rotation.x = Math.PI/2;
+  },
+  // Hoài cổ: old CRT television on a low cabinet, rabbit-ear antenna, a faint blue glow on the glass
+  tiviCu(g, mat){ const {box, cyl} = kitFor(g, mat), wal = '#6b4226';
+    [[.04, .04], [.8, .04], [.04, .42], [.8, .42]].forEach(([x, z]) => box(x, z, 0, .06, .06, .18, wal, {round: 0}));
+    box(0, 0, .18, .9, .5, .34, wal, {round: .03}); box(.06, .49, .24, .37, .02, .22, '#8a5a36', {round: .01, cast: false}); box(.47, .49, .24, .37, .02, .22, '#8a5a36', {round: .01, cast: false});
+    box(.12, .04, .52, .66, .44, .5, '#d9c7a3', {round: .06});
+    box(.17, .48, .58, .42, .02, .36, null, {round: .03, cast: false, material: glow(mat, '#7fa8b8', .35)});
+    box(.63, .48, .62, .1, .02, .3, '#8a5a36', {round: .01, cast: false}); [.72, .82].forEach(y => cyl(.68, y, .5, .025, .025, .02, '#3b2416', {seg: 10}).rotation.x = Math.PI/2);
+    [-.5, .5].forEach(a => { const r = cyl(.45 + a*.25, 1.2, .26, .006, .006, .45, '#9aa0a8', {seg: 4}); r.rotation.z = -a*.9; });
+  },
+  // Hoài cổ: grandfather clock, walnut case, cream face, brass pendulum behind glass
+  dongHoQuaLac(g, mat){ const {box, cyl, ball} = kitFor(g, mat), wal = '#6b4226';
+    box(0, 0, 0, .5, .35, .3, wal, {round: .02}); box(.05, .03, .3, .4, .3, 1.25, wal, {round: .02}); box(0, 0, 1.55, .5, .35, .42, wal, {round: .03}); box(.08, .05, 1.97, .34, .28, .06, '#8a5a36', {round: .02});
+    const face = cyl(.25, 1.76, .36, .15, .15, .02, '#f3e3c3', {seg: 28, cast: false}); face.rotation.x = Math.PI/2;
+    box(.24, .37, 1.76, .02, .01, .1, P.ink, {round: 0, cast: false}); box(.24, .37, 1.75, .08, .01, .02, P.ink, {round: 0, cast: false});
+    box(.1, .33, .45, .3, .02, .95, null, {round: 0, cast: false, material: new T.MeshStandardMaterial({color: '#cfe6ee', transparent: true, opacity: .25, roughness: .05, depthWrite: false})});
+    cyl(.25, 1.05, .26, .008, .008, .6, '#c9a24a', {seg: 4}); ball(.25, .72, .26, .07, '#e0b84f', [1, 1, .3]);
+  },
+  // Giáng sinh: wooden reindeer, a red scarf and a red nose
+  tuanLoc(g, mat){ const {box, cyl, ball} = kitFor(g, mat), w = '#b9874f', d = '#8a5a36';
+    [[.1, .06], [.1, .24], [.52, .06], [.52, .24]].forEach(([x, z]) => box(x, z, 0, .06, .06, .38, d, {round: .01}));
+    box(.06, .04, .36, .56, .28, .22, w, {round: .06}); box(.5, .1, .5, .12, .14, .3, w, {round: .04});
+    box(.5, .08, .78, .26, .18, .14, w, {round: .05}); ball(.78, .84, .17, .035, '#e5383b');
+    [-.06, .06].forEach(dz => { const a = cyl(.56, 1.02, .17 + dz*2, .01, .012, .22, d, {seg: 5}); a.rotation.x = dz*6;
+      const b = cyl(.6, 1.08, .17 + dz*2.6, .008, .008, .1, d, {seg: 4}); b.rotation.z = -.9; });
+    box(.47, .08, .68, .18, .18, .06, '#e5383b', {round: .02}); box(.02, .14, .5, .06, .06, .1, '#f4f1ea', {round: .03});
+  },
+  // Giáng sinh: round fluffy white rug with pale blue snowflakes
+  thamTuyet(g, mat){ const {cyl, box} = kitFor(g, mat), f = {cast: false};
+    const r = cyl(1.0, .01, .8, .78, .78, .025, '#fbfaf6', {seg: 40, ...f}); r.scale.set(1.25, 1, 1);
+    [[.55, .5], [1.4, .45], [1.0, .95], [.45, 1.1], [1.55, 1.1]].forEach(([x, z]) => [0, 1, 2].forEach(k => { const s = box(x - .09, z - .01, .02, .18, .02, .01, '#bcd7ea', {round: 0, ...f}); s.rotation.y = k*Math.PI/3; }));
+  },
+  /* Beds (slot giuong: in the landlord's bed's place, headboard on the left wall at x = 0) and desks (slot ban_hoc: top at .77, the laptop
+     sits on x .5 to 1.05) for each style, Lily 14/12. Chairs face the desk, back toward the camera, like gheGo. */
+  giuongGoCo(g, mat){ const {box, cyl} = kitFor(g, mat), wal = '#6b4226';
+    box(0, 0, 0, 2.15, 1.55, .3, wal, {round: .03}); box(0, 0, 0, .1, 1.55, 1.05, wal, {round: .03});
+    const arch = cyl(.05, 1.0, .775, .7, .7, .1, wal, {seg: 24}); arch.rotation.z = Math.PI/2; arch.scale.set(1, 1, .35);   // carved arch on top
+    box(.1, .2, .5, .02, 1.15, .4, '#8a5a36', {round: .02, cast: false});
+    box(2.07, 0, 0, .08, 1.55, .55, wal, {round: .03});
+    box(.1, .05, .3, 1.97, 1.45, .16, '#f6eedc', {round: .06});
+    const q = ['#e0ac4a', '#8e2f3c', '#2f7f7a', '#f3e3c3'];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) box(.75 + i*.33, .04 + j*.37, .44, .33, .37, .1, q[(i + j*3) % 4], {round: .02, cast: false});
+    box(.18, .2, .46, .42, 1.15, .14, '#f3e3c3', {round: .07}); box(.2, .3, .6, .36, .4, .03, '#e0ac4a', {round: .01, cast: false});
+  },
+  banNganKeo(g, mat){ const {box, cyl} = kitFor(g, mat), wal = '#6b4226', br = '#d9b25a';
+    box(0, 0, .72, 1.6, .75, .05, wal, {round: .02});
+    [0, 1.12].forEach(x => { box(x, .02, 0, .48, .7, .72, wal, {round: .02}); [.1, .32, .54].forEach(y => { box(x + .04, .71, y, .4, .02, .18, '#8a5a36', {round: .01, cast: false}); box(x + .2, .73, y + .08, .08, .02, .02, br, {round: .005, cast: false}); }); });
+    cyl(1.35, .78, .2, .07, .08, .02, br); cyl(1.35, .88, .2, .012, .012, .18, br, {seg: 6});
+    const sh = cyl(1.35, .98, .25, .06, .1, .26, '#2f7a45'); sh.rotation.x = Math.PI/2; sh.scale.set(1, 1, .5);
+    box(1.2, .55, .77, .22, .14, .04, '#8e2f3c', {round: .01});
+  },
+  gheGoUon(g, mat){ const {box, cyl} = kitFor(g, mat), wal = '#4a2c1a';
+    cyl(.3, .45, .28, .26, .26, .05, wal, {seg: 22});
+    [[.1, .1], [.5, .1], [.1, .46], [.5, .46]].forEach(([x, z]) => { const l = cyl(x, .22, z, .02, .025, .45, wal, {seg: 8}); l.rotation.set((z - .28)*.3, 0, -(x - .3)*.3); });
+    const hoop = new T.Mesh(new T.TorusGeometry(.24, .025, 8, 20, Math.PI), mat(wal)); hoop.position.set(.3, .75, .5); hoop.castShadow = true; g.add(hoop);
+    [.14, .46].forEach(x => cyl(x, .62, .5, .02, .02, .3, wal, {seg: 8}));
+    cyl(.3, .48, .28, .22, .22, .02, '#8e2f3c', {seg: 22});
+  },
+  giuongNoel(g, mat){ const {box, ball} = kitFor(g, mat), wh = '#f4f1ea';
+    box(0, 0, 0, 2.15, 1.55, .3, wh, {round: .03}); box(0, 0, 0, .1, 1.55, .95, wh, {round: .03}); box(2.05, 0, 0, .1, 1.55, .55, wh, {round: .03});
+    for (let k = 0; k < 14; k++) ball(.12, .8 + Math.sin(k*.9)*.06, .08 + k*.1, .06, '#2e7d4f', [1, 1, 1], {ico: 0});   // fir garland on the headboard
+    box(.08, .7, .82, .08, .18, .14, '#e5383b', {round: .04});
+    box(.1, .05, .3, 1.95, 1.45, .16, '#fbfaf6', {round: .06});
+    box(.8, .02, .4, 1.32, 1.5, .14, '#c1272d', {round: .07}); box(.8, .02, .53, .12, 1.5, .02, '#f4f1ea', {round: 0, cast: false});
+    box(.18, .2, .46, .42, .55, .14, '#fbfaf6', {round: .07}); box(.18, .8, .46, .42, .55, .14, '#2e7d4f', {round: .07});
+  },
+  banTrangNoel(g, mat){ const {box, ball} = kitFor(g, mat), wh = '#f4f1ea';
+    box(0, 0, .72, 1.6, .75, .05, wh, {round: .02});
+    [[.05, .05], [1.49, .05], [.05, .64], [1.49, .64]].forEach(([x, z]) => box(x, z, 0, .06, .06, .72, wh, {round: .01}));
+    for (let k = 0; k < 16; k++) ball(.05 + k*.1, .7, .76, .03, '#2e7d4f', [1, 1, 1], {ico: 0, cast: false});   // fir trim along the front
+    [.35, .85, 1.35].forEach(x => ball(x, .7, .72, .025, '#e5383b', [1, 1, 1], {cast: false}));
+    const t = new T.Mesh(new T.ConeGeometry(.1, .28, 8), mat('#2e7d4f')); t.position.set(1.32, .91, .25); t.castShadow = true; g.add(t); ball(1.32, 1.06, .25, .025, '#ffd34d');
+    box(1.07, .15, .77, .08, .08, .04, '#e5383b', {round: .02});
+  },
+  gheDemDo(g, mat){ const {box, cyl, ball} = kitFor(g, mat), wh = '#f4f1ea';
+    [[.02, .02], [.54, .02], [.02, .48], [.54, .48]].forEach(([x, z]) => box(x, z, 0, .05, .05, .45, wh, {round: 0}));
+    box(0, 0, .45, .6, .56, .05, wh); box(.05, .05, .5, .5, .46, .06, '#c1272d', {round: .03});
+    box(0, .5, .5, .6, .06, .55, wh); box(.06, .48, .58, .48, .04, .4, '#c1272d', {round: .03});
+    const hat = new T.Mesh(new T.ConeGeometry(.1, .22, 10), mat('#e5383b')); hat.position.set(.3, 1.18, .53); hat.rotation.z = -.3; g.add(hat);
+    cyl(.3, 1.07, .53, .11, .11, .04, wh, {seg: 14}); ball(.36, 1.27, .53, .035, wh);
+  },
+  // Giáng sinh: decorated tree: five tiers, baubles, a gold garland, a glowing star, presents underneath
+  cayThong(g, mat){ const {cyl, ball, box} = kitFor(g, mat), star = glow(mat, '#ffd34d', 1.6);
+    cyl(.5, .12, .5, .2, .24, .24, '#8e2f3c'); cyl(.5, .3, .5, .06, .07, .2, P.woodDark, {seg: 8});
+    [[.4, .5, .62], [.8, .42, .52], [1.15, .34, .44], [1.45, .26, .36], [1.72, .17, .3]].forEach(([y, r, h]) => {
+      const c = new T.Mesh(new T.ConeGeometry(r, h, 10), mat('#2e7d4f')); c.position.set(.5, y + h/2, .5); c.castShadow = true; c.receiveShadow = true; g.add(c); });
+    const cols = ['#e5383b', '#ffd34d', '#3c83ec', '#f4f1ea', '#e5383b', '#ff8fab'];
+    for (let k = 0; k < 22; k++) { const t = k/22, y = .5 + t*1.4, r = (.5 - t*.33)*.92, a = k*2.3;
+      ball(.5 + Math.cos(a)*r, y, .5 + Math.sin(a)*r, .045, cols[k % 6], [1, 1, 1], {material: k % 4 === 0 ? glow(mat, cols[k % 6], .9) : null}); }
+    for (let k = 0; k < 40; k++) { const t = k/40, y = .55 + t*1.35, r = (.52 - t*.34), a = t*Math.PI*6; ball(.5 + Math.cos(a)*r, y, .5 + Math.sin(a)*r, .022, '#ffd34d', [1, 1, 1], {cast: false}); }
+    const s = ball(.5, 2.0, .5, .1, null, [1, 1, .4], {material: star, ico: 0, cast: false}); g.userData.twinkle = star; s.rotation.z = .3;
+    box(.05, .65, 0, .3, .28, .24, '#e5383b', {round: .02}); box(.17, .65, .24, .06, .28, .02, '#ffd34d', {round: 0, cast: false});
+    box(.62, .7, 0, .26, .24, .2, '#3c83ec', {round: .02}); box(.72, .7, .2, .06, .24, .02, '#f4f1ea', {round: 0, cast: false});
+    box(.36, .78, 0, .2, .2, .14, '#ffd34d', {round: .02});
+    const l = new T.PointLight('#ffd98a', 2.2, 3, 1.6); l.position.set(.5, 1.3, .9); g.add(l);
+  },
+  // Giáng sinh: wreath with a red bow and berries
+  vongNguyetQue(g, mat){ const {ball, box} = kitFor(g, mat);
+    const w = new T.Mesh(new T.TorusGeometry(.24, .08, 10, 24), mat('#2e7d4f')); w.position.set(.35, 1.85, .08); w.castShadow = true; g.add(w);
+    for (let k = 0; k < 10; k++) { const a = k*.63; ball(.35 + Math.cos(a)*.26, 1.85 + Math.sin(a)*.26, .14, .03, k % 3 ? '#e5383b' : '#ffd34d'); }
+    box(.25, .07, 1.55, .2, .06, .1, '#e5383b', {round: .03}); box(.31, .08, 1.45, .08, .05, .14, '#c1272d', {round: .02});
+  },
+  // Giáng sinh: string of coloured bulbs along the wall
+  dayDenNoel(g, mat){ const {ball, box} = kitFor(g, mat), cols = ['#ff4d5a', '#3fd17a', '#ffd34d', '#5aa0ff'], mats = cols.map(c => glow(mat, c, 1.5));
+    for (let i = 0; i <= 18; i++) { const t = i/18, y = 2.55 - Math.sin(t*Math.PI*3) ** 2 * .22; box(.05 + t*2.3, .04, y + .03, .025, .02, .04, '#2e5a3a', {round: 0, cast: false});
+      ball(.06 + t*2.3, y, .07, .04, null, [1, 1.4, 1], {material: mats[i % 4], cast: false}); }
+    g.userData.twinkle = mats[0];
+    const l = new T.PointLight('#ffb3c0', 1.4, 2.8, 1.6); l.position.set(1.2, 2.2, .5); g.add(l);
+  },
+  // Giáng sinh: fake fireplace (a cardboard print, the flames are an LED), three stockings on the mantel
+  loSuoi(g, mat){ const {box} = kitFor(g, mat), fire = glow(mat, '#ff8a2a', 1.4);
+    box(0, 0, 0, 1.4, .4, 1.0, '#b5523b', {round: .02});
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) box(.02 + c*.235 + (r % 2)*.11, .4, .03 + r*.16, .2, .01, .02, '#d88a6f', {round: 0, cast: false});
+    box(.35, .4, .1, .7, .01, .55, '#2a1a14', {round: 0, cast: false}); box(.45, .38, .12, .5, .04, .3, null, {round: .04, material: fire, cast: false});
+    box(-.08, -.02, 1.0, 1.56, .46, .08, '#f4f1ea', {round: .02});
+    [[.2, '#e5383b'], [.62, '#2e7d4f'], [1.04, '#e5383b']].forEach(([x, c]) => { box(x, .43, .62, .14, .05, .32, c, {round: .03}); box(x, .43, .62, .24, .05, .1, c, {round: .03}); box(x, .43, .9, .16, .06, .08, '#f4f1ea', {round: .02}); });
+    g.userData.twinkle = fire;
+    const l = new T.PointLight('#ff9a4a', 1.6, 2.4, 1.6); l.position.set(.7, .4, .8); g.add(l);
+  },
+  // Giáng sinh: plush snowman, red scarf, black hat
+  nguoiTuyet(g, mat){ const {ball, cyl, box} = kitFor(g, mat), w = '#f8f8f4';
+    ball(.25, .2, .25, .2, w); ball(.25, .5, .25, .14, w); ball(.25, .72, .25, .1, w);
+    const n = new T.Mesh(new T.ConeGeometry(.025, .12, 8), mat('#ff8a2a')); n.rotation.x = Math.PI/2; n.position.set(.25, .72, .4); g.add(n);
+    [-.04, .04].forEach(a => ball(.25 + a, .75, .335, .015, P.ink)); [.45, .52, .59].forEach(y => ball(.25, y, .385, .018, P.ink));
+    cyl(.25, .62, .25, .12, .12, .05, '#e5383b'); box(.28, .33, .45, .06, .05, .16, '#e5383b', {round: .02});
+    cyl(.25, .82, .25, .12, .12, .02, P.ink); cyl(.25, .9, .25, .08, .08, .14, P.ink); cyl(.25, .85, .25, .081, .081, .025, '#2e7d4f');
+  },
   // wallpaper / flooring (surface items): a corner of a room with the two walls or the floor in the item's colours
   gocPhong(g, mat, {item} = {}){ const {box} = kitFor(g, mat), wall = item?.surface === 'wall', floor = item?.surface === 'floor';
     const tex = (w, h, side = 0) => new T.MeshStandardMaterial({map: surfaceTexture(item, w, h, 32, side), roughness: .9});
@@ -273,6 +436,8 @@ export function surfaceTexture(item, w, h, k = 16, side = 0){
   if (item.pattern === 'cham') { x.fillStyle = '#ffffff'; for (let i = 0; i < c.width; i += u*2) for (let j = (i/(u*2)) % 2 ? u : 0; j < c.height; j += u*2) x.fillRect(i, j, Math.max(1, u >> 1), Math.max(1, u >> 1)); }
   if (item.pattern === 'van_go') for (let j = 0; j < c.height; j += u) for (let i = 0; i < c.width; i += u*4) { x.fillStyle = ((i/(u*4) + j/u) % 2) ? b : a; x.fillRect(i + ((j/u) % 2) * u*2, j, u*4, u); }
   if (item.pattern === 'gach') for (let i = 0; i < c.width; i += u*2) for (let j = 0; j < c.height; j += u*2) { x.fillStyle = ((i + j)/(u*2)) % 2 ? b : a; x.fillRect(i, j, u*2, u*2); }
+  if (item.pattern === 'hoa') { const f = item.accent || shade(base, -.12); for (let i = u*2; i < c.width; i += u*6) for (let j = ((i/(u*6)) % 2 ? u*3 : 0) + u*2; j < c.height; j += u*6) {   // sparse small flowers, close to the base colour (Hoài cổ)
+    x.fillStyle = f; x.fillRect(i - (u >> 1), j, u, Math.max(1, u >> 1)); x.fillRect(i, j - (u >> 1), Math.max(1, u >> 1), u); } }
   if (item.pattern === 'tham') for (let i = 0; i < c.width; i++) for (let j = 0; j < c.height; j++) if ((i*7 + j*13) % 5 === 0) { x.fillStyle = b; x.fillRect(i, j, 1, 1); }
   const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.colorSpace = T.SRGBColorSpace; return t;
 }

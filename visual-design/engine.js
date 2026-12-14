@@ -854,6 +854,8 @@ export function canBuy(s, id) {
   if (it.floor && it.floor !== floorOf(s)) return {ok: false, locked: true, why: 'Mở ở tầng Junior'};   // shown, not sold, until that floor
   if ((h.owned[id] || 0) >= (it.max || 1)) return {ok: false, sold: true, why: 'Đã có'};
   if (it.price > h.wallet) return {ok: false, why: `Thiếu ${it.price - h.wallet} nghìn`};
+  const old = inSlot(s, it.slot);   // a second bed or desk takes the slot: the one there goes in the box, so it needs a box (Lily 14/12)
+  if (old && !hasBox(s)) return {ok: false, why: `Cần thùng đồ để cất ${itemById(old.id).name.toLowerCase()}`};
   return {ok: true};
 }
 // buying never places: the page then places it (no box, or the box itself) or it waits in the box. Returns {item, mustPlace}.
@@ -889,10 +891,14 @@ export function completeStyles(s) {
 export const mustPlace = (s, id) => !hasBox(s) || id === NT?.box;
 // x, z = floor corner after rotation (same as noi-that.js placeItem), rot = quarter turns; a slot item ignores them and goes to its slot.
 // The page checks the spot is free (it knows the walls and the walk grid); the engine keeps the counts honest. Returns the index or -1.
+// A slot holds one thing (Lily 14/12: styled beds and desks share the slots giuong and ban_hoc): what was in it goes back in the box.
+export const inSlot = (s, slot) => (slot ? placedHere(s).find(p => itemById(p.id)?.slot === slot) || null : null);
 export function putItem(s, id, x, z, rot = 0) {
   const it = itemById(id); if (!it || !unplaced(s).some(u => u.item.id === id)) return -1;
   const slot = it.slot && homeRoom(s).slots?.[it.slot];
-  const here = placedHere(s); here.push(slot ? {id, x: slot.x, z: slot.z, rot: slot.rot || 0} : {id, x, z, rot: rot % 4});
+  const here = placedHere(s), old = inSlot(s, it.slot);
+  if (old) { if (!hasBox(s)) return -1; here.splice(here.indexOf(old), 1); }
+  here.push(slot ? {id, x: slot.x, z: slot.z, rot: slot.rot || 0} : {id, x, z, rot: rot % 4});
   return here.length - 1;
 }
 export function moveItem(s, index, x, z, rot = 0) {

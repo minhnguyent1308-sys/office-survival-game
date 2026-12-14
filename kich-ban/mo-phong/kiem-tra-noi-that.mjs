@@ -39,6 +39,15 @@ r = G.buyItem(s, 'ban_hoc'); ok(!r.mustPlace, 'có thùng thì món mới vào t
 const i = G.putItem(s, 'ban_hoc', 7, 7, 1); const p = G.placedHere(s)[i];
 ok(p.x === 3 && p.z === 0 && p.rot === 0 && !G.moveItem(s, i, 5, 5), 'bàn học vào chỗ cố định, không dời được');
 ok(G.isPlaced(s, 'ban_hoc') && G.storeItem(s, i) && !G.isPlaced(s, 'ban_hoc'), 'bàn học cất được (laptop về sàn)');
+// styled beds and desks (Lily 14/12): one thing a slot; the one there goes in the box; without a box a second one cannot be bought
+G.putItem(s, 'ban_hoc', 0, 0, 0); G.buyItem(s, 'ban_ngan_keo');
+const k = G.putItem(s, 'ban_ngan_keo', 5, 5, 0);
+ok(G.inSlot(s, 'ban_hoc')?.id === 'ban_ngan_keo' && !G.isPlaced(s, 'ban_hoc') && G.unplaced(s).some(u => u.item.id === 'ban_hoc') && G.placedHere(s)[k].x === 3, 'bàn mới vào chỗ bàn học, bàn cũ vào thùng');
+G.buyItem(s, 'giuong_go_co'); G.putItem(s, 'giuong_go_co', 0, 0, 0);
+ok(G.inSlot(s, 'giuong')?.id === 'giuong_go_co' && G.storeItem(s, G.placedHere(s).indexOf(G.inSlot(s, 'giuong'))) && !G.inSlot(s, 'giuong'), 'giường mới vào chỗ giường, cất được (giường chủ trọ hiện lại)');
+{ const n = G.newGame({rng: () => .5}); G.ensureHome(n); G.answerShopInvite(Object.assign(n, {counters: {...n.counters, actions: {giup_chi_mai: 2}}}), 0); n.home.wallet = 9999;
+  G.buyItem(n, 'ban_hoc'); G.putItem(n, 'ban_hoc', 0, 0, 0);
+  ok(!G.canBuy(n, 'ban_trang_noel').ok && G.canBuy(n, 'ban_trang_noel').why === 'Cần thùng đồ để cất bàn học gấp' && G.canBuy(n, 'giuong_noel').ok, 'chưa có thùng: không mua được bàn thứ hai, giường đầu tiên thì được'); }
 // pay: Friday day 5, kpi ok
 s = G.newGame({rng: () => .5}); G.ensureHome(s); s.day = 5; s.part = 'evening';
 let w = G.nextDay(s, CD.cards, () => .99); ok(w.pay?.weekly === 350 && s.home.wallet === 550 + w.pay.kpi, 'tối thứ Sáu ngày 5 nhận 350 ' + JSON.stringify(w.pay));
