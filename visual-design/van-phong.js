@@ -1208,7 +1208,7 @@ function makeMirror(host){
       try {
         me.g.rotation.y = 0; sc.background = new T.Color('#fff2c4');
         r.setPixelRatio(1); r.setSize(320, 400, false); cm.aspect = .8; cm.updateProjectionMatrix();
-        const k = Wd.BODY_SCALE; cm.position.set(0, 1.3 * k, 4.1 * k); cm.lookAt(0, 1.15 * k, 0); r.render(sc, cm);   // head and shoulders
+        const k = Wd.BODY_SCALE; cm.position.set(0, 1.46 * k, 3.6 * k); cm.lookAt(0, 1.31 * k, 0); r.render(sc, cm);   // head and shoulders (the head sits higher and is smaller since the new body, 15/12)
         return cv.toDataURL('image/jpeg', .85);
       } catch { return null; }
     },

@@ -101,7 +101,10 @@ export function makeKit(scene){
      Voxel mềm (Lily 14/12, chosen from phong-cach-nhan-vat-3d/): the same blocks with rounded edges like the furniture, 3-step toon
      light and an ink outline. Same options and same parts as before, so every page keeps walking, sitting and talking the same way.
      Boxes of one colour inside one moving part are merged into one mesh, and each part gets one outline mesh. */
-  const HIP = .36, SHOULDER = .86, HEAD_W = .92, HEAD_H = .8, HEAD_D = .82, K = BODY_SCALE;
+  /* Bảng nhân vật (Lily 15/12, "đổi búp bê luôn"): a smaller head on a longer body, like the sheet. Everything above the hips is built as before
+     and lifted by LEG (longer legs); the head (hair, face, hats and all) is the same model shrunk to HEAD_K. Total height stays about the same,
+     so desks, doors, name tags and bubbles still fit. */
+  const HIP = .36, SHOULDER = .86, HEAD_W = .92, HEAD_H = .8, HEAD_D = .82, K = BODY_SCALE, LEG = .24, ARM = .08, HEAD_K = .8;
   const charMats = {}, charMat = c => charMats[c] ||= new T.MeshToonMaterial({color:c, gradientMap:TOON});   // what anything worn on a person is made of
   const voxel = (w, h, d) => { const r = Math.min(.05, Math.min(w, h, d) * .3);                                // rounded like the furniture; tiny bits stay square
     return (r > .012 ? new RoundedBoxGeometry(w, h, d, 1, r) : new T.BoxGeometry(w, h, d).toNonIndexed()); };
@@ -113,7 +116,7 @@ export function makeKit(scene){
     const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map();
     // b(x, y, z, w, h, d): a box centred on x/z, sitting on y, inside `parent`; drawn when that parent is flushed.
     // Blocks at least .05 thick get the outline; flat face details (eyes, mouth, badge) do not, so a face stays clean
-    const b = (x, y, z, w, h, d, c, parent=g, rot=0) => { const geo = voxel(w, h, d); if (rot) geo.rotateZ(rot); geo.translate(x, y + h/2, z);
+    const b = (x, y, z, w, h, d, c, parent=g, rot=0) => { if (parent === g) y += LEG; const geo = voxel(w, h, d); if (rot) geo.rotateZ(rot); geo.translate(x, y + h/2, z);   // the torso sits on the longer legs
       let m = buckets.get(parent); if (!m) buckets.set(parent, m = new Map()); if (!m.has(c)) m.set(c, []); m.get(c).push(geo);
       if (Math.min(w, h, d) >= .05) { if (!lines.has(parent)) lines.set(parent, []); lines.get(parent).push(geo.clone()); } };
     // SHIRT stands for the shirt colour and marks those meshes (userData.shirt), so a dress-code day recolours the shirt and nothing else of the same colour
@@ -126,11 +129,11 @@ export function makeKit(scene){
     const shoe = shade(pants, .55), skinDark = '#e3a983';
 
     // legs (pivot at the hip) with shoes; arms (pivot at the shoulder) with hands
-    parts.legL = pivot(-.13, HIP); parts.legR = pivot(.13, HIP);
-    for (const L of [parts.legL, parts.legR]) { b(0, -HIP, .03, .2, .1, .28, shoe, L); b(0, -.26, 0, .2, .26, .22, pants, L); }
-    parts.armL = pivot(-.39, SHOULDER); parts.armR = pivot(.39, SHOULDER);
-    for (const A of [parts.armL, parts.armR]) { b(0, -.36, 0, .18, .36, .22, SHIRT, A); b(0, -.48, 0, .16, .13, .18, P.skin, A); }
-    if (bag) b(.13, -.66, 0, .1, .3, .4, P.leather, parts.armR);
+    parts.legL = pivot(-.13, HIP + LEG); parts.legR = pivot(.13, HIP + LEG);
+    for (const L of [parts.legL, parts.legR]) { b(0, -HIP - LEG, .03, .2, .1, .28, shoe, L); b(0, -.26 - LEG, 0, .19, .26 + LEG, .21, pants, L); }
+    parts.armL = pivot(-.39, SHOULDER + LEG); parts.armR = pivot(.39, SHOULDER + LEG);
+    for (const A of [parts.armL, parts.armR]) { b(0, -.36 - ARM, 0, .17, .36 + ARM, .21, SHIRT, A); b(0, -.48 - ARM, 0, .15, .13, .17, P.skin, A); }
+    if (bag) b(.13, -.66 - ARM, 0, .1, .3, .4, P.leather, parts.armR);
     // torso + what is worn on it
     b(0, HIP, 0, .6, .5, .36, SHIRT);
     b(0, HIP, 0, .62, .08, .38, pants);                                                    // belt line = top of the trousers
@@ -146,7 +149,7 @@ export function makeKit(scene){
     if (scarf) { b(0, .8, 0, .66, .1, .42, scarf); b(.14, .58, .2, .1, .24, .04, scarf); }
 
     // head: one big cube; face on +z
-    const H = new T.Group(); H.position.y = SHOULDER; g.add(H); parts.head = H;
+    const H = new T.Group(); H.position.y = SHOULDER + LEG; H.scale.setScalar(HEAD_K); g.add(H); parts.head = H;
     const hw = HEAD_W, hh = HEAD_H, hd = HEAD_D, fz = hd/2;
     b(0, 0, 0, hw, hh, hd, P.skin, H);
     [-.47, .47].forEach(x => b(x, .3, 0, .06, .16, .14, skinDark, H));                   // ears
@@ -236,7 +239,7 @@ export function makeKit(scene){
     g.scale.set(...scale.map(v => v * K));
     scene.add(g);
     // hip: leg pivot height (sitting puts it on the seat); headY: resting head height; lie: lift that keeps the head above the floor when lying on the back
-    return {g, parts, path:[], phase:0, hip: HIP * scale[1] * K, headY: SHOULDER, lie: (fz + .07) * scale[2] * K};
+    return {g, parts, path:[], phase:0, hip: (HIP + LEG) * scale[1] * K, headY: SHOULDER + LEG, lie: (fz * HEAD_K + .07) * scale[2] * K};
   }
   const tagHot = (c, id) => c.g.traverse(m => { if (m.isMesh) { m.userData.hot = id; hotMeshes.push(m); } });
   return {mat, charMat, box, textTex, faceMats, sign, plant, makeChar, tagHot, blockers, hotMeshes};
