@@ -445,8 +445,8 @@ export const LOOKS = {
 };
 const pick = (list, id) => list.find(o => o.id === id) || list[0];
 // makeChar options for a look; base = what the page dresses you in (pyjamas at home)
-export const PLAYER_SHIRT = '#a9d3a0';   // Nam on the character sheet (15/12): light green shirt; a dark green tie with short hair
-export const playerLook = (look = {}, base = {}) => ({lanyard:true, shirt:PLAYER_SHIRT, ...(pick(LOOKS.hair, look.hair).id === 'short' ? {tie:'#2f6b3a'} : {}), ...base, style:pick(LOOKS.hair, look.hair).id, blush:pick(LOOKS.hair, look.hair).id === 'long', hair:pick(LOOKS.color, look.color).hex, ...pick(LOOKS.extra, look.extra).set});
+export const PLAYER_SHIRT = '#a9d3a0';   // Nam on the character sheet (15/12): light green shirt; a dark green tie with short hair, only in office clothes (no tie on pajamas or áo bà ba)
+export const playerLook = (look = {}, base = {}) => ({lanyard:true, shirt:PLAYER_SHIRT, ...(pick(LOOKS.hair, look.hair).id === 'short' && !base.shirt ? {tie:'#2f6b3a'} : {}), ...base, style:pick(LOOKS.hair, look.hair).id, blush:pick(LOOKS.hair, look.hair).id === 'long', hair:pick(LOOKS.color, look.color).hex, ...pick(LOOKS.extra, look.extra).set});
 
 export const HOME_QUOTES = [
   "Xe buýt đông, nhưng ít ra không ai giao việc trên xe.",
