@@ -221,7 +221,9 @@ export function validateEvents(data, cardData, mgData) {
     if (a && (!(a.days > 0) || !(a.catchUp >= 0) || !e.giftTables?.[a.gifts] || !a.last || !GIFT_KINDS.includes(a.last.kind) || !a.lastIntro)) problems.push(`${e.id}: advent cần days, catchUp, gifts (tên bảng trong giftTables), last (một món quà) và lastIntro`);
     if (e.firstOpenFrom && (!e.firstOpen || !day.test(e.firstOpenFrom) || !inDates(e, (e.yearly ? '2000-' : '') + e.firstOpenFrom))) problems.push(`${e.id}: firstOpenFrom cần firstOpen và là một ngày trong event`);
     const st = e.stars;
-    if (st && (!st.badge || !st.intro || !(st.lowPin >= 0) || !['ut', 'qh', 'tie', 'pin'].every(k => st.titles?.[k]?.title && st.titles[k].line))) problems.push(`${e.id}: stars cần badge, intro, lowPin và titles ut, qh, tie, pin (title, line)`);
+    const groups = Object.keys(st?.groups || {}), acts = Object.keys(actionList());
+    if (st && (!st.badge || !st.intro || !(st.lowPin >= 0) || groups.length < 2 || ![...groups, 'tie', 'pin'].every(k => st.titles?.[k]?.title && st.titles[k].line))) problems.push(`${e.id}: stars cần badge, intro, lowPin, groups (ít nhất 2) và titles cho mỗi nhóm, tie, pin (title, line)`);
+    if (st && onFloor(e) && !acts.every(a => groups.some(g => st.groups[g].includes(a)))) problems.push(`${e.id}: stars.groups chưa có việc ${acts.filter(a => !groups.some(g => st.groups[g].includes(a))).join(', ')} của tầng này`);
     if (st && cardData && !flags.includes(st.badge)) problems.push(`${e.id}: huy hiệu "${st.badge}" chưa có trong flagsBadges`);
     if (!onFloor(e)) continue;                                       // what follows needs this floor's cards (Giếng thần: tầng Intern only)
     if (e.firstOpen && cardData && !cardData.cards.some(c => c.id === e.firstOpen && isSpecialDay(c) && c.event === e.id)) problems.push(`${e.id}: firstOpen "${e.firstOpen}" phải là lá special_day có event "${e.id}"`);
@@ -1018,11 +1020,13 @@ export const canStore = (s, index) => { const p = placedHere(s)[index]; return !
 export function storeItem(s, index) { if (!canStore(s, index)) return false; placedHere(s).splice(index, 1); return true; }
 
 // Tiệc tất niên (su-kien.json stars, Lily 15/12): at 17:55 of a special day with rules.star, the room votes the star of the year.
-// Pin under lowPin wins over all; otherwise Uy tín against Quan hệ (Pin starts at 80, so it is left out; both floors start them level).
+// Pin under lowPin wins over all; otherwise the afternoons of the whole run, counted by group (work, people, canteen): the group done most
+// gives its title, two groups level give "tie" (Lily 15/12: by what the player did most, not Uy tín against Quan hệ, which nearly always lost).
 export function partyStar(s, cards) {
   const c = s.today.specialId && cardById(cards, s.today.specialId), st = c?.rules?.star && eventById(c.event)?.stars;
   if (!st || s.today.star) return null;
-  const {ut, qh, pin} = s.stats, k = pin < st.lowPin ? 'pin' : ut > qh ? 'ut' : qh > ut ? 'qh' : 'tie', t = st.titles[k];
+  const n = Object.entries(st.groups).map(([g, ids]) => [g, ids.reduce((a, id) => a + (s.counters.actions[id] || 0), 0)]).sort((a, b) => b[1] - a[1]);
+  const k = s.stats.pin < st.lowPin ? 'pin' : n[0][1] === n[1]?.[1] ? 'tie' : n[0][0], t = st.titles[k];
   s.today.star = k; addFlag(s, st.badge); s.today.notes.push(`${st.intro}: "${t.title}". ${t.line}`);
   return k;
 }

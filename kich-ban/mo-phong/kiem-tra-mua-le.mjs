@@ -74,8 +74,15 @@ let OPEN_WALLET = () => {};
   at('2027-12-03', 'junior'); ok(G.adventBoard([], 0)?.today === 3, 'tầng Junior và năm sau: có lịch, hôm nay là ô 3'); }
 
 // ---------- bot: mỗi tầng N ván 40 ngày trong tháng 12, so với tháng 11 (không có event) ----------
-// MIXED (the party check): any choice, any afternoon action, like players who do not all play the same way
+// MIXED (the party check): any morning choice, and each run plays the afternoons its own way (s.style: one of the star's groups, or none =
+// any action), like players who do not all play the same way; Pin under 40 still sends everyone to lunch
 let MIXED = false;
+function styleAction(s, r, opts) {
+  const groups = G.eventById('mua_le').stars.groups, ok = x => G.actionAvailable(s, x, opts).ok, all = Object.values(groups).flat().filter(ok);
+  if (s.stats.pin < 40 && ok('an_trua_co_ba')) return 'an_trua_co_ba';
+  const mine = (groups[s.style] || []).filter(ok);
+  return (mine.length && r() < .6 ? mine : all)[Math.floor(r() * (mine.length && r() < .6 ? mine : all).length)] || 'an_trua_co_ba';
+}
 function step(s, r, cards) {
   if (s.part === 'morning') {
     const u = G.todaysUnlock(s, cards); if (u) return G.chooseOption(s, u, G.choicesFor(s, u)[0]?.index ?? 0, r);
@@ -91,8 +98,9 @@ function step(s, r, cards) {
     const ev = G.todaysEvent(s, cards); if (ev) return G.chooseOption(s, ev, Math.floor(r() * ev.choices.length), r);
     const ac = G.afternoonCard?.(s, cards); if (ac) return G.chooseOption(s, ac, 0, r);
     const opts = {sitting: s.today.canteen, partner: G.floorOf(s) === 'intern' ? s.today.canteen?.[0] : 'khoa', senior: G.SENIORS[0]};
-    const pool = ['lam_task', 'bao_cao_sep', 'giup_chi_mai', 'hoi_senior', 'tam_chuyen'].filter(x => G.actionAvailable(s, x, opts).ok);
-    const a = s.stats.pin < 40 && G.actionAvailable(s, 'an_trua_co_ba', opts).ok ? 'an_trua_co_ba' : (MIXED ? pool[Math.floor(r() * pool.length)] : pool.find(x => x !== 'tam_chuyen')) || 'an_trua_co_ba';
+    if (MIXED) return G.doAction(s, styleAction(s, r, opts), opts, r);
+    const pool = ['lam_task', 'bao_cao_sep', 'giup_chi_mai', 'hoi_senior'].filter(x => G.actionAvailable(s, x, opts).ok);
+    const a = s.stats.pin < 40 && G.actionAvailable(s, 'an_trua_co_ba', opts).ok ? 'an_trua_co_ba' : pool[0] || 'an_trua_co_ba';
     return G.doAction(s, a, opts, r);
   }
   if (s.part === 'evening') {
@@ -104,7 +112,7 @@ function step(s, r, cards) {
   if (s.part === 'weekend') { const c = G.todaysCard(s, cards); if (c) G.chooseOption(s, c, 0, r); G.endWeekend(s, cards, r); }
 }
 function runs(floor, day) {
-  const cards = floor === 'intern' ? CD : CDJ; G.useRhythm(floor === 'intern' ? NC : NCJ);
+  const cards = floor === 'intern' ? CD : CDJ; G.useRhythm(floor === 'intern' ? {...NC, actions: null} : NCJ);   // actions: null = tầng Intern's own (after a Junior run)
   if (floor === 'junior') G.useReview(J('danh-gia-junior.json'), J('handbook-junior.json')); else G.useReview(null);
   at(day, floor);
   const out = {noel: [], midday: [], money: [], items: 0, dup: 0};
@@ -133,19 +141,19 @@ for (const floor of ['intern', 'junior']) {
   ok(!ready('2026-12-19') && ready('2026-12-20') && ready('2026-12-31') && ready('2027-12-25'), 'tiệc mời từ 20/12 đến hết 31/12, năm nào cũng vậy');
   at('2026-12-20'); const k26 = G.eventKey('mua_le'); at('2027-12-20'); const k27 = G.eventKey('mua_le');
   ok(k26 === 'mua_le:2026' && k27 === 'mua_le:2027' && G.eventKey('gieng_than') === 'gieng_than', 'hồ sơ nhớ tiệc theo năm (mua_le:2026, mua_le:2027), Giếng thần vẫn nhớ một lần');
-  const bad = G.validateEvents({events: [{...EV.events[1], firstOpenFrom: '11-20', stars: {badge: 'x', intro: 'A', lowPin: 30, titles: {ut: {title: 'a', line: 'b'}}}}]}, {cards: [], flagsBadges: []}, null);
-  ok(bad.length === 4, 'su-kien.json sai: firstOpenFrom ngoài event, stars thiếu danh hiệu, huy hiệu chưa khai báo, firstOpen không có lá đều bị báo ' + bad.length); }
+  const bad = G.validateEvents({events: [{...EV.events[1], firstOpenFrom: '11-20', stars: {badge: 'x', intro: 'A', lowPin: 30, groups: {work: ['lam_task'], people: ['tam_chuyen']}, titles: {work: {title: 'a', line: 'b'}}}}]}, {cards: [], flagsBadges: []}, null);
+  ok(bad.length === 5, 'su-kien.json sai: firstOpenFrom ngoài event, stars thiếu danh hiệu, nhóm thiếu việc của tầng, huy hiệu chưa khai báo, firstOpen không có lá đều bị báo ' + bad.length); }
 const DECK = new Set(SHARED.cards.filter(c => c.deck === 'tat_nien').map(c => c.id));
 const KEEP = ['cardId', 'minigame', 'unlockId', 'specialId', 'eventId', 'offerId', 'afternoonCardId', 'forcedCardId'];
 function party(floor) {
-  const cards = floor === 'intern' ? CD : CDJ; G.useRhythm(floor === 'intern' ? NC : NCJ);
+  const cards = floor === 'intern' ? CD : CDJ; G.useRhythm(floor === 'intern' ? {...NC, actions: null} : NCJ);   // actions: null = tầng Intern's own (after a Junior run)
   if (floor === 'junior') G.useReview(J('danh-gia-junior.json'), J('handbook-junior.json')); else G.useReview(null);
   at('2026-12-20', floor);
-  const out = {once: 0, deck: 0, kept: 0, flag: 0, day: 0, money: [], star: {ut: 0, qh: 0, tie: 0, pin: 0}};
+  const out = {once: 0, deck: 0, kept: 0, flag: 0, day: 0, money: [], star: {work: 0, people: 0, canteen: 0, tie: 0, pin: 0}};
   const cash = s => (s.home?.early || 0) + (s.home?.wallet || 0);
   for (let i = 1; i <= N; i++) {
     const r = rngOf(i * 40503 + 7), s = G.newGame({rng: r, floor: floor === 'intern' ? null : floor, startRooms: cards.rooms?.start});
-    G.startMorning(s, cards.cards, r);
+    s.style = ['work', 'people', 'canteen', null][i % 4]; G.startMorning(s, cards.cards, r);
     const at3 = 3 + Math.floor(r() * 30); let held = null, before = 0, dayAt = 0, done = false;
     for (let g = 0; g < 4000 && s.part !== 'over' && s.day <= 40; g++) {
       if (!held && !done && s.part === 'morning' && s.day >= at3 && !s.today.extra) {   // like the page: the first morning in the office
@@ -170,11 +178,11 @@ function party(floor) {
 let lastStar = null; MIXED = true;
 for (const floor of ['intern', 'junior']) {
   const p = party(floor), pct = x => f(x / N * 100) + '%', avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  console.log(`\n${floor}: tiệc tất niên dự ${pct(p.once)} ván, ngày giữ lại nguyên ${pct(p.kept)}, tiền thêm trong ngày tiệc ${f(avg(p.money))} nghìn, Ngôi sao: Chiến thần ${pct(p.star.ut)}, Được yêu mến ${pct(p.star.qh)}, Bí ẩn ${pct(p.star.tie)}, Sống sót ${pct(p.star.pin)}`);
+  console.log(`\n${floor}: tiệc tất niên dự ${pct(p.once)} ván, ngày giữ lại nguyên ${pct(p.kept)}, tiền thêm trong ngày tiệc ${f(avg(p.money))} nghìn, Ngôi sao: Chiến thần ${pct(p.star.work)}, Được yêu mến ${pct(p.star.people)}, Tín đồ căng tin ${pct(p.star.canteen)}, Bí ẩn ${pct(p.star.tie)}, Sống sót ${pct(p.star.pin)}`);
   ok(p.once === N && p.deck === N, `${floor}: mỗi ván dự tiệc đúng một lần và gặp đúng một tiết mục`);
   ok(p.kept === N, `${floor}: ngày thật bị giữ lại (lá sáng, mini-game, mở phòng, ngày đặc biệt, KPI ẩn…) quay lại nguyên vẹn, số ngày không đổi`);
   ok(p.flag === N, `${floor}: ai dự tiệc cũng nhận huy hiệu Ngôi sao tất niên`);
-  ok(Object.values(p.star).filter(n => n > 0).length >= 2, `${floor}: có ít nhất hai danh hiệu Ngôi sao khác nhau`);
+  ok(['work', 'people', 'canteen'].every(k => p.star[k] >= N * .05) && Object.values(p.star).every(n => n <= N * .7), `${floor}: ba danh hiệu chính đều ra (mỗi cái từ 5%), không danh hiệu nào quá 70%`);
 }
 OPEN_WALLET();
 console.log(fail ? `\n${fail} mục FAIL` : '\nTất cả đều ok');

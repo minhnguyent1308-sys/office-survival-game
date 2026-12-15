@@ -2,6 +2,7 @@
 // Trang tầng gọi startOffice(F) với F là module này (van-phong.js). Luật chơi ở engine.js, lá ở cards.json.
 import * as T from 'three';
 import * as Wd from './world.js';
+import * as TN from './tat-nien.js';   // Tiệc tất niên's decor (rules.look tat_nien)
 
 const P = Wd.P;
 export const id = 'intern', floorNo = '1', label = 'Tầng 1';
@@ -469,7 +470,13 @@ export const CANTEEN_SCENE = {center:[21, 12.6], queue:[19.8, 10.5], behind:{x:2
 // "gieng_than" (event Giếng thần, Lily 19/11): the floor of 2005 seen through an old legend. Dusk indigo sky, warm lantern
 // light, crimson uniforms (rules.shirt), paper lanterns over the corridor, the stone well in the lobby with glowing shards above it.
 // Inspired by the mood only: no names, characters or logos from any existing work. Built once (build(k) with the page's kit), shown only on that day.
-export const LOOKS = {gieng_than: {bg:'#2e2748', sky:'#d9c8ff', ground:'#6b3f3a', hemi:1.25, sun:'#ffbf80', sunI:1.9, accent:'#b3322b', build:buildLegend, animate:animateLegend}};
+// "tat_nien" (Tiệc tất niên, Lily 15/12, phương án C "Tết sớm" + nhiều hoa đào): the party is in the canteen; peach trees in the canteen,
+// the lobby and the Intern room, lanterns over the canteen, the lobby and the corridor. tat-nien.js builds it from these spots.
+const TAT_NIEN = {area:{x0:14.3, x1:27.7, z0:8.2, z1:17.8, back:8.06}, banner:[20, 2.45], scrolls:[17.9, 22.1], tables:[[16.6, 12.2], [19.4, 15.2], [22.8, 12.2], [25.6, 15.2]],
+  peach:[[15.2, 9.0], [24.7, 8.75, .9], [27.3, 12.4], [17.0, 17.3, .9], [23.0, 17.3, .9], [17.4, .8, .9], [13.6, 5.3, .85], [.7, 8.7, .9], [11.3, 8.7, .85]], mai:[[20.0, 17.3, .95]],
+  lanterns:[{x0:14.3, x1:27.7, z0:9.2, z1:17.8, rows:3, cols:4}, {x0:9.2, x1:17.8, z0:2.4, z1:5.6, rows:1, cols:3}], corridor:{z:7, x0:1.5, x1:27}};
+export const LOOKS = {gieng_than: {bg:'#2e2748', sky:'#d9c8ff', ground:'#6b3f3a', hemi:1.25, sun:'#ffbf80', sunI:1.9, accent:'#b3322b', build:buildLegend, animate:animateLegend},
+  tat_nien: TN.look(TAT_NIEN)};
 const legendShards = [];
 function buildLegend({mat, hotMeshes}){
   const [wx, wz] = WELL, g = new T.Group(), add = (geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
