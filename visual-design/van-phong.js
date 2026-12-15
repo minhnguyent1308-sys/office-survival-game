@@ -552,6 +552,7 @@ function setupMorning(){
   if (o) return (onMap(o.offer.room) ? G.roomOpen(S, o.offer.room) : o.offer.room in (F.OTHER_ROOMS || {})) ? waitFor(o.offer.npc, o.offer.room) : openOffer(null);   // a place no map of this run has open (quán trà sữa, phòng họp tầng 1): it comes as a message
   const c = G.todaysCard(S, CARDS);
   if (!c) { if (UP) G.endMorning(S); else S.part = 'afternoon'; afterChange(); return; }   // tầng Junior: endMorning settles a hidden KPI due today
+  if (!c.room && c.stage && c.ui !== 'lockscreen') return runStage(c);        // a shared event card (su-kien-la.json, Tiệc tất niên): staged like a midday event
   if (!c.room || c.ui === 'lockscreen') return showPhoneCard(c);
   waitFor(c.npc, c.room);
 }
@@ -573,7 +574,7 @@ function showSpecial(c){
   const note = [c.note, G.isExtraDay(S) && `Ngày ngoài lịch: không tính vào ${G.TOTAL_DAYS} ngày thực tập. ${G.wellReturns(S, CARDS) ? `Báo cáo còn thiếu mảnh: tan làm hôm nay, sáng mai giếng sẽ kéo bạn về 2005 thêm một ngày, ngày ${S.day} chờ đến khi bạn tìm đủ.` : `Tan làm hôm nay, sáng mai bạn quay lại đúng ngày ${S.day} như cũ.`}`].filter(Boolean).map(x => el('p', 'note', x));
   const intro = S.today.again && G.eventById(c.event)?.shards?.again || G.cardIntro(S, c);   // the well again (shards still missing): it says so
   modal({eyebrow, title:c.title, nodes:[el('p', null, intro), ...note, choiceList(c, i => {
-    const res = G.chooseOption(S, c, i); S.today.specialPick = i; if (c.event && !DRAFT) PROFILE.markEvent(c.event, S.runId); afterChange(); dressForToday();
+    const res = G.chooseOption(S, c, i); S.today.specialPick = i; if (c.event && !DRAFT) PROFILE.markEvent(G.eventKey(c.event), S.runId); afterChange(); dressForToday();
     modal({eyebrow, title:c.title, nodes:[...resultNodes(res), ...note], actions:[{label:'Vào làm', onClick:() => { closeModal(); setupMorning(); }}]});
   })]});
 }
@@ -786,7 +787,7 @@ const leaveBtn = document.getElementById('leave-work');
 leaveBtn.onclick = () => { closeSheet(); showEvening(); };
 function showEvening(){
   S.part = 'evening'; renderHUD(); save();
-  if (G.endOfDay(S)) { save(); return showFinale(); }
+  if (G.endOfDay(S, CARDS)) { save(); return showFinale(); }   // CARDS: Tiệc tất niên's star of the year goes into today's notes
   const fc = G.forcedCard(S, CARDS); if (fc) { save(); return showCardModal(fc, `${G.dayName(S)} · 17:55`); }   // tầng Junior: phòng họp riêng
   const d = S.today.delta;
   modal({eyebrow:`${G.dayName(S)} · 17:55`, title:'Tan làm', nodes:[
@@ -798,7 +799,8 @@ function showEvening(){
 const fadeEl = document.getElementById('fade');
 // the draft ends at 17:55: no rented room, no shop (both would carry the draft into the real save)
 function endDraft(){
-  modal({eyebrow:'Ván nháp · không lưu', title:'Về lại năm 2026', nodes:['Ngày thử Giếng thần kết thúc ở đây. Ván nháp không được lưu, ván thật của bạn vẫn nguyên như cũ.'],
+  const well = DRAFT.rules?.shard;   // Giếng thần comes back from 2005; another event's day simply ends (Tiệc tất niên)
+  modal({eyebrow:'Ván nháp · không lưu', title: well ? 'Về lại năm 2026' : 'Hết ngày thử', nodes:[`Ngày thử ${DRAFT.title} kết thúc ở đây. Ván nháp không được lưu, ván thật của bạn vẫn nguyên như cũ.`],
     actions:[{label:'Về ván thật', onClick:() => { location.href = location.pathname; }}, {label:'Thử lại từ đầu', ghost:true, onClick:() => location.reload()}]});
 }
 async function goHome(){
@@ -899,7 +901,7 @@ let meBubble = 0; const meBubbleEl = document.createElement('div'); meBubbleEl.c
 document.getElementById('tags').appendChild(meBubbleEl);
 async function runStage(c){
   const st = c.stage, sp = SPOTS[st?.spot]; if (staging) return;
-  if (!sp) return showCardModal(c, `${G.dayName(S)} · ${c.id === S.today.afternoonCardId ? 'Buổi chiều' : 'Giữa buổi'}${ROOM_NAME[c.room] ? ' · ' + ROOM_NAME[c.room] : ''}`);   // tầng Junior: midday events and afternoon cards have no staged spot
+  if (!sp) return showCardModal(c, `${G.dayName(S)} · ${c.id === S.today.afternoonCardId ? 'Buổi chiều' : c.id === S.today.cardId ? 'Buổi sáng' : 'Giữa buổi'}${ROOM_NAME[c.room] ? ' · ' + ROOM_NAME[c.room] : ''}`);   // tầng Junior: midday events and afternoon cards have no staged spot
   staging = true; closeSheet(); questId = null; cutscene = true; player.path = []; pendingHot = null;
   meBubble = 99; await wait(reduce ? 600 : 1300); meBubble = 0;                // 1. "!" over your head
   const {assign, shown} = await enterStage(sp, st.people || [], {eyebrow:`${G.weekdayName(S.day)} · ${st.time}`, title:c.title, sub:sp.name}, st.time);   // 2-3. scene change, everyone in place
@@ -1404,9 +1406,9 @@ paintAdvent();   // Lịch Advent (Mùa lễ cuối năm): on the wall while the
 function eventDayCheck(){
   if (standIn || DRAFT) return;         // live events of this run's floor only (su-kien.json floors)
   for (const e of G.liveEvents()) {
-    if (!e.firstOpen || PROFILE.eventDone(e.id)) continue;
+    if (!e.firstOpen || !G.firstOpenReady(e) || PROFILE.eventDone(G.eventKey(e.id))) continue;   // Tiệc tất niên: from 20/12, once a year
     const r = G.queueEventDay(S, CARDS, e.firstOpen);
-    if (r === 'done') PROFILE.markEvent(e.id, S.runId);
+    if (r === 'done') PROFILE.markEvent(G.eventKey(e.id), S.runId);
     if (r === 'later' && S.part !== 'over' && S.day > 1 && !S.today.eventSoonTold) { S.today.eventSoonTold = true; notify(e.soon); }
     save();
   }

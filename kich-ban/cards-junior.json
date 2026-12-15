@@ -14,7 +14,8 @@
     "than_voi_na",
     "than_voi_thao",
     "than_voi_tung",
-    "than_voi_linh"
+    "than_voi_linh",
+    "ngoi_sao_tat_nien"
   ],
   "flagsHidden": [
     "story_len_tang",

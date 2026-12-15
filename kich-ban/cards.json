@@ -26,7 +26,8 @@
     "bo_wibu",
     "bo_hoai_co",
     "bo_giang_sinh",
-    "bao_cao_ngoc"
+    "bao_cao_ngoc",
+    "ngoi_sao_tat_nien"
   ],
   "flagsHidden": [
     "duoc_giao_du_an",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Event theo ngày thật (Lily 19/11/2026). Mỗi event có from/to (YYYY-MM-DD, tính cả hai đầu, theo giờ máy người chơi: event chạy từ 00:00 ngày from đến hết 23:59 ngày to). Ngoài khoảng đó mọi thứ gắn `event` tự ẩn: lá trong cards.json, mini-game trong minigames.json, thanh HUD. Lá có `event` chỉ ra khi event đang chạy; lá có `deck` chỉ ra vào ngày đặc biệt có rules.deck trùng tên. `shards`: mỗi sáng ngày làm việc thường (không phải ngày 1, ngày mở phòng, ngày mini-game, ngày 40) có `chance` nhặt một mảnh; ngày đặc biệt có rules.shard (ngày Giếng thần) thì chắc chắn có từ wellDay[0] đến wellDay[1] mảnh; chưa đủ `count` mảnh thì sáng hôm sau giếng lại kéo người chơi về thêm một ngày ngoài lịch, lá ngày đặc biệt mở bằng câu `again` thay cho intro (Lily 19/11, hướng C). Hết event thì giếng thôi kéo về. Đủ `count` mảnh thì sáng đó chơi mini-game `game` (một lần mỗi ván); kết quả nằm trong `badgeAt` thì nhận huy hiệu `badge` (khai báo trong flagsBadges của cards.json và badges của danh-gia.json, group \"su_kien\"). Thử ngày khác: thêm ?ngay=2026-12-02 vào địa chỉ trang. `firstOpen` (Lily 19/11): id lá ngày đặc biệt mà mỗi người chơi (mỗi trình duyệt) gặp đúng một lần, ngay buổi sáng gần nhất ở văn phòng (trừ ngày 1) kể từ lúc mở game trong thời gian event; ngày này không rút ngẫu nhiên theo tuần nữa. Đó là \"ngày ngoài lịch\" (Lily 19/11): luôn được ưu tiên, không chiếm chỗ của chuyện nào; ngày thật (mở phòng, ngày đặc biệt của tuần, KPI, mini-game, lá buổi sáng, sự kiện giữa buổi) được giữ nguyên và đến ngay sáng hôm sau, không tính vào 40 ngày. `soon`: câu báo khi ngày đó phải chờ đến sáng hôm sau. Xem ngay ngày đặc biệt của event: thêm ?thu=gieng_than (ván nháp, không lưu; mini-game: ?thu=ghep_bao_cao). Mùa lễ cuối năm (Lily 14/12): `yearly: true` = from/to dạng MM-DD, event quay lại mỗi năm (from > to thì chạy vắt qua năm mới). `floors`: tầng nào có event (không ghi = chỉ tầng Intern, như Giếng thần). `midday.chance`: trong event, tỉ lệ có chuyện giữa buổi mỗi ngày thường là số lớn hơn giữa số này và events.midday của nhip-choi*.json. `giftTables`: bảng quà bốc thăm, lựa chọn của lá ghi `gift: <tên bảng>` thì sau khi cộng chỉ số còn bốc một món (engine.js rollGift): money (amount là số hoặc [thấp, cao], bội số của 10, vào ví Chợ Trọ), stat (stat, amount, line), item (from = id món trong noi-that.json, món chưa có, gửi về phòng trọ; có hết rồi thì dùng else), joke (line, stat và amount không bắt buộc); w = trọng số. Lá event của event chạy cả hai tầng nằm ở su-kien-la.json: chỉ nhắc anh Tùng, chị Linh, chị Mai, cô Ba, không ghi room; stage dùng chỗ của bản đồ tầng 1, ở tầng Junior lá hiện trong khung giữa màn hình. Thử: ?ngay=2026-12-14. Lịch Advent (Lily 14/12, `advent`): bảng `days` ô treo ở sảnh tầng 1 và pantry tầng 2 (vị trí trong ban-do-*.js ADVENT), mỗi ngày thật từ ngày đầu event mở được một ô; ô của ngày đã qua bóc bù được, tối đa `catchUp` ô bù mỗi ngày thật; qua ngày của ô cuối thì không bóc thêm. Quà bốc từ bảng `gifts` trong giftTables; ô cuối là quà `last` (một món quà như trong giftTables), mở đầu bằng câu `lastIntro`. Ô đã bóc lưu trong hồ sơ người chơi theo năm (ho-so.js), ván mới không bóc lại; quà vào ván đang chơi.",
+  "note": "Event theo ngày thật (Lily 19/11/2026). Mỗi event có from/to (YYYY-MM-DD, tính cả hai đầu, theo giờ máy người chơi: event chạy từ 00:00 ngày from đến hết 23:59 ngày to). Ngoài khoảng đó mọi thứ gắn `event` tự ẩn: lá trong cards.json, mini-game trong minigames.json, thanh HUD. Lá có `event` chỉ ra khi event đang chạy; lá có `deck` chỉ ra vào ngày đặc biệt có rules.deck trùng tên. `shards`: mỗi sáng ngày làm việc thường (không phải ngày 1, ngày mở phòng, ngày mini-game, ngày 40) có `chance` nhặt một mảnh; ngày đặc biệt có rules.shard (ngày Giếng thần) thì chắc chắn có từ wellDay[0] đến wellDay[1] mảnh; chưa đủ `count` mảnh thì sáng hôm sau giếng lại kéo người chơi về thêm một ngày ngoài lịch, lá ngày đặc biệt mở bằng câu `again` thay cho intro (Lily 19/11, hướng C). Hết event thì giếng thôi kéo về. Đủ `count` mảnh thì sáng đó chơi mini-game `game` (một lần mỗi ván); kết quả nằm trong `badgeAt` thì nhận huy hiệu `badge` (khai báo trong flagsBadges của cards.json và badges của danh-gia.json, group \"su_kien\"). Thử ngày khác: thêm ?ngay=2026-12-02 vào địa chỉ trang. `firstOpen` (Lily 19/11): id lá ngày đặc biệt mà mỗi người chơi (mỗi trình duyệt) gặp đúng một lần, ngay buổi sáng gần nhất ở văn phòng (trừ ngày 1) kể từ lúc mở game trong thời gian event; ngày này không rút ngẫu nhiên theo tuần nữa. Đó là \"ngày ngoài lịch\" (Lily 19/11): luôn được ưu tiên, không chiếm chỗ của chuyện nào; ngày thật (mở phòng, ngày đặc biệt của tuần, KPI, mini-game, lá buổi sáng, sự kiện giữa buổi) được giữ nguyên và đến ngay sáng hôm sau, không tính vào 40 ngày. `soon`: câu báo khi ngày đó phải chờ đến sáng hôm sau. Xem ngay ngày đặc biệt của event: thêm ?thu=gieng_than (ván nháp, không lưu; mini-game: ?thu=ghep_bao_cao). Mùa lễ cuối năm (Lily 14/12): `yearly: true` = from/to dạng MM-DD, event quay lại mỗi năm (from > to thì chạy vắt qua năm mới). `floors`: tầng nào có event (không ghi = chỉ tầng Intern, như Giếng thần). `midday.chance`: trong event, tỉ lệ có chuyện giữa buổi mỗi ngày thường là số lớn hơn giữa số này và events.midday của nhip-choi*.json. `giftTables`: bảng quà bốc thăm, lựa chọn của lá ghi `gift: <tên bảng>` thì sau khi cộng chỉ số còn bốc một món (engine.js rollGift): money (amount là số hoặc [thấp, cao], bội số của 10, vào ví Chợ Trọ), stat (stat, amount, line), item (from = id món trong noi-that.json, món chưa có, gửi về phòng trọ; có hết rồi thì dùng else), joke (line, stat và amount không bắt buộc); w = trọng số. Lá event của event chạy cả hai tầng nằm ở su-kien-la.json: chỉ nhắc anh Tùng, chị Linh, chị Mai, cô Ba, không ghi room; stage dùng chỗ của bản đồ tầng 1, ở tầng Junior lá hiện trong khung giữa màn hình. Thử: ?ngay=2026-12-14. Lịch Advent (Lily 14/12, `advent`): bảng `days` ô treo ở sảnh tầng 1 và pantry tầng 2 (vị trí trong ban-do-*.js ADVENT), mỗi ngày thật từ ngày đầu event mở được một ô; ô của ngày đã qua bóc bù được, tối đa `catchUp` ô bù mỗi ngày thật; qua ngày của ô cuối thì không bóc thêm. Quà bốc từ bảng `gifts` trong giftTables; ô cuối là quà `last` (một món quà như trong giftTables), mở đầu bằng câu `lastIntro`. Ô đã bóc lưu trong hồ sơ người chơi theo năm (ho-so.js), ván mới không bóc lại; quà vào ván đang chơi. Tiệc tất niên (Lily 15/12): `firstOpenFrom` (MM-DD) là ngày đầu tiên lá firstOpen được mời; event `yearly` thì hồ sơ người chơi nhớ \"đã dự\" theo năm (engine.js eventKey: mua_le:2026), năm sau lại mời. Lá ngày đặc biệt có rules.star: lúc 17:55 ngày đó (engine.js endOfDay với cards) bình chọn Ngôi sao của năm theo `stars`: Pin dưới `lowPin` thì titles.pin, không thì Uy tín cao hơn Quan hệ là titles.ut, thấp hơn là titles.qh, bằng nhau là titles.tie; ai cũng nhận huy hiệu `badge` (flagsBadges của cả hai file lá, badges group su_kien của cả hai file đánh giá). Thử: ?thu=mua_le&ngay=2026-12-20 (tầng Intern).",
   "events": [
     {
       "id": "gieng_than",
@@ -48,6 +48,9 @@
         "junior"
       ],
       "hud": "Mùa lễ cuối năm · đến hết 31/12",
+      "firstOpen": "SD_TAT_NIEN",
+      "firstOpenFrom": "12-20",
+      "soon": "Tiệc tất niên: sáng mai đến văn phòng, cả công ty nghỉ làm để ăn tiệc. Ngày đó không tính vào ngày làm.",
       "midday": {
         "chance": 0.3
       },
@@ -145,6 +148,94 @@
               "w": 1
             }
           ]
+        },
+        "boc_tham": {
+          "intro": "Phiếu bốc thăm của bạn",
+          "items": [
+            {
+              "kind": "money",
+              "amount": 200,
+              "w": 1
+            },
+            {
+              "kind": "item",
+              "from": [
+                "day_den_noel",
+                "nguoi_tuyet",
+                "tuan_loc"
+              ],
+              "else": {
+                "kind": "money",
+                "amount": 100
+              },
+              "w": 2
+            },
+            {
+              "kind": "money",
+              "amount": [
+                50,
+                100
+              ],
+              "w": 4
+            },
+            {
+              "kind": "stat",
+              "stat": "pin",
+              "amount": 5,
+              "line": "Giải khuyến khích: một bộ cốc in logo công ty và một hộp trà gừng. Uống xong ấm cả bụng.",
+              "w": 5
+            },
+            {
+              "kind": "joke",
+              "line": "Phiếu giảm 10% khi mua bảo hiểm ở công ty anh rể chị Mai. Hạn dùng: hôm qua.",
+              "w": 3
+            }
+          ]
+        },
+        "san_khau": {
+          "intro": "Trên sân khấu",
+          "items": [
+            {
+              "kind": "stat",
+              "stat": "ut",
+              "amount": 3,
+              "line": "Bạn hát trúng từng nốt. Sếp vỗ tay to nhất phòng, còn quay video gửi nhóm Zalo công ty.",
+              "w": 2
+            },
+            {
+              "kind": "stat",
+              "stat": "qh",
+              "amount": 2,
+              "line": "Lạc giọng ngay câu đầu. Cả phòng cười chảy nước mắt rồi hát theo, thành tiết mục được nhắc đến cả năm sau.",
+              "w": 2
+            },
+            {
+              "kind": "joke",
+              "line": "Bạn quên lời ở điệp khúc. Anh Tùng nhảy lên giật micro hát đỡ, sai lời còn to hơn bạn.",
+              "stat": "pin",
+              "amount": -2,
+              "w": 1
+            }
+          ]
+        },
+        "that_long": {
+          "intro": "Sau câu nói thật lòng",
+          "items": [
+            {
+              "kind": "stat",
+              "stat": "ut",
+              "amount": 4,
+              "line": "Sếp gật gù, rút điện thoại ghi lại ý của bạn: \"Năm sau em trình bày cái này ở họp quý nhé.\"",
+              "w": 1
+            },
+            {
+              "kind": "stat",
+              "stat": "ut",
+              "amount": -4,
+              "line": "Sếp im lặng hơi lâu, rồi cười: \"Em nói thật quá.\" Cả bàn nhìn xuống nồi lẩu.",
+              "w": 1
+            }
+          ]
         }
       },
       "advent": {
@@ -162,6 +253,29 @@
           }
         },
         "lastIntro": "Ô 24, ô to nhất"
+      },
+      "stars": {
+        "badge": "ngoi_sao_tat_nien",
+        "intro": "Bình chọn Ngôi sao của năm",
+        "lowPin": 30,
+        "titles": {
+          "ut": {
+            "title": "Chiến thần deadline",
+            "line": "Cả phòng đồng thanh đọc tên bạn: chưa ai thấy bạn trễ hạn lần nào."
+          },
+          "qh": {
+            "title": "Người được cả phòng yêu mến",
+            "line": "Phiếu bầu viết tên bạn kín cả hộp, có phiếu còn vẽ thêm trái tim."
+          },
+          "tie": {
+            "title": "Ngôi sao bí ẩn",
+            "line": "Không ai giải thích được vì sao, nhưng ai cũng bầu cho bạn."
+          },
+          "pin": {
+            "title": "Người sống sót của năm",
+            "line": "Bạn vẫn đứng được đến cuối tiệc. Cả phòng vỗ tay vì ai cũng biết năm nay bạn đã mệt thế nào."
+          }
+        }
       }
     }
   ]

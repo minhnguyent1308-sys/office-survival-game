@@ -697,6 +697,12 @@
       "name": null,
       "from": "E_LINH",
       "note": "Doc chưa đặt tên huy hiệu."
+    },
+    "ngoi_sao_tat_nien": {
+      "name": "Ngôi sao tất niên",
+      "group": "su_kien",
+      "from": "SD_TAT_NIEN (Mùa lễ cuối năm, su-kien.json stars)",
+      "line": "Chị Linh: \"Năm sau em lại lên sân khấu nhé, chị giữ chỗ rồi.\""
     }
   }
 }

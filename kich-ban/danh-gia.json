@@ -121,6 +121,11 @@
       "name": "Báo cáo ngọc",
       "group": "su_kien",
       "line": "Anh Tuấn: \"Báo cáo thực tập năm 2005 của anh đây mà, anh làm mất từ hồi đó. Mà sao trong này có tên em?\""
+    },
+    "ngoi_sao_tat_nien": {
+      "name": "Ngôi sao tất niên",
+      "group": "su_kien",
+      "line": "Chị Linh: \"Năm sau em lại lên sân khấu nhé, chị giữ chỗ rồi.\""
     }
   },
   "endings": [
@@ -560,7 +565,9 @@
       "bo_hoai_co": "Mua đủ 5 món của bộ Hoài cổ ở Chợ Trọ.",
       "bo_giang_sinh": "Mua đủ 5 món của bộ Giáng sinh ở Chợ Trọ.",
       "bao_cao_ngoc": "Chỉ có trong event Giếng thần (19/11 đến hết 1/12/2026): gom đủ 5 Mảnh báo cáo rồi ghép lại.",
+      "ngoi_sao_tat_nien": "Chỉ có trong Tiệc tất niên (từ 20/12 mỗi năm): dự tiệc đến lúc tan làm.",
       "SD_GIENG_THAN": "Chỉ có trong event Giếng thần (19/11 đến hết 1/12/2026). Một ngày, chị Mai nhờ bạn xuống kho lưu trữ cũ.",
+      "SD_TAT_NIEN": "Chỉ có trong Mùa lễ cuối năm, từ 20/12: một ngày cả công ty nghỉ làm để ăn tiệc.",
       "G_TUAN_2005": "Chuyện lạ ở công ty năm 2005, chỉ gặp vào ngày Giếng thần.",
       "G_BUZZ": "Chuyện lạ ở công ty năm 2005, chỉ gặp vào ngày Giếng thần.",
       "G_DIA_MEM": "Chuyện lạ ở công ty năm 2005, chỉ gặp vào ngày Giếng thần.",
