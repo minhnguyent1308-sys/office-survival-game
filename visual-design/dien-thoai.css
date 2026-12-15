@@ -76,46 +76,4 @@
   .book .page header{padding-bottom:6px}
 }
 
-/* HUD gọn trên điện thoại (hướng A, Lily 12/12, hud-gon.js): một hàng ngày giờ + 4 chỉ số, một dòng mục tiêu, nút ☰.
-   Thẻ đầy đủ (.hud.tl) và các nút góc phải (.hud.tr) vẫn là của bản máy tính, chỉ ẩn đi cho tới khi người chơi chạm mở. */
-.hud.mini{display:none}
-@media (max-width:640px),(max-height:500px){
-  .hud.mini{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;justify-items:start;top:calc(8px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px))}
-  .mini-bar{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;width:100%;box-sizing:border-box}
-  /* Dòng ngày nhường chỗ (cắt bằng …) chứ chỉ số không bao giờ trượt xuống dưới ☰ (Lily 14/12) */
-  .mini-day{display:grid;min-width:0;line-height:1.15;font:400 11px var(--font-body);color:var(--muted);border:0;background:none;padding:0;text-align:left;cursor:pointer;white-space:nowrap}
-  .mini-day > *{overflow:hidden;text-overflow:ellipsis}
-  .mini-day b{font:800 15px var(--font-display);color:var(--ink)}
-  .mini-st{display:flex;gap:6px;flex:1 0 auto;justify-content:center}
-  .mini-st span{display:grid;gap:2px;font:600 11px var(--font-body);text-align:center;min-width:36px;font-variant-numeric:tabular-nums}
-  .mini-st small{font-weight:400;color:var(--muted);font-size:10px;white-space:nowrap}
-  .mini-st span > i{display:block;height:4px;border-radius:9px;background:var(--rule);overflow:hidden}
-  .mini-st span > i > i{display:block;height:100%;background:var(--c)}
-  .mini-st .warn{color:var(--accent);animation:flash 1s steps(2) infinite}
-  .mini-menu{flex:none;width:34px;height:34px;padding:0;font-size:16px;color:var(--ink);display:grid;place-items:center;position:relative;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
-  .mini-menu.flash{animation:flash 1s steps(2) infinite}
-  .mini-goal{display:flex;gap:6px;width:100%;box-sizing:border-box;padding:4px 10px;font:600 12px var(--font-body);color:var(--accent);text-align:left;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
-  .mini-goal span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mini-goal b{color:var(--ink)}
-  body.hud-mo .mini-goal{display:none}
-  .hud.tl,.hud.tr{display:none}
-  .mini-st .dim{opacity:.35}                                   /* hướng dẫn chơi đang nói về một chỉ số */
-  /* Thẻ mở rộng (H1, Lily 12/12): nối liền dưới hàng gọn, rộng bằng nó; 4 thanh chỉ số đã có trên hàng gọn nên ẩn đi.
-     --mini-l/--mini-w/--mini-b/--mini-r: vị trí hàng gọn, hud-gon.js đo và ghi vào :root. */
-  body.hud-mo .mini-bar{border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:none}
-  body.hud-mo .hud.tl{display:flex;gap:0;top:calc(var(--mini-b) - 2px);left:var(--mini-l);width:var(--mini-w)}
-  .hud.tl .stats{display:none}
-  body.hud-mo .where{width:100%;box-sizing:border-box;border-radius:0 0 12px 12px;border-top:1px dashed var(--lock);padding:8px 12px 4px}
-  body.hud-mo .where #day-line{display:none}
-  body.hud-mo .where > span{max-width:none}
-  body.hud-mo .where::after{content:"▴ Thu gọn";text-align:center;color:var(--muted);font-size:11px;padding-top:4px;margin-top:4px;border-top:1px solid var(--rule)}
-  /* Menu ☰: một thẻ thả xuống, mũi nhọn chỉ vào ☰, các nút thành dòng có gạch ngăn */
-  body.hud-menu-mo .hud.tr{display:flex;flex-direction:column;align-items:stretch;gap:0;top:calc(var(--mini-b) + 6px);right:var(--mini-r);z-index:7;min-width:170px;padding:4px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
-  body.hud-menu-mo .hud.tr::before{content:"";position:absolute;top:-8px;right:12px;width:12px;height:12px;background:var(--paper);border-left:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
-  body.hud-menu-mo .hud.tr > *{height:40px;border:0;border-radius:8px;box-shadow:none;background:none;justify-content:space-between}
-  body.hud-menu-mo .hud.tr > *:not([hidden]) ~ *{border-top:1px solid var(--rule);border-radius:0}
-  body.hud-menu-mo .hud.tr > *::after{content:"›";color:var(--muted);font-size:16px;margin-left:12px}
-  .toast{top:calc(96px + env(safe-area-inset-top,0px))}
-}
-@media (max-width:350px){.mini-bar{gap:4px;padding-left:8px}.mini-st{gap:4px}.mini-st span{min-width:32px}}   /* điện thoại 320px: dồn chỉ số để dòng ngày giờ không bị cắt */
-@media (max-height:500px) and (orientation:landscape){.hud.mini{right:auto;width:min(420px,calc(100% - 16px))}}
+/* HUD trên điện thoại: thẻ nhân viên + dock đồ nghề, ở the-nhan-vien.css (Lily 15/12) */

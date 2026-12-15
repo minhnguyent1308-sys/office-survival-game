@@ -8,7 +8,7 @@ import * as Card from './the-ket-cuc.js'; // the shareable end card (canvas pict
 import * as KC from './canh-ket-cuc.js'; // each ending's own scene: props, walk-ons, data check (the staging is here: endScene)
 import * as Ho from './ho-so.js';      // player profile across runs: collection, gifts, share card, counters
 import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
-import {gonHUD} from './hud-gon.js'; // phone: compact HUD row (Lily 12/12)
+import {theNhanVien} from './the-nhan-vien.js'; // HUD: thẻ nhân viên + dock đồ nghề, máy tính và điện thoại (Lily 15/12)
 import {makeZoom} from './phong-to.js'; // zoom the map: wheel, + / −, pinch, two buttons (Lily 13/12)
 import * as Kpi from './kpi-the.js';     // KPI tuần: the board, the Sổ tay tab, the KPI button, the HUD hint (Lily 13/12)
 import {runMinigame, validateMinigames} from './minigames.js'; // mini-game screens; content in minigames.json  // palette, builders, characters, walk grid shared with the rented room
@@ -42,7 +42,6 @@ document.body.insertAdjacentHTML('beforeend', `
   <div class="row"><button class="btn" id="sheet-close">Đóng</button></div>
 </div>
 `);
-gonHUD(); // phone only (dien-thoai.css): one compact row, the full HUD opens on tap
 
 const P = Wd.P; // one palette for every map
 const {W, D, ROOMS} = F; // floor size in tiles (x, z) and its rooms
@@ -77,6 +76,7 @@ const doorX = [doorL.position.x, doorR.position.x];
 /* ---------- Characters: one builder for player and every NPC ---------- */
 // makeChar + tagHot come from world.js
 let player = makeChar(Wd.playerLook(G.DEFAULT_LOOK));
+const hud = theNhanVien({renderer, makeChar});   // the old HUD cards stay in the page as its data; the badge and the dock show them
 // the look from "Ảnh thẻ hồ sơ" (or an old save's Nam/Nữ): rebuild the character in place
 function wearLook(look, outfit = null){   // outfit: a scene's clothes (canh-ket-cuc.js OUTFITS)
   const old = player; player = makeChar(Wd.playerLook(look, outfit?.base)); outfit?.trim(player, charMat);
@@ -450,6 +450,7 @@ const statsEl = document.getElementById('stats'), goalEl = document.getElementBy
 const hbBtn = document.getElementById('open-handbook'), kpiBtn = document.getElementById('open-kpi');
 const boardWhere = () => HOT.kpi && hotActive('kpi') ? HOT.kpi.where : null;   // this floor's Bảng KPI, when this run can reach it
 function renderHUD(){
+  hud.photo(Wd.playerLook(G.lookOf(S)), Wd.restingMood(S));   // ảnh thẻ: taken again only when the look or the face changes
   document.getElementById('day-line').textContent = `${G.dayLine(S)} · ${G.weekdayName(S.day)}, ${stageTime || TIME[S.part]}`;
   const row = (k, max, extra = '') => { const v = S.stats[k], warn = k === 'pin' && v < 20;
     const on = statsEl.dataset.focus === k ? ' on' : '';                                  // tutorial points at one bar

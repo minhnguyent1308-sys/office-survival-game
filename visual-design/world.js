@@ -45,6 +45,32 @@ export function frameCap(fps = PHONE ? 30 : 0){
   return now => { if (now - last < gap) return false; last = now; return true; };
 }
 
+/* ---------- Ảnh thẻ (thẻ nhân viên, Lily 15/12): the player's head and shoulders for the HUD badge ----------
+   Drawn once by the page's own renderer into a small target (no second WebGL context: phones allow only a few),
+   then kept as a picture; the HUD takes a new one only when the look or the face changes. `char` is a fresh makeChar(...), used up here. */
+let studio = null;
+export function snapPortrait(renderer, char, px = 192){
+  if (!studio){
+    const sc = new T.Scene(), key = new T.DirectionalLight('#ffffff', 1.9);
+    sc.add(new T.HemisphereLight('#fff7ea', '#a8957f', 2.3)); key.position.set(2, 4, 5); sc.add(key);
+    const rt = new T.WebGLRenderTarget(px, px, {samples: 4}); rt.texture.colorSpace = T.SRGBColorSpace;
+    studio = {sc, rt, cam: new T.OrthographicCamera(-1, 1, 1, -1, .1, 50), buf: new Uint8Array(px * px * 4)};
+  }
+  const {sc, rt, cam, buf} = studio;
+  char.g.position.set(0, 0, 0); char.g.rotation.set(0, -.4, 0); sc.add(char.g); char.g.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(char.g), top = box.max.y, half = (top - box.min.y) * .36, cy = top - half * 1.02;   // head + shoulders, a little air above the hair
+  Object.assign(cam, {left: -half, right: half, top: half, bottom: -half}); cam.position.set(0, cy + .15, 6); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix();
+  const was = {rt: renderer.getRenderTarget(), color: renderer.getClearColor(new T.Color()), alpha: renderer.getClearAlpha()};
+  renderer.setRenderTarget(rt); renderer.setClearColor('#000000', 0); renderer.clear(); renderer.render(sc, cam);
+  renderer.readRenderTargetPixels(rt, 0, 0, px, px, buf);
+  renderer.setRenderTarget(was.rt); renderer.setClearColor(was.color, was.alpha);
+  sc.remove(char.g); char.g.traverse(o => o.geometry?.dispose());
+  const cv = document.createElement('canvas'); cv.width = cv.height = px;
+  const cx = cv.getContext('2d'), img = cx.createImageData(px, px);
+  for (let y = 0; y < px; y++) img.data.set(buf.subarray((px - 1 - y) * px * 4, (px - y) * px * 4), y * px * 4);   // GL rows run bottom-up
+  cx.putImageData(img, 0, 0); return cv.toDataURL('image/png');
+}
+
 // icon labels share one stroke style so they read as one set
 export const ICON = {
   // rounded speech bubble, tail at bottom-left, small ellipsis (from Lily's reference)

@@ -131,11 +131,12 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-b
 @media (max-width:900px){.toast{top:calc(272px + env(safe-area-inset-top,0px));white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}} /* toast drops below the day card + stats column */
 </style>
 <link rel="stylesheet" href="dien-thoai.css">
+<link rel="stylesheet" href="the-nhan-vien.css">
 
 <div id="stage"></div>
 <div id="tags"></div>
 <div class="hud tl">
-  <div class="card where"><b id="room-name">Phòng trọ</b><span id="day-line"></span><span class="goal" id="goal"></span><span class="kpi" id="kpi-line" hidden></span><span class="event" id="event-line" hidden></span><span class="money" id="wallet-line" hidden></span></div>
+  <div class="card where"><b id="room-name">Phòng trọ</b><span id="day-line"></span><span id="who-line"></span><span class="goal" id="goal"></span><span class="kpi" id="kpi-line" hidden></span><span class="event" id="event-line" hidden></span><span class="money" id="wallet-line" hidden></span></div>
   <div class="card stats" id="stats" aria-label="Chỉ số"></div>
 </div>
 <div class="hud tr">
@@ -191,10 +192,9 @@ import * as Op from './mo-dau.js';      // Day-1 tutorial: the last tip, the fir
 import * as Ho from './ho-so.js';      // player profile across runs (the collection)
 import * as Pl from './placements.js'; // partner slots (affiliate): declared, empty for now
 import * as NTm from './noi-that.js';  // furniture models (data in noi-that.json, Lily 17/11)
-import {gonHUD} from './hud-gon.js'; // phone: compact HUD row, same as the office floors (Lily 12/12)
+import {theNhanVien} from './the-nhan-vien.js'; // HUD: thẻ nhân viên + dock đồ nghề, same as the office floors (Lily 15/12)
 import {makeZoom} from './phong-to.js'; // zoom the map, same as the office floors (Lily 13/12)
 import * as Kpi from './kpi-the.js';     // KPI tuần: the KPI button and the HUD hint, same as the office (Lily 13/12)
-gonHUD();
 
 const P = Wd.P; // one palette for every map (home tokens included)
 // the run and the furniture data come first: the room's size decides how the room is built (tầng Junior can move to a bigger room, Lily 22/11)
@@ -449,6 +449,7 @@ function drawFurniture(){
 // at home the player wears pajamas: matching top and trousers, white collar and buttons, no work lanyard
 const PLAYER_BASE = {shirt:P.pajama, pants:P.pajama, lanyard:false}; // what you wear here
 let player = makeChar(Wd.playerLook(G.DEFAULT_LOOK, PLAYER_BASE));
+const hud = theNhanVien({renderer, makeChar});   // the old HUD cards stay in the page as its data; the badge and the dock show them
 { const add = (w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), charMat(P.pajamaTrim)); m.position.set(x, y, z); player.g.add(m); };
   add(.34, .06, .04, 0, 1.25, .16);                                     // collar
   [1.12, .98, .84].forEach(y => add(.05, .05, .02, 0, y, .17)); }       // buttons
@@ -702,6 +703,8 @@ shopBtn.onclick = () => { if (!busy()) openCatalog('shop'); };
 function renderHUD(){
   const when = S.part === 'weekend' ? `Cuối tuần sau ngày ${S.day}` : `${G.dayLine(S)} · ${G.weekdayName(S.day)}, ${stageTime || (S.part === 'evening' ? '21:30' : '08:29')}`;
   document.getElementById('day-line').textContent = when;
+  document.getElementById('who-line').textContent = G.FLOOR_FILES[G.floorOf(S)].rank + ' · ' + G.playerName(S);   // thẻ nhân viên: tem Intern/Junior + tên
+  hud.photo(Wd.playerLook(G.lookOf(S), PLAYER_BASE), Wd.restingMood(S));   // ảnh thẻ trong đồ ngủ, như nhân vật đang mặc
   const row = (k, max, extra = '') => { const v = S.stats[k], warn = k === 'pin' && v < 20;
     return `<span class="${warn ? 'warn' : ''}">${G.STAT_NAME[k]}</span><span class="bar" style="--c:var(--${k})"><i style="width:${v / max * 100}%"></i>${extra}</span><span class="val ${warn ? 'warn' : ''}">${v}</span>`; };
   statsEl.innerHTML = row('xp', 150, `<s style="left:${G.JUNIOR_XP / 150 * 100}%"></s>`) + row('pin', 100) + row('ut', 100) + row('qh', 100);
