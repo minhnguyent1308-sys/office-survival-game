@@ -111,7 +111,7 @@ export function makeKit(scene){
   const shade = (hex, k) => '#' + new T.Color(hex).multiplyScalar(k).getHexString();
   function makeChar({hair=P.hair, shirt=P.shirt, pants=P.pants, tie=null, lanyard=false, style='short', bag=false, chefHat=false, helmet=null,
                      glasses=null, sunglasses=false, mustache=false, headphones=null, scarf=null, apron=false, clip=null, blush=false, scale=[1,1,1],
-                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null, belly=null, tieBand=null,
+                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null, belly=null, tieBand=null, sprite=null,
                      eyeColor='#5a3a24', mood='thuong'}={}){
     const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map();
     // b(x, y, z, w, h, d): a box centred on x/z, sitting on y, inside `parent`; drawn when that parent is flushed.
@@ -237,12 +237,49 @@ export function makeKit(scene){
     parts.setFace(mood);
     for (const p of [g, parts.legL, parts.legR, parts.armL, parts.armR]) flush(p);
     g.scale.set(...scale.map(v => v * K));
+    if (sprite) paper2D(g, sprite);   // thử nhân vật 2D (Lily 15/12): the drawing stands in for the voxel body, every part still moves underneath
     scene.add(g);
     // hip: leg pivot height (sitting puts it on the seat); headY: resting head height; lie: lift that keeps the head above the floor when lying on the back
     return {g, parts, path:[], phase:0, hip: (HIP + LEG) * scale[1] * K, headY: SHOULDER + LEG, lie: (fz * HEAD_K + .07) * scale[2] * K};
   }
   const tagHot = (c, id) => c.g.traverse(m => { if (m.isMesh) { m.userData.hot = id; hotMeshes.push(m); } });
   return {mat, charMat, box, textTex, faceMats, sign, plant, makeChar, tagHot, blockers, hotMeshes};
+}
+
+/* ---------- Thử nhân vật 2D (Lily 15/12, chọn "Thử nhân vật 2D cắt từ tranh") ----------
+   A person drawn on Lily's character sheet (front, side, back, cut out in nhan-vat-2d/) stands in the 3D room as a flat card that always faces
+   the camera. The voxel body is still built and still walks, sits and turns underneath (every page's code stays the same); it is only hidden.
+   Each frame, just before it is drawn, the card picks the drawing for the way the person faces from the camera (side view flipped for the other side)
+   and bobs a little while walking. One card, one draw call a person, cheaper than the voxel body. */
+const SPRITE_H = 1.6;                                    // card height in tiles: about as tall as a voxel person (head included)
+const spriteTex = {};
+function spriteMap(who, view){ const k = who + '-' + view; if (spriteTex[k]) return spriteTex[k];
+  const t = spriteTex[k] = new T.TextureLoader().load(`nhan-vat-2d/${k}.png`, x => { x.userData.ready = true; });
+  t.colorSpace = T.SRGBColorSpace; t.magFilter = T.NearestFilter; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; return t; }
+const SPRITE_ASPECT = {truoc:.46, nghieng:.4, sau:.45};   // width / height of each cut-out (nhan-vat-2d/*.png), close for both people
+function paper2D(g, who){
+  for (const ch of [...g.children]) ch.visible = false;   // voxel body: built, animated, not drawn
+  const mats = {}; for (const v of ['truoc', 'nghieng', 'sau']) mats[v] = new T.MeshBasicMaterial({map:spriteMap(who, v), alphaTest:.5, side:T.DoubleSide});
+  const geo = new T.PlaneGeometry(1, 1); geo.translate(0, .5, 0);   // pivot at the feet
+  const card = new T.Mesh(geo, mats.truoc); card.castShadow = true; card.matrixAutoUpdate = false; card.matrixWorldAutoUpdate = false;
+  card.raycast = T.Mesh.prototype.raycast; card.userData.card = true; card.frustumCulled = false;
+  const at = new T.Vector3(), q = new T.Quaternion(), face = new T.Vector3(), eye = new T.Vector3(), sc = new T.Vector3(), up = new T.Vector3(0, 1, 0), cq = new T.Quaternion();
+  let lastY = null, bob = 0, last = 0;
+  card.onBeforeRender = (r, scn, camera) => {
+    g.getWorldPosition(at); g.getWorldQuaternion(q);
+    face.set(0, 0, 1).applyQuaternion(q).setY(0).normalize();                   // the way the person looks
+    eye.set(0, 0, 1).applyQuaternion(camera.quaternion); const tilt = Math.hypot(eye.x, eye.z) || 1; eye.setY(0).normalize();    // from the person towards the camera
+    const dot = face.dot(eye), side = face.x * eye.z - face.z * eye.x;
+    const view = dot > .55 ? 'truoc' : dot < -.55 ? 'sau' : 'nghieng';
+    card.material = mats[view];
+    const now = performance.now(), moving = lastY != null && Math.abs(at.x - lastY.x) + Math.abs(at.z - lastY.z) > 1e-4;
+    bob = moving ? bob + (now - last) / 1000 * 11 : 0; last = now; lastY = (lastY || new T.Vector3()).copy(at);
+    const h = SPRITE_H * (g.scale.y / BODY_SCALE), w = h * SPRITE_ASPECT[view] * (view === 'nghieng' && side > 0 ? -1 : 1);   // the side drawing looks left; flip it for the other side
+    at.y += moving && !reduce ? Math.abs(Math.sin(bob)) * .06 : 0;
+    // the card stands upright (turns only round its feet), so a seated person never leans into the desk; stretched by the camera's tilt to keep its height on screen
+    cq.setFromAxisAngle(up, Math.atan2(eye.x, eye.z)); card.matrixWorld.compose(at, cq, sc.set(w, h / tilt, 1));
+  };
+  g.add(card);
 }
 
 /* ---------- Moods (Lily 14/12): a face reacts for a moment, then goes back to how that person feels at rest ----------
@@ -426,7 +463,7 @@ export const NPC_LOOKS = {
   /* Bảng nhân vật Lily gửi 15/12 ("Danh sách tất cả nhân vật"): each person's clothes, hair and accessories follow the sheet; the body stays the same */
   vy:   {shirt:'#3f6696', collar:'#ffffff', pants:'#2b2f3a', hair:'#1f1a17', style:'long', glasses:'#2a2230'},                         // trưởng nhóm OKR: blue blazer, white shirt, dark glasses
   // Na: beige cardigan, white collar, dark plaid skirt, high ponytail with a pink scrunchie, pink hair clip, intern lanyard
-  na:   {shirt:'#ead7b2', pants:'#3e4656', skirt:'#3e4656', collar:'#ffffff', hair:'#5a3322', style:'ponytail', tieBand:'#ff8fb1', clip:'#ff7aa8', sparkle:true, lanyard:true, blush:true, scale:[.95,.92,.95]},
+  na:   {sprite:'na', shirt:'#ead7b2', pants:'#3e4656', skirt:'#3e4656', collar:'#ffffff', hair:'#5a3322', style:'ponytail', tieBand:'#ff8fb1', clip:'#ff7aa8', sparkle:true, lanyard:true, blush:true, scale:[.95,.92,.95]},
   khoa: {shirt:'#3f9a52', scarf:'#33803f', pants:'#2f3542', hair:'#1f1a17', style:'spiky', headphones:'#3a3f4a'},                      // đồng nghiệp Excel: green hoodie, black headphones
   thao: {shirt:'#e8b84a', pants:'#2f3542', skirt:'#2f3542', hair:'#6b3a22', style:'bob', lanyard:true},                                 // nhân sự HR: mustard blouse, black skirt, lanyard
   hien: {shirt:'#f2b3a6', pants:'#3a4660', skirt:'#f6dccb', belly:'#f6dccb', hair:'#8a4a2a', style:'long', blush:true},                 // nghỉ thai sản: pink cardigan over a cream dress
@@ -449,7 +486,7 @@ export const LOOKS = {
 const pick = (list, id) => list.find(o => o.id === id) || list[0];
 // makeChar options for a look; base = what the page dresses you in (pyjamas at home)
 export const PLAYER_SHIRT = '#a9d3a0';   // Nam on the character sheet (15/12): light green shirt; a dark green tie with short hair, only in office clothes (no tie on pajamas or áo bà ba)
-export const playerLook = (look = {}, base = {}) => ({lanyard:true, shirt:PLAYER_SHIRT, ...(pick(LOOKS.hair, look.hair).id === 'short' && !base.shirt ? {tie:'#2f6b3a'} : {}), ...base, style:pick(LOOKS.hair, look.hair).id, blush:pick(LOOKS.hair, look.hair).id === 'long', hair:pick(LOOKS.color, look.color).hex, ...pick(LOOKS.extra, look.extra).set});
+export const playerLook = (look = {}, base = {}) => ({lanyard:true, shirt:PLAYER_SHIRT, ...(pick(LOOKS.hair, look.hair).id === 'short' && !base.shirt ? {tie:'#2f6b3a', sprite:'nam'} : {}), ...base, style:pick(LOOKS.hair, look.hair).id, blush:pick(LOOKS.hair, look.hair).id === 'long', hair:pick(LOOKS.color, look.color).hex, ...pick(LOOKS.extra, look.extra).set});
 
 export const HOME_QUOTES = [
   "Xe buýt đông, nhưng ít ra không ai giao việc trên xe.",
