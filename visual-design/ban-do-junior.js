@@ -2,6 +2,7 @@
 // Trang tang-junior.html gọi startOffice(F) với F là module này (van-phong.js). Cùng khung, cùng góc nhìn với tầng 1, màu riêng (LOOK, Lily 13/12);
 // thang máy ở đúng chỗ của tầng 1 (cùng một trục thang). Luật ở engine.js, lá ở cards-junior.json, câu thoại ở cau-thoai-junior.json.
 import * as Wd from './world.js';
+import * as TN from './tat-nien.js';   // Tiệc tất niên's decor (rules.look tat_nien)
 import {LINES as FLOOR1_LINES, GOSSIP as FLOOR1_GOSSIP, facing} from './ban-do-intern.js';
 import * as T from 'three';
 import * as NT from './noi-that.js';
@@ -228,6 +229,12 @@ export const HOT = {
 export const ANCHOR = {kpi:[.1,1.0,15.4], advent:[17.85,2.55,.1], mot1:[25.6,1.6,2.9], cauthang:[23.2,1.4,16.4], desk:[4.2,2.0,10.7], elevator:[11.3,2.95,.1], pantry:[16.4,1.7,.5], lock_junior:[8,1.25,8], lock_vy:[7,1.25,3], lock_pantry:[17,1.25,6], lock_mot1:[25.5,1.25,6]};
 // Lịch Advent (Mùa lễ cuối năm, Lily 14/12): on the pantry's back wall over the mugs, right of the window, facing the room (+z). van-phong.js builds it
 export const ADVENT = {x:17.85, y:1.75, z:.06, rot:0};
+// Tiệc tất niên (rules.look tat_nien, Lily 15/12, phương án C + nhiều hoa đào): the party is in the pantry (the Advent board's room);
+// peach trees in the pantry, by the elevator, in khu Junior and on the stairs landing; lanterns over the pantry, the landing and the corridor
+const TAT_NIEN = {area:{x0:14.2, x1:20.8, z0:.2, z1:5.8, back:.06}, banner:[15.9, 2.62, .14], scrolls:[14.45, 19.05], crackers:null, tables:[[17.6, 3.6]],
+  peach:[[15.0, 4.9, .85], [20.4, 4.3, .8], [20.5, 2.5, .75], [13.5, .8, .85], [7.6, 5.3, .8], [.7, 8.7, .9], [19.3, 8.7, .9], [19.3, 13.0, .9], [27.3, 8.7, .8]], mai:[[16.0, 4.9, .75]],
+  lanterns:[{x0:14.2, x1:20.8, z0:1.6, z1:5.8, rows:2, cols:3}, {x0:7.2, x1:13.8, z0:2.4, z1:5.6, rows:1, cols:2}], corridor:{z:7, x0:1.5, x1:27}};
+export const LOOKS = {tat_nien: TN.look(TAT_NIEN)};
 export const WAIT = {junior:[7.6, 12.9], vy:[4.6, 4.2], mot1:[25.6, 4.4], pantry:[16.8, 5.0], cauthang:[23.2, 11.0]}; // where a summoned person stands
 export const HOME_ROOM = {vy:'vy', na:'junior', khoa:'junior', tung:'junior', linh:'junior', thao:'junior'};
 export const ROOM_SPOT = {junior:'desk', vy:'vy', pantry:'pantry', mot1:'mot1', cauthang:'cauthang'};                // a card with no person opens here

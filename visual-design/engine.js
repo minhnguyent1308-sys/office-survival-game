@@ -99,6 +99,13 @@ const inDates = (e, t) => { if (!e.yearly) return t >= e.from && t <= e.to;
   const md = t.slice(5); return e.from <= e.to ? md >= e.from && md <= e.to : md >= e.from || md <= e.to; };
 export const eventOn = id => { const e = eventById(id); return !!e && onFloor(e) && inDates(e, isoToday()); };
 export const liveEvents = () => EV.events.filter(e => eventOn(e.id));
+// Tiệc tất niên (Lily 15/12): firstOpenFrom ('MM-DD' for a yearly event, else 'YYYY-MM-DD') is the first day its firstOpen day is offered
+export const firstOpenReady = e => !e.firstOpenFrom || inDates({...e, from: e.firstOpenFrom}, isoToday());
+// what the profile remembers as "met" (ho-so.js events): a yearly event once a year (mua_le:2026, its season's first year), any other once ever
+export function eventKey(id) {
+  const e = eventById(id), t = isoToday(); if (!e?.yearly) return id;
+  const y = +t.slice(0, 4); return `${id}:${e.from > e.to && t.slice(5) <= e.to ? y - 1 : y}`;
+}
 const eventOk = c => !c.event || eventOn(c.event);
 // shards (event.shards): one may turn up each ordinary working morning; enough of them = the event's mini-game, once per run.
 // The well day (rules.shard) gives wellDay [min, max] of them, and comes back the next morning until all are found (wellReturns, Lily 19/11).
@@ -212,6 +219,12 @@ export function validateEvents(data, cardData, mgData) {
     }
     const a = e.advent;
     if (a && (!(a.days > 0) || !(a.catchUp >= 0) || !e.giftTables?.[a.gifts] || !a.last || !GIFT_KINDS.includes(a.last.kind) || !a.lastIntro)) problems.push(`${e.id}: advent cần days, catchUp, gifts (tên bảng trong giftTables), last (một món quà) và lastIntro`);
+    if (e.firstOpenFrom && (!e.firstOpen || !day.test(e.firstOpenFrom) || !inDates(e, (e.yearly ? '2000-' : '') + e.firstOpenFrom))) problems.push(`${e.id}: firstOpenFrom cần firstOpen và là một ngày trong event`);
+    const st = e.stars;
+    const groups = Object.keys(st?.groups || {}), acts = Object.keys(actionList());
+    if (st && (!st.badge || !st.intro || !(st.lowPin >= 0) || groups.length < 2 || ![...groups, 'tie', 'pin'].every(k => st.titles?.[k]?.title && st.titles[k].line))) problems.push(`${e.id}: stars cần badge, intro, lowPin, groups (ít nhất 2) và titles cho mỗi nhóm, tie, pin (title, line)`);
+    if (st && onFloor(e) && !acts.every(a => groups.some(g => st.groups[g].includes(a)))) problems.push(`${e.id}: stars.groups chưa có việc ${acts.filter(a => !groups.some(g => st.groups[g].includes(a))).join(', ')} của tầng này`);
+    if (st && cardData && !flags.includes(st.badge)) problems.push(`${e.id}: huy hiệu "${st.badge}" chưa có trong flagsBadges`);
     if (!onFloor(e)) continue;                                       // what follows needs this floor's cards (Giếng thần: tầng Intern only)
     if (e.firstOpen && cardData && !cardData.cards.some(c => c.id === e.firstOpen && isSpecialDay(c) && c.event === e.id)) problems.push(`${e.id}: firstOpen "${e.firstOpen}" phải là lá special_day có event "${e.id}"`);
     const sh = e.shards; if (!sh) continue;
@@ -221,6 +234,7 @@ export function validateEvents(data, cardData, mgData) {
   }
   for (const c of cardData?.cards || []) {
     if (c.event && !ids.has(c.event)) problems.push(`${c.id}: event "${c.event}" không có trong su-kien.json`);
+    if (c.rules?.star && !eventById(c.event)?.stars) problems.push(`${c.id}: rules.star cần stars trong event "${c.event}"`);
     for (const ch of c.choices || []) if (ch.gift && !eventById(c.event)?.giftTables?.[ch.gift]) problems.push(`${c.id}: gift "${ch.gift}" không có trong giftTables của event "${c.event}"`);
   }
   return problems;
@@ -451,7 +465,8 @@ export const isVisit = c => c.type === 'visit';   // a colleague comes to the re
 // Morning draw, in the approved order: due follow-ups, unlocked character events, filter, pacing, weight.
 export function drawCard(s, cards, rng = Math.random) {
   const byId = id => cards.find(c => c.id === id);
-  const due = s.followups.filter(f => f.due <= s.day).sort((a, b) => a.due - b.due);
+  const deckDay = !!rulesToday(s, cards).deck;              // a day with its own deck (Giếng thần, Tiệc tất niên): follow-ups wait for the next real morning
+  const due = deckDay ? [] : s.followups.filter(f => f.due <= s.day).sort((a, b) => a.due - b.due);
   for (const f of due) {
     const c = byId(f.card);
     if (c && !roomOpen(s, c.room)) continue;                // waits in the queue until its room opens
@@ -1004,8 +1019,21 @@ export function moveItem(s, index, x, z, rot = 0) {
 export const canStore = (s, index) => { const p = placedHere(s)[index]; return !!p && hasBox(s) && p.id !== NT.box; };
 export function storeItem(s, index) { if (!canStore(s, index)) return false; placedHere(s).splice(index, 1); return true; }
 
+// Tiệc tất niên (su-kien.json stars, Lily 15/12): at 17:55 of a special day with rules.star, the room votes the star of the year.
+// Pin under lowPin wins over all; otherwise the afternoons of the whole run, counted by group (work, people, canteen): the group done most
+// gives its title, two groups level give "tie" (Lily 15/12: by what the player did most, not Uy tín against Quan hệ, which nearly always lost).
+export function partyStar(s, cards) {
+  const c = s.today.specialId && cardById(cards, s.today.specialId), st = c?.rules?.star && eventById(c.event)?.stars;
+  if (!st || s.today.star) return null;
+  const n = Object.entries(st.groups).map(([g, ids]) => [g, ids.reduce((a, id) => a + (s.counters.actions[id] || 0), 0)]).sort((a, b) => b[1] - a[1]);
+  const k = s.stats.pin < st.lowPin ? 'pin' : n[0][1] === n[1]?.[1] ? 'tie' : n[0][0], t = st.titles[k];
+  s.today.star = k; addFlag(s, st.badge); s.today.notes.push(`${st.intro}: "${t.title}". ${t.line}`);
+  return k;
+}
 // 17:55: the only moment burnout and early dismissal are checked (the afternoon can still save you).
-export function endOfDay(s) {
+// cards (the page and the bots pass them): a special day's 17:55 rules run first (partyStar)
+export function endOfDay(s, cards = null) {
+  if (cards) partyStar(s, cards);
   if (s.week) for (const k of STATS) s.week.low[k] = Math.min(s.week.low[k], s.stats[k]);   // KPI "giữ Pin từ 30" looks at 17:55
   const d = s.today.delta, net = d.xp + d.ut + d.qh;   // the day strip on the share card: g = a day that gained, r = ended with Pin under 20
   if (!s.today.extra) (s.dayLog ||= {})[s.day] = {g: net > 0 ? 1 : 0, r: s.stats.pin < 20 ? 1 : 0};

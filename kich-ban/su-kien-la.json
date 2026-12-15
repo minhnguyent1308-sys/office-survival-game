@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Lá event dùng chung cho cả hai tầng (Lily 14/12, Mùa lễ cuối năm). Mọi trang tải file này cùng cards.json hoặc cards-junior.json (engine.js withSharedCards). Chỉ nhắc người có ở cả hai tầng (anh Tùng, chị Linh, chị Mai, cô Ba), không ghi room; engine.js validateSharedCards kiểm. stage dùng chỗ của bản đồ tầng 1; ở tầng Junior lá hiện trong khung giữa màn hình. Lựa chọn có gift: bốc thêm một món từ giftTables của event trong su-kien.json.",
+  "note": "Lá event dùng chung cho cả hai tầng (Lily 14/12, Mùa lễ cuối năm). Mọi trang tải file này cùng cards.json hoặc cards-junior.json (engine.js withSharedCards). Chỉ nhắc người có ở cả hai tầng (anh Tùng, chị Linh, chị Mai, cô Ba), không ghi room; engine.js validateSharedCards kiểm. stage dùng chỗ của bản đồ tầng 1; ở tầng Junior lá hiện trong khung giữa màn hình. Lựa chọn có gift: bốc thêm một món từ giftTables của event trong su-kien.json. Tiệc tất niên (Lily 15/12): SD_TAT_NIEN là ngày ngoài lịch (firstOpen của mua_le, từ 20/12), bốn lá deck tat_nien là tiết mục buổi sáng (rút ngẫu nhiên một lá). Lá buổi sáng không ghi room mà có stage thì chạy như cảnh giữa buổi (tầng Intern: căng tin; tầng Junior: khung giữa màn hình).",
   "cards": [
     {
       "id": "NOEL_PHAT_QUA",
@@ -253,6 +253,267 @@
           },
           "gift": "qua_noel",
           "comment": "Cô Ba gói bánh bằng hai lớp giấy bạc: \"Để dành tối ăn, đừng cho con mèo.\" Bạn chưa từng kể với cô là bạn nuôi mèo."
+        }
+      ]
+    },
+    {
+      "id": "SD_TAT_NIEN",
+      "title": "Tiệc tất niên",
+      "type": "special_day",
+      "event": "mua_le",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": null,
+      "room": null,
+      "rules": {
+        "deck": "tat_nien",
+        "look": "tat_nien",
+        "shirt": "#c8303b",
+        "star": true,
+        "actions": {
+          "tam_chuyen": {
+            "mult": {
+              "qh": 2,
+              "close": 2
+            }
+          }
+        }
+      },
+      "intro": "08:29, chị Linh cầm micro đứng giữa phòng, sau lưng là băng rôn đỏ còn chưa dán thẳng, cành đào cắm khắp các góc: \"Hôm nay cả công ty nghỉ làm, TẤT NIÊN! Ai cũng có một phiếu bốc thăm, áo đỏ phát ở cửa.\" Cô Ba đã bắc ba nồi lẩu từ sáu giờ sáng.",
+      "choices": [
+        {
+          "label": "Ngồi bàn đầu, sát sân khấu",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 1,
+            "qh": 0
+          },
+          "gift": "boc_tham",
+          "comment": "Bàn đầu nhìn rõ sếp, sếp cũng nhìn rõ bạn. Chị Linh rút phiếu đầu tiên ngay trước mặt bạn."
+        },
+        {
+          "label": "Ngồi bàn cuối, cạnh nồi lẩu",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "gift": "boc_tham",
+          "comment": "Bàn cuối là bàn của những người hiểu chuyện: gần nồi lẩu, xa micro. Phiếu của bạn vẫn được gọi."
+        }
+      ],
+      "note": "Hôm nay là tiệc tất niên: cả tầng treo đèn, ai cũng mặc áo đỏ, Tám chuyện được gấp đôi Quan hệ. Buổi sáng có một tiết mục bất ngờ. Lúc tan làm, cả phòng bình chọn Ngôi sao của năm."
+    },
+    {
+      "id": "TN_VAN_NGHE",
+      "title": "Tiết mục văn nghệ",
+      "type": "normal",
+      "event": "mua_le",
+      "deck": "tat_nien",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "linh",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "canteen_tables",
+        "time": "10:00",
+        "people": [
+          "linh",
+          "tung"
+        ]
+      },
+      "intro": "Chị Linh làm MC, giọng đã khàn từ tiết mục thứ hai: \"Tiết mục tiếp theo, người mới của năm nay!\" Cả phòng quay sang nhìn bạn. Anh Tùng đã cầm sẵn micro thứ hai.",
+      "choices": [
+        {
+          "label": "Lên hát, sống chết có nhau",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "gift": "san_khau",
+          "comment": "Bạn bước lên sân khấu, đèn rọi thẳng vào mặt."
+        },
+        {
+          "label": "Ngồi dưới cổ vũ, đập đũa vào bát",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 1
+          },
+          "comment": "Bạn cổ vũ nhiệt tình đến mức chị Linh mời bạn làm MC năm sau."
+        }
+      ]
+    },
+    {
+      "id": "TN_LY_THU_BA",
+      "title": "Ly thứ ba",
+      "type": "normal",
+      "event": "mua_le",
+      "deck": "tat_nien",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "tung",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "canteen_tables",
+        "time": "11:30",
+        "people": [
+          "tung",
+          "linh"
+        ]
+      },
+      "intro": "Sếp đi một vòng các bàn, dừng ở bàn bạn, rót ly thứ ba: \"Năm nay em thấy công ty thế nào? Nói thật lòng đi, hôm nay tất niên.\" Anh Tùng đá chân bạn dưới gầm bàn.",
+      "choices": [
+        {
+          "label": "Nói thật lòng",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "gift": "that_long",
+          "comment": "Bạn hít một hơi rồi nói hết, kể cả chuyện máy in."
+        },
+        {
+          "label": "Xin phép đổi sang trà đá",
+          "effects": {
+            "xp": 0,
+            "pin": 3,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Sếp cười, rót trà đá cho bạn. Anh Tùng thở phào thay bạn."
+        }
+      ]
+    },
+    {
+      "id": "TN_LAU_CO_BA",
+      "title": "Nồi lẩu của cô Ba",
+      "type": "normal",
+      "event": "mua_le",
+      "deck": "tat_nien",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "coba",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "canteen_tables",
+        "time": "11:00",
+        "people": [
+          "coba",
+          "tung"
+        ]
+      },
+      "intro": "Cô Ba bưng ra nồi lẩu to nhất căng tin, đặt đúng bàn bạn: \"Nồi này cô nấu riêng cho bàn trẻ, đừng để bàn sếp lấy.\" Hai phút sau, bàn sếp cử người sang mượn muôi.",
+      "choices": [
+        {
+          "label": "Giữ nồi, ăn cho bằng được",
+          "effects": {
+            "xp": 0,
+            "pin": 8,
+            "ut": 0,
+            "qh": 0
+          },
+          "comment": "Bạn ăn no đến mức phải nới thắt lưng. Cô Ba gật đầu hài lòng."
+        },
+        {
+          "label": "Bưng cả nồi sang bàn sếp",
+          "effects": {
+            "xp": 0,
+            "pin": -2,
+            "ut": 0,
+            "qh": 2
+          },
+          "qhTarget": "coba",
+          "comment": "Bàn sếp vỗ tay. Cô Ba lườm bạn, rồi lén bưng ra nồi thứ hai."
+        }
+      ]
+    },
+    {
+      "id": "TN_TRO_CHOI",
+      "title": "Ai hiểu công ty nhất",
+      "type": "normal",
+      "event": "mua_le",
+      "deck": "tat_nien",
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weight": 1,
+      "heavy": false,
+      "repeatable": false,
+      "npc": "mai",
+      "room": null,
+      "stage": {
+        "map": "office",
+        "spot": "canteen_tables",
+        "time": "10:30",
+        "people": [
+          "mai",
+          "linh"
+        ]
+      },
+      "intro": "Chị Mai cầm xấp giấy: \"Trò chơi Ai hiểu công ty nhất! Câu một: wifi tầng 1 đổi mật khẩu mấy lần năm nay?\" Phần thưởng là một phiếu bốc thăm nữa.",
+      "choices": [
+        {
+          "label": "Giơ tay: \"Bảy lần ạ, lần cuối là tên con mèo của chị Mai\"",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 0
+          },
+          "gift": "boc_tham",
+          "comment": "Chị Mai nhìn bạn rất lâu rồi đưa phiếu: \"Đúng. Ai nói cho em vậy?\""
+        },
+        {
+          "label": "Nhường bạn mới vào tuần trước trả lời",
+          "effects": {
+            "xp": 0,
+            "pin": 0,
+            "ut": 0,
+            "qh": 2
+          },
+          "comment": "Bạn mới trả lời sai cả năm câu nhưng ai cũng quý bạn hơn một chút."
         }
       ]
     }
