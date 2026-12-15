@@ -5,7 +5,7 @@
 import * as T from 'three';
 
 const PEACH = ['#ff8fb1', '#ffa8c5', '#ff7aa2'], MAI = ['#ffd23f', '#ffc61a'];
-// spots: {area: {x0, x1, z0, z1, back}, banner: [x, y, dz], scrolls: [xLeft, xRight], tables: [[x, z]], tableY,
+// spots: {area: {x0, x1, z0, z1, back}, banner: [x, y, dz], scrolls: [xLeft, xRight], crackers: x (left out: right of the banner; null: none), tables: [[x, z]], tableY,
 //         peach: [[x, z, scale]], mai: [[x, z, scale]], lanterns: [{x0, x1, z0, z1, rows, cols}], corridor: {z, x0, x1}}
 export function look(spots){
   const petals = [], lanterns = [];
@@ -49,7 +49,8 @@ export function look(spots){
     add(new T.BoxGeometry(3.2, .55, .03), tex(1024, 176, k => { frame(k, 1024, 176); k.font = '800 112px "Baloo 2", sans-serif'; k.fillText(`TẤT NIÊN ${year}`, 512, 96); }), bx, by, a.back + bz).castShadow = false;
     const scroll = (x, words) => add(new T.BoxGeometry(.3, 1.3, .02), tex(160, 700, k => { frame(k, 160, 700); k.font = '800 52px "Baloo 2", sans-serif'; words.forEach((w, i) => k.fillText(w, 80, 115 + i * 157)); }), x, 1.55, a.back + bz).castShadow = false;
     if (spots.scrolls) { scroll(spots.scrolls[0], ['Tiền', 'vào', 'như', 'nước']); scroll(spots.scrolls[1], ['KPI', 'đạt', 'trăm', 'phần']); }
-    for (let i = 0; i < 12; i++) add(new T.CylinderGeometry(.03, .03, .1, 8), mat(i % 2 ? '#e8473e' : '#c8303b'), bx + 1.75 + (i % 2) * .05, by + .15 - i * .09, a.back + bz + .03).rotation.z = Math.PI / 2;
+    const cx = spots.crackers === undefined ? bx + 1.75 : spots.crackers;   // null: no firecrackers (tầng 2: the Advent board is right of the banner)
+    if (cx != null) for (let i = 0; i < 12; i++) add(new T.CylinderGeometry(.03, .03, .1, 8), mat(i % 2 ? '#e8473e' : '#c8303b'), cx + (i % 2) * .05, by + .15 - i * .09, a.back + bz + .03).rotation.z = Math.PI / 2;
     // tables: red cloth, a square green cake with its bamboo string, a tray of five fruits, a vase with one peach branch
     const y = spots.tableY ?? .74;
     for (const [x, z] of spots.tables || []) {

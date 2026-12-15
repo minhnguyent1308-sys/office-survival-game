@@ -231,7 +231,7 @@ export const ANCHOR = {kpi:[.1,1.0,15.4], advent:[17.85,2.55,.1], mot1:[25.6,1.6
 export const ADVENT = {x:17.85, y:1.75, z:.06, rot:0};
 // Tiệc tất niên (rules.look tat_nien, Lily 15/12, phương án C + nhiều hoa đào): the party is in the pantry (the Advent board's room);
 // peach trees in the pantry, by the elevator, in khu Junior and on the stairs landing; lanterns over the pantry, the landing and the corridor
-const TAT_NIEN = {area:{x0:14.2, x1:20.8, z0:.2, z1:5.8, back:.06}, banner:[16.2, 2.62, .14], scrolls:[14.45, 19.05], tables:[[17.6, 3.6]],
+const TAT_NIEN = {area:{x0:14.2, x1:20.8, z0:.2, z1:5.8, back:.06}, banner:[15.9, 2.62, .14], scrolls:[14.45, 19.05], crackers:null, tables:[[17.6, 3.6]],
   peach:[[15.0, 4.9, .85], [20.4, 4.3, .8], [20.5, 2.5, .75], [13.5, .8, .85], [7.6, 5.3, .8], [.7, 8.7, .9], [19.3, 8.7, .9], [19.3, 13.0, .9], [27.3, 8.7, .8]], mai:[[16.0, 4.9, .75]],
   lanterns:[{x0:14.2, x1:20.8, z0:1.6, z1:5.8, rows:2, cols:3}, {x0:7.2, x1:13.8, z0:2.4, z1:5.6, rows:1, cols:2}], corridor:{z:7, x0:1.5, x1:27}};
 export const LOOKS = {tat_nien: TN.look(TAT_NIEN)};
