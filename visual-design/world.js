@@ -61,10 +61,59 @@ export const TAG_Y = 1.95;
 /* ---------- Voxel mềm: toon light in 3 steps, and an ink outline (a slightly bigger copy, drawn from the inside) ---------- */
 const TOON = (() => { const t = new T.DataTexture(new Uint8Array([115, 190, 255]), 3, 1, T.RedFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();
 const INK = new T.MeshBasicMaterial({color:P.ink, side:T.BackSide});
-const OUTLINE = .022;   // outline width, in a person's own units (before BODY_SCALE)
+const OUTLINE = .03;    // outline width, in a person's own units (before BODY_SCALE); voxel mực: as bold as the furniture's line
 function outlineOf(geos){ const g = mergeGeometries(geos), p = g.attributes.position, n = g.attributes.normal;
   for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i)*OUTLINE, p.getY(i) + n.getY(i)*OUTLINE, p.getZ(i) + n.getZ(i)*OUTLINE);
   const m = new T.Mesh(g, INK); m.castShadow = m.receiveShadow = false; m.userData.outline = true; return m; }
+
+/* ---------- Phong cách "voxel mực" (thử nghiệm, Lily 15/12, từ mockup voxel): mọi đồ đạc cũng có viền mực và ánh sáng toon 3 bậc như nhân vật ----------
+   inkScene(scene, {movers}) once the map is built, then ink.update() each frame before render.
+   1) Every MeshStandardMaterial in the scene becomes a MeshToonMaterial (same colour, texture, glow): flat illustrated light, and cheaper than PBR.
+   2) Outlines: one ink "hull" per static piece (its box, a little bigger, drawn from the inside), all merged into ONE mesh = one extra draw call,
+      so phones pay almost nothing. The merged mesh is rebuilt only when something is shown or hidden (a room opens, a day's decor).
+   movers (doors that slide) get their own small hull as a child, so it follows them. Characters already carry their own outline. */
+export const INK_W = .04;   // furniture line width in tiles: about 1.5 px at the default zoom, bolder when zoomed in
+function hullOf(m, w, flat = false){   // the mesh's own box (local space), grown by w on every side; a ball keeps its shape, just bigger
+  const g = m.geometry; g.boundingBox || g.computeBoundingBox(); const bb = g.boundingBox, sz = new T.Vector3(), c = new T.Vector3(); bb.getSize(sz); bb.getCenter(c);
+  const sc = m.getWorldScale(new T.Vector3()), k = new T.Vector3(w / (sc.x || 1), w / (sc.y || 1), w / (sc.z || 1));
+  let h;
+  if (/Icosahedron|Sphere|Cylinder/.test(g.type)) { h = g.clone().deleteAttribute('uv'); h.deleteAttribute('normal'); h.translate(-c.x, -c.y, -c.z); h.scale(1 + 2*k.x/(sz.x || 1), 1 + 2*k.y/(sz.y || 1), 1 + 2*k.z/(sz.z || 1)); h.translate(c.x, c.y, c.z); }
+  else { const top = flat ? -.015 : k.y;   // the floor slab: its line stops just under the top face (else it shows at every seam between rooms)
+    h = new T.BoxGeometry(sz.x + 2*k.x, sz.y + k.y + top, sz.z + 2*k.z); h.deleteAttribute('uv'); h.deleteAttribute('normal'); h.translate(c.x, c.y + (top - k.y)/2, c.z); }
+  return h.index ? h.toNonIndexed() : h;
+}
+const toonOf = new WeakMap();
+function toonMat(m){
+  if (!m || !m.isMeshStandardMaterial || m.transparent) return m;   // glass stays glass
+  let t = toonOf.get(m); if (t) return t;
+  t = new T.MeshToonMaterial({color:m.color, map:m.map, emissive:m.emissive, emissiveIntensity:m.emissiveIntensity, emissiveMap:m.emissiveMap, gradientMap:TOON, side:m.side});
+  toonOf.set(m, t); return t;
+}
+export function inkScene(scene, {movers = []} = {}){
+  const moving = new Set(movers), list = [], ink = new T.Mesh(new T.BufferGeometry(), INK);
+  ink.castShadow = ink.receiveShadow = false; ink.userData.outline = true; ink.frustumCulled = false; ink.raycast = () => {};
+  const skip = o => { for (let p = o; p; p = p.parent) if (p.userData.char || p.userData.outline) return true; return false; };
+  scene.updateMatrixWorld(true);
+  scene.traverse(m => {
+    if (!m.isMesh || skip(m)) return;
+    m.material = Array.isArray(m.material) ? m.material.map(toonMat) : toonMat(m.material);
+    const mats = [m.material].flat(); if (mats.some(x => x.transparent)) return;   // no line round glass
+    if (!m.geometry?.attributes?.position) return;
+    if (moving.has(m)) { const h = new T.Mesh(hullOf(m, INK_W), INK); h.userData.outline = true; h.raycast = () => {}; m.add(h); return; }
+    const h = hullOf(m, INK_W, !!m.userData.floor); h.applyMatrix4(m.matrixWorld); list.push({m, h});
+  });
+  scene.add(ink);
+  const shownNow = m => { for (let p = m; p; p = p.parent) if (!p.visible) return false; return true; };
+  let sig = '';
+  function update(){
+    let s = ''; for (const e of list) s += shownNow(e.m) ? '1' : '0';
+    if (s === sig) return; sig = s;
+    const geos = list.filter((e, i) => s[i] === '1').map(e => e.h);
+    ink.geometry.dispose(); ink.geometry = geos.length ? mergeGeometries(geos) : new T.BufferGeometry();
+  }
+  update();
+  return {update, mesh:ink};
+}
 
 /* ---------- Builders + characters, bound to one scene ---------- */
 export function makeKit(scene){
@@ -110,7 +159,7 @@ export function makeKit(scene){
                      glasses=null, sunglasses=false, mustache=false, headphones=null, scarf=null, apron=false, clip=null, blush=false, scale=[1,1,1],
                      bow=null, sparkle=false, collar=null, skirt=null, starClip=null,
                      eyeColor='#5a3a24', mood='thuong'}={}){
-    const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map();
+    const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map(); g.userData.char = true;
     // b(x, y, z, w, h, d): a box centred on x/z, sitting on y, inside `parent`; drawn when that parent is flushed.
     // Blocks at least .05 thick get the outline; flat face details (eyes, mouth, badge) do not, so a face stays clean
     const b = (x, y, z, w, h, d, c, parent=g, rot=0) => { const geo = voxel(w, h, d); if (rot) geo.rotateZ(rot); geo.translate(x, y + h/2, z);

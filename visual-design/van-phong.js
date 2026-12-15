@@ -58,10 +58,10 @@ const cam = new T.OrthographicCamera(-1,1,1,-1,0.1,200);
 const camOffset = new T.Vector3(20, 19, 20);
 const CENTER = new T.Vector3(F.CENTER[0], 0, F.CENTER[1]);
 const camTarget = CENTER.clone();
-const hemi = new T.HemisphereLight('#ffffff', '#c9b89b', 1.6); scene.add(hemi);
-const sun = new T.DirectionalLight('#fff5e3', 2.15);
+const hemi = new T.HemisphereLight('#fff8ec', '#b9a17e', 1.05); scene.add(hemi);   // voxel mực: less fill, a stronger warm sun, so the toon steps and the shadows read
+const sun = new T.DirectionalLight('#ffeccc', 2.6);
 sun.position.set(W/2 + 8, 18, D/2 - 6); sun.target.position.set(W/2, 0, D/2); scene.add(sun.target);
-sun.castShadow = true; sun.shadow.mapSize.setScalar(Wd.shadowSize(2048)); sun.shadow.bias = -0.0006;
+sun.castShadow = true; sun.shadow.mapSize.setScalar(Wd.shadowSize(2048)); sun.shadow.bias = -0.0006; sun.shadow.normalBias = .1;    // toon light shows shadow acne (fine stripes on walls) without the normal bias
 Object.assign(sun.shadow.camera, {left:-21, right:21, top:21, bottom:-21, near:1, far:80}); scene.add(sun);
 
 /* ---------- Builders: one helper for every prop, shared with every map (world.js) ---------- */
@@ -1443,6 +1443,7 @@ function resize(){
 }
 addEventListener('resize', resize); resize();
 cam.zoom = zoom.level; cam.updateProjectionMatrix();   // the zoom kept from the last scene, from the first frame
+const ink = Wd.inkScene(scene, {movers:[doorL, doorR]});   // phong cách voxel mực (world.js): toon light + ink lines on the furniture too
 let nearId = null, t0 = performance.now(), lastRoom = null, elapsed = 0, evIdle = 0;
 const INTRO_S = 10; // the desk label shows (bouncing) for the first 10 s, then behaves like every other spot
 const v3 = new T.Vector3();
@@ -1515,7 +1516,7 @@ function tick(now){
   }
   leaveBtn.hidden = !(S.part === 'evening' && sheet.hidden && modalWrap.hidden && collEl.hidden);
   animateLook(performance.now() / 1000);
-  if (!opening) renderer.render(scene, cam);                                  // an opening screen covers the floor
+  if (!opening) { ink.update(); renderer.render(scene, cam); }                                  // an opening screen covers the floor
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
