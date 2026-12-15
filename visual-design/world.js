@@ -61,59 +61,10 @@ export const TAG_Y = 1.95;
 /* ---------- Voxel mềm: toon light in 3 steps, and an ink outline (a slightly bigger copy, drawn from the inside) ---------- */
 const TOON = (() => { const t = new T.DataTexture(new Uint8Array([115, 190, 255]), 3, 1, T.RedFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();
 const INK = new T.MeshBasicMaterial({color:P.ink, side:T.BackSide});
-const OUTLINE = .03;    // outline width, in a person's own units (before BODY_SCALE); voxel mực: as bold as the furniture's line
+const OUTLINE = .03;    // outline width, in a person's own units (before BODY_SCALE); bảng nhân vật 15/12: nét viền đậm hơn
 function outlineOf(geos){ const g = mergeGeometries(geos), p = g.attributes.position, n = g.attributes.normal;
   for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i)*OUTLINE, p.getY(i) + n.getY(i)*OUTLINE, p.getZ(i) + n.getZ(i)*OUTLINE);
   const m = new T.Mesh(g, INK); m.castShadow = m.receiveShadow = false; m.userData.outline = true; return m; }
-
-/* ---------- Phong cách "voxel mực" (thử nghiệm, Lily 15/12, từ mockup voxel): mọi đồ đạc cũng có viền mực và ánh sáng toon 3 bậc như nhân vật ----------
-   inkScene(scene, {movers}) once the map is built, then ink.update() each frame before render.
-   1) Every MeshStandardMaterial in the scene becomes a MeshToonMaterial (same colour, texture, glow): flat illustrated light, and cheaper than PBR.
-   2) Outlines: one ink "hull" per static piece (its box, a little bigger, drawn from the inside), all merged into ONE mesh = one extra draw call,
-      so phones pay almost nothing. The merged mesh is rebuilt only when something is shown or hidden (a room opens, a day's decor).
-   movers (doors that slide) get their own small hull as a child, so it follows them. Characters already carry their own outline. */
-export const INK_W = .04;   // furniture line width in tiles: about 1.5 px at the default zoom, bolder when zoomed in
-function hullOf(m, w, flat = false){   // the mesh's own box (local space), grown by w on every side; a ball keeps its shape, just bigger
-  const g = m.geometry; g.boundingBox || g.computeBoundingBox(); const bb = g.boundingBox, sz = new T.Vector3(), c = new T.Vector3(); bb.getSize(sz); bb.getCenter(c);
-  const sc = m.getWorldScale(new T.Vector3()), k = new T.Vector3(w / (sc.x || 1), w / (sc.y || 1), w / (sc.z || 1));
-  let h;
-  if (/Icosahedron|Sphere|Cylinder/.test(g.type)) { h = g.clone().deleteAttribute('uv'); h.deleteAttribute('normal'); h.translate(-c.x, -c.y, -c.z); h.scale(1 + 2*k.x/(sz.x || 1), 1 + 2*k.y/(sz.y || 1), 1 + 2*k.z/(sz.z || 1)); h.translate(c.x, c.y, c.z); }
-  else { const top = flat ? -.015 : k.y;   // the floor slab: its line stops just under the top face (else it shows at every seam between rooms)
-    h = new T.BoxGeometry(sz.x + 2*k.x, sz.y + k.y + top, sz.z + 2*k.z); h.deleteAttribute('uv'); h.deleteAttribute('normal'); h.translate(c.x, c.y + (top - k.y)/2, c.z); }
-  return h.index ? h.toNonIndexed() : h;
-}
-const toonOf = new WeakMap();
-function toonMat(m){
-  if (!m || !m.isMeshStandardMaterial || m.transparent) return m;   // glass stays glass
-  let t = toonOf.get(m); if (t) return t;
-  t = new T.MeshToonMaterial({color:m.color, map:m.map, emissive:m.emissive, emissiveIntensity:m.emissiveIntensity, emissiveMap:m.emissiveMap, gradientMap:TOON, side:m.side});
-  toonOf.set(m, t); return t;
-}
-export function inkScene(scene, {movers = []} = {}){
-  const moving = new Set(movers), list = [], ink = new T.Mesh(new T.BufferGeometry(), INK);
-  ink.castShadow = ink.receiveShadow = false; ink.userData.outline = true; ink.frustumCulled = false; ink.raycast = () => {};
-  const skip = o => { for (let p = o; p; p = p.parent) if (p.userData.char || p.userData.outline) return true; return false; };
-  scene.updateMatrixWorld(true);
-  scene.traverse(m => {
-    if (!m.isMesh || skip(m)) return;
-    m.material = Array.isArray(m.material) ? m.material.map(toonMat) : toonMat(m.material);
-    const mats = [m.material].flat(); if (mats.some(x => x.transparent)) return;   // no line round glass
-    if (!m.geometry?.attributes?.position) return;
-    if (moving.has(m)) { const h = new T.Mesh(hullOf(m, INK_W), INK); h.userData.outline = true; h.raycast = () => {}; m.add(h); return; }
-    const h = hullOf(m, INK_W, !!m.userData.floor); h.applyMatrix4(m.matrixWorld); list.push({m, h});
-  });
-  scene.add(ink);
-  const shownNow = m => { for (let p = m; p; p = p.parent) if (!p.visible) return false; return true; };
-  let sig = '';
-  function update(){
-    let s = ''; for (const e of list) s += shownNow(e.m) ? '1' : '0';
-    if (s === sig) return; sig = s;
-    const geos = list.filter((e, i) => s[i] === '1').map(e => e.h);
-    ink.geometry.dispose(); ink.geometry = geos.length ? mergeGeometries(geos) : new T.BufferGeometry();
-  }
-  update();
-  return {update, mesh:ink};
-}
 
 /* ---------- Builders + characters, bound to one scene ---------- */
 export function makeKit(scene){
@@ -157,9 +108,9 @@ export function makeKit(scene){
   const shade = (hex, k) => '#' + new T.Color(hex).multiplyScalar(k).getHexString();
   function makeChar({hair=P.hair, shirt=P.shirt, pants=P.pants, tie=null, lanyard=false, style='short', bag=false, chefHat=false, helmet=null,
                      glasses=null, sunglasses=false, mustache=false, headphones=null, scarf=null, apron=false, clip=null, blush=false, scale=[1,1,1],
-                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null,
+                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null, belly=null, tieBand=null,
                      eyeColor='#5a3a24', mood='thuong'}={}){
-    const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map(); g.userData.char = true;
+    const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map();
     // b(x, y, z, w, h, d): a box centred on x/z, sitting on y, inside `parent`; drawn when that parent is flushed.
     // Blocks at least .05 thick get the outline; flat face details (eyes, mouth, badge) do not, so a face stays clean
     const b = (x, y, z, w, h, d, c, parent=g, rot=0) => { const geo = voxel(w, h, d); if (rot) geo.rotateZ(rot); geo.translate(x, y + h/2, z);
@@ -189,7 +140,9 @@ export function makeKit(scene){
       if (bow) { [-1, 1].forEach(s => b(s*.07, .7, .21, .1, .08, .03, bow)); b(0, .7, .22, .05, .06, .03, shade(bow, .8)); } }
     if (lanyard) { b(0, .5, .19, .14, .16, .02, P.blue); b(0, .54, .19, .08, .06, .025, P.paper); [-.08, .08].forEach(x => b(x, .66, .185, .04, .2, .02, P.red)); }
     if (tie) { b(0, .5, .185, .1, .34, .02, tie); b(0, .78, .185, .14, .07, .025, tie); }
-    if (apron) { b(0, .3, .19, .5, .52, .02, '#f2efe6'); b(0, .52, .2, .22, .1, .02, P.red); }
+    if (apron) { const ap = typeof apron === 'string' ? apron : '#f2efe6';   // a colour: cô Ba's brown canteen apron (bảng nhân vật 15/12)
+      b(0, .3, .19, .5, .52, .02, ap); b(0, .52, .2, .22, .1, .02, typeof apron === 'string' ? shade(ap, .75) : P.red); }
+    if (belly) b(0, HIP - .04, .2, .44, .38, .12, belly);                                  // chị Hiền, đang mang bầu: the dress rounds out in front
     if (scarf) { b(0, .8, 0, .66, .1, .42, scarf); b(.14, .58, .2, .1, .24, .04, scarf); }
 
     // head: one big cube; face on +z
@@ -242,7 +195,7 @@ export function makeKit(scene){
             b(s*(hw/2 + .24), hh - .3, -.12, .2, .26, .24, hair, Hg); b(s*(hw/2 + .32), .2, -.12, .2, .36, .22, hair, Hg);               // spring out, then fall
             b(s*(hw/2 + .3), .06, -.1, .16, .16, .18, shade(hair, 1.2), Hg);
             if (bow) { b(x, hh - .12, 0, .1, .1, .08, shade(bow, .8), Hg); [-1, 1].forEach(t => b(x, hh - .14 + .02*t, t*.13, .1, .22, .16, bow, Hg)); } }); }
-        if (st === 'ponytail') { sides(.36, .7); b(0, .1, -fz - .14, .2, .5, .2, hair, Hg); b(0, .56, -fz - .1, .14, .1, .14, P.yellow, Hg); fringe(); }
+        if (st === 'ponytail') { sides(.36, .7); b(0, .1, -fz - .14, .2, .5, .2, hair, Hg); b(0, .56, -fz - .1, .14, .1, .14, tieBand || P.yellow, Hg); fringe(); }
       }
       flush(Hg); };
     parts.setHair(helmet ? 'none' : style);                                              // hair stays under the helmet
@@ -463,18 +416,20 @@ export const NPC_LOOKS = {
   tuan: {shirt:'#d8e4f5', pants:'#2b2f3a', tie:P.red, hair:'#5a5a5a', style:'bald', mustache:true, scale:[1.1,1.02,1.1]},
   mai: {shirt:'#7a5cc2', hair:'#3a2418', pants:'#2b2f3a', style:'bob', clip:'#ff8fb1', blush:true},
   hang: {shirt:'#f6c9d0', hair:'#5a3322', style:'bun', glasses:P.red, blush:true, scale:[.95,.93,.95]},
-  linh: {shirt:'#cfe8d6', hair:'#1f1a17', pants:'#4a3b52', style:'ponytail', scarf:P.yellow, blush:true},
+  linh: {shirt:'#2f7f86', collar:'#ffffff', hair:'#6b3a22', pants:'#2f3542', style:'long', blush:true},   // phong trào: teal blazer, long brown hair (bảng nhân vật 15/12)
   minh: {shirt:'#fbe7b0', hair:'#2b1d16', pants:'#2f4a3a', style:'spiky', headphones:'#e8505b', scale:[1,1.08,1]},
-  tung: {shirt:'#b9dcf2', hair:'#3b2a1e', pants:'#3a3f55', style:'curly', lanyard:true, glasses:'#222'},
+  tung: {shirt:'#e3d3b4', hair:'#3b2a1e', pants:'#55545a', style:'curly', lanyard:true, glasses:'#2a2230'},   // Junior kỳ cựu: beige shirt, grey trousers (bảng nhân vật 15/12)
   // tầng Junior (cards-junior.json): same body, own signature each, none with the player's white shirt and lanyard (Na is the intern: lanyard, pink shirt)
-  vy:   {shirt:'#3d5a80', pants:'#2b2f3a', hair:'#1f1a17', style:'long', glasses:'#7a5cc2'},
-  // Na (Lily 14/12): playful and cute, still dressed for the office: high twin tails with pink bows, star clip, shiny eyes, round collar, lavender A-line skirt
-  na:   {shirt:'#ffd6e6', pants:'#4a3b52', skirt:'#b9a6e8', collar:'#ffffff', bow:'#ff7aa8', hair:'#3b2a1e', style:'twintails', starClip:P.yellow, sparkle:true, lanyard:true, blush:true, scale:[.95,.92,.95]},
-  khoa: {shirt:'#dfe7ef', pants:'#2f3542', tie:P.blue, hair:'#2b1d16', style:'short', glasses:'#7e8895'},
-  thao: {shirt:'#c9e4de', pants:'#4a3b52', hair:'#5a3322', style:'bun', glasses:'#2f3542', scarf:P.red},
-  hien: {shirt:'#f7c8a0', pants:'#3a4660', hair:'#3a2418', style:'long', blush:true},
+  /* Bảng nhân vật Lily gửi 15/12 ("Danh sách tất cả nhân vật"): each person's clothes, hair and accessories follow the sheet; the body stays the same */
+  vy:   {shirt:'#3f6696', collar:'#ffffff', pants:'#2b2f3a', hair:'#1f1a17', style:'long', glasses:'#2a2230'},                         // trưởng nhóm OKR: blue blazer, white shirt, dark glasses
+  // Na: beige cardigan, white collar, dark plaid skirt, high ponytail with a pink scrunchie, pink hair clip, intern lanyard
+  na:   {shirt:'#ead7b2', pants:'#3e4656', skirt:'#3e4656', collar:'#ffffff', hair:'#5a3322', style:'ponytail', tieBand:'#ff8fb1', clip:'#ff7aa8', sparkle:true, lanyard:true, blush:true, scale:[.95,.92,.95]},
+  khoa: {shirt:'#3f9a52', scarf:'#33803f', pants:'#2f3542', hair:'#1f1a17', style:'spiky', headphones:'#3a3f4a'},                      // đồng nghiệp Excel: green hoodie, black headphones
+  thao: {shirt:'#e8b84a', pants:'#2f3542', skirt:'#2f3542', hair:'#6b3a22', style:'bob', lanyard:true},                                 // nhân sự HR: mustard blouse, black skirt, lanyard
+  hien: {shirt:'#f2b3a6', pants:'#3a4660', skirt:'#f6dccb', belly:'#f6dccb', hair:'#8a4a2a', style:'long', blush:true},                 // nghỉ thai sản: pink cardigan over a cream dress
   // people who only appear in staged events (engine.js EXTRA_PEOPLE): same body, own colours (Lily 15/11)
-  sep_tong: {shirt:'#2f3542', pants:'#2f3542', tie:'#e3b23c', hair:'#d9d9d9', style:'short', glasses:'#222', scale:[1.08,1.05,1.08]},
+  sep_tong: {shirt:'#2a2a30', pants:'#2a2a30', tie:'#4a4f5c', collar:'#ffffff', hair:'#8a8a8a', style:'short', scale:[1.08,1.05,1.08]},   // black suit, white shirt, grey hair (bảng nhân vật 15/12)
+  co_ba: {shirt:'#f3e7d3', pants:'#4a3b32', apron:'#8a5a36', hair:'#3a2418', style:'bun', blush:true, scale:[1.08,1,1.08]},   // căng tin: cream top, brown apron, hair in a bun (bảng nhân vật 15/12)
   chu_tro:  {shirt:'#e9a6a6', pants:'#6b4a3a', hair:'#6b6b6b', style:'bun', blush:true, scale:[1.05,.95,1.05]},
   shipper:  {shirt:'#2fb36b', pants:'#2b2f3a', hair:'#2b1d16', style:'short', bag:true},
   hang_xom: {shirt:'#f2c14e', pants:'#3a4660', hair:'#1f1a17', style:'spiky', headphones:'#3c83ec'},
@@ -490,7 +445,8 @@ export const LOOKS = {
 };
 const pick = (list, id) => list.find(o => o.id === id) || list[0];
 // makeChar options for a look; base = what the page dresses you in (pyjamas at home)
-export const playerLook = (look = {}, base = {}) => ({lanyard:true, ...base, style:pick(LOOKS.hair, look.hair).id, blush:pick(LOOKS.hair, look.hair).id === 'long', hair:pick(LOOKS.color, look.color).hex, ...pick(LOOKS.extra, look.extra).set});
+export const PLAYER_SHIRT = '#a9d3a0';   // Nam on the character sheet (15/12): light green shirt; a dark green tie with short hair
+export const playerLook = (look = {}, base = {}) => ({lanyard:true, shirt:PLAYER_SHIRT, ...(pick(LOOKS.hair, look.hair).id === 'short' ? {tie:'#2f6b3a'} : {}), ...base, style:pick(LOOKS.hair, look.hair).id, blush:pick(LOOKS.hair, look.hair).id === 'long', hair:pick(LOOKS.color, look.color).hex, ...pick(LOOKS.extra, look.extra).set});
 
 export const HOME_QUOTES = [
   "Xe buýt đông, nhưng ít ra không ai giao việc trên xe.",

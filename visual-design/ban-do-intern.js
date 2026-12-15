@@ -140,7 +140,7 @@ export const NPCS = { // each person gets one signature look so the player can t
   linh:   {at:[5.4, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.linh, runs:['intern']},   // moved up to tầng 2 with you
   minh:   {at:[8.8, 15.85], rot:Math.PI, look:Wd.NPC_LOOKS.minh},
   tung:   {at:[6.2, 11.95], rot:Math.PI, look:Wd.NPC_LOOKS.tung, runs:['intern']},
-  chef:   {at:[20.0, 8.5],  rot:0,       look:{shirt:'#ffffff', pants:'#4a4a4a', chefHat:true, apron:true, style:'short', hair:'#6b6b6b', blush:true, scale:[1.08,1,1.08]}},
+  chef:   {at:[20.0, 8.5],  rot:0,       look:Wd.NPC_LOOKS.co_ba},
   letan:  {at:[15.75, 2.15], rot:0,      look:Wd.NPC_LOOKS.mai},
 };
 // tầng 1 in a Junior run (Lily 11/12): chị Linh and anh Tùng moved up, Phòng Intern is closed, so people of other departments fill the floor.
