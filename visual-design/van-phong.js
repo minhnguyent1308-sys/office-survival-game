@@ -69,7 +69,7 @@ const kit = Wd.makeKit(scene), {mat, charMat, makeChar, tagHot, blockers, hotMes
 
 /* ---------- The map: walls, rooms, furniture (the floor's module), built from the shared office kit (world.js) ---------- */
 const office = Wd.makeOffice(scene, kit, F.LOOK);   // the floor's own colours (ban-do-*.js LOOK), none = the shared palette
-const {doors:[doorL, doorR], seats:SEATS} = F.build({...kit, ...office, scene});
+const {doors:[doorL, doorR], seats:SEATS, underAdvent:UNDER_ADVENT = []} = F.build({...kit, ...office, scene});
 const OUTSIDE = KC.buildOutside({...kit, ...Wd.makeOffice(scene, kit), scene});   // ending scenes that leave the building (quê, công ty mới): one set, beside every floor, in the shared palette (not the floor's LOOK)
 const GATES = office.gates;           // rooms that open later: their barriers
 const doorX = [doorL.position.x, doorR.position.x];
@@ -230,7 +230,8 @@ function paintAdvent(){
       const d = add(big ? .2 : .18, big ? .2 : .17, .03, ADVENT_COLOR.locked, -.6 + c * .24, .27 - r * .22, .035); d.userData.hot = 'advent'; hotMeshes.push(d); adventDoors.push(d); }
     g.position.set(A.x, A.y, A.z); g.rotation.y = A.rot || 0; scene.add(g); adventMesh = g;
   }
-  adventMesh.visible = !!b; if (!b) return;
+  adventMesh.visible = !!b; UNDER_ADVENT.forEach(o => { o.visible = !b; });   // the map's decor on that wall (ban-do-*.js underAdvent) steps aside while the board hangs
+  if (!b) return;
   b.boxes.forEach((x, i) => { adventDoors[i].material = mat(x.last && x.state === 'locked' ? '#1f9d5a' : ADVENT_COLOR[x.state]); });
 }
 // Bảng KPI (Lily 13/12): the week's list on the wall of the floor's main room, in the Sổ tay's rows

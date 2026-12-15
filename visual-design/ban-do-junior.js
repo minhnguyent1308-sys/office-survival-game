@@ -119,8 +119,8 @@ export function build(k){
   for (let i = 0; i < 6; i++) box(24.2, 9.6 + i * .9, 0, 3.4, .9, .6 - i * .1, CEMENT[i % 2], {round:0, block:true});   // steps, lower towards the front
   box(24.05, 9.6, 0, .08, 5.4, 1.0, P.metalDark, {round:.02});
   box(22.6, 16.2, 0, 1.2, .5, .45, P.wood, {block:true});                  // a bench on the landing
-  decor(k);
-  return {doors:[doorL, doorR], seats};
+  const underAdvent = decor(k);
+  return {doors:[doorL, doorR], seats, underAdvent};
 }
 
 /* ---------- Cửa sổ, bảng đen, cây xanh, hoa, giá sách, góc tiếp khách, góc cạnh bàn bạn (Lily 13/12): only on free ground (walls, wall tops, corners, desk tops, dead corners);
@@ -148,8 +148,8 @@ function decor(k){
   trough(0, 8, 7); trough(13, 8, 20); trough(22, 8, W); trough(18, 6, 21);
   // tall plants in the corners
   put('cayLon', [.6, .6], .25, 8.3, 0, 0, true); put('cayLon', [.6, .6], 18.8, 8.25, 0, 0, true); put('cayLon', [.6, .6], 27.3, 16.9, 0, 0, true);
-  // trailing plants on the back wall (landing, pantry)
-  put('keCayRu', [1.2, .3], 12.7, .25); put('keCayRu', [1.2, .3], 17.6, .25);
+  // trailing plants on the back wall (landing, pantry). The pantry one hangs where Lịch Advent goes (ADVENT): van-phong.js hides it while the board is up (Lily 15/12)
+  put('keCayRu', [1.2, .3], 12.7, .25); const pantryPlants = put('keCayRu', [1.2, .3], 17.6, .25);
   // beside your desk (Lily 13/12, "cạnh bàn main đỡ trống"): a low drawer cabinet with the printer on it, a tall plant, a rattan basket with a blanket (for the long afternoons)
   box(2.3, 10.55, 0, .8, .8, .68, C.woodDark, {block:true}); box(2.28, 10.53, .68, .84, .84, .04, C.wood, {round:0});
   [.18, .4].forEach(y => box(2.32, 11.35, y, .76, .01, .03, '#9aa3ad', {round:0, cast:false}));                    // drawer lines
@@ -177,6 +177,7 @@ function decor(k){
   // the floor's name in light (only the looks with a neon)
   { const g = mat(L.neon, {emissive:L.neon, emissiveIntensity:1.2});
     for (const [x, w, y, h] of [[7.5, 2.4, 1.52, .05], [7.5, 2.4, 2.36, .05], [7.5, .05, 1.52, .89], [9.85, .05, 1.52, .89]]) box(x, .03, y, w, .03, h, null, {round:0, cast:false, material:g}); }
+  return [pantryPlants.g];   // what Lịch Advent covers: hidden while it hangs (build → underAdvent)
 }
 
 /* ---------- People ---------- */
