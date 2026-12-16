@@ -1,0 +1,143 @@
+/* Thẻ nhân viên + dock đồ nghề (Lily 15/12, the-nhan-vien.js): một HUD cho tầng Intern, tầng Junior, phòng trọ, quán trà sữa.
+   Cùng hệ thiết kế với popup: giấy kem, viền mực 2px, bóng cứng, Baloo 2. Nạp sau dien-thoai.css.
+   --the-l/--the-w/--the-b (thẻ) và --dock-h/--dock-w (dock): the-nhan-vien.js đo và ghi vào :root. */
+.hud.tr,.hud.br{display:none!important}          /* các nút cũ vẫn ở trong trang (mã game bấm, ẩn, nhấp nháy chúng), dock hiện thay */
+.hud.tl{display:none}
+.hud.tl .stats,#day-line,#who-line{display:none}  /* thẻ đầy đủ: các dòng chữ còn lại; ngày, tên, chỉ số đã ở trên thẻ */
+body.the-mo .hud.tl{display:flex;top:calc(var(--the-b) + 6px);left:var(--the-l);width:var(--the-w);z-index:6}
+body.the-mo .where{width:100%;box-sizing:border-box;padding:10px 12px 6px}
+body.the-mo .where > *{max-width:none}
+body.the-mo .where::after{content:"▴ Thu gọn";text-align:center;color:var(--muted);font-size:11px;padding-top:4px;margin-top:4px;border-top:1px solid var(--rule)}
+
+/* ---------- Thẻ nhân viên ---------- */
+/* --p: phần trăm của chỉ số; khai báo kiểu để màu trong ô dâng dần lên khi điểm đổi (Lily 16/12: không vạch mốc, chỉ màu đầy dần) */
+@property --p{syntax:'<percentage>';inherits:true;initial-value:0%}
+.hud.the{top:env(safe-area-inset-top,0px);left:max(16px,env(safe-area-inset-left,0px));width:252px;flex-direction:column;align-items:stretch;gap:10px;z-index:5}
+.the-day{position:absolute;top:-2px;left:50%;width:28px;height:40px;margin-left:-14px;z-index:2;pointer-events:none}
+.the-day svg{display:block;width:100%;height:100%}
+.the-card{position:relative;margin-top:30px;display:grid;grid-template-columns:80px 1fr;gap:8px 12px;padding:14px 12px 16px;text-align:left;cursor:pointer;
+  font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+.the-card::before{content:"";position:absolute;inset:-2px;z-index:-1;background:#f3e8d6;border:2px solid var(--ink);border-radius:14px;transform:rotate(-3deg) translate(-4px,2px)}
+.the-card:focus-visible,.the-note:focus-visible,.dock-o:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.the-ev{position:absolute;top:-10px;left:-8px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:rotate(-6deg);
+  font:800 10px/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--pin);border:2px solid var(--ink);border-radius:6px;padding:4px 7px 2px}
+.the-anh{display:grid;background:#dceef6;border:2px solid var(--ink);border-radius:8px;overflow:hidden;align-self:start}
+.the-anh img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.the-anh img:not([src]){visibility:hidden}
+.the-ten{font:800 12px/1 var(--font-display);text-transform:uppercase;text-align:center;background:var(--paper);border-top:2px solid var(--ink);padding:4px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.the-ten:empty{display:none}
+.the-ben{display:grid;justify-items:start;align-content:start;gap:8px}
+.the-tem{font:800 15px/1 var(--font-display);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+  border:2px solid currentColor;border-radius:5px;padding:4px 8px 2px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px currentColor;transform:rotate(-4deg)}
+.the-tem:empty{display:none}
+.the-tem[data-rank="junior"]{color:var(--xp)}
+.the-lich{position:relative;display:grid;justify-items:center;width:64px;background:var(--paper);border:2px solid var(--ink);border-radius:8px;box-shadow:0 2px 0 var(--ink);overflow:hidden}
+.the-lich i{justify-self:stretch;text-align:center;font:800 10px/1 var(--font-display);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--accent);border-bottom:2px solid var(--ink);padding:5px 0 3px}
+.the-lich b{font:800 26px/1 var(--font-display);font-variant-numeric:tabular-nums;padding-top:5px}
+.the-lich small{font:600 10px/1 var(--font-body);color:var(--muted);padding:0 0 5px}
+.the-lich small:empty{padding-bottom:4px}
+.the-st{grid-column:1/-1;display:grid;gap:5px}
+.the-s{position:relative;display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:7px;padding:3px 10px 3px 6px;border:1.5px solid var(--rule);border-radius:999px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,#fffdf8) var(--p),#f6eedf var(--p));font:600 12px/1.2 var(--font-body);transition:--p .8s ease-out}
+.the-s .ico{width:20px;height:20px}
+.the-s b{font:800 14px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.the-s.warn{border-color:var(--accent);animation:flash 1s steps(2) infinite}
+.the-s.dim{opacity:.35}                                          /* hướng dẫn chơi đang nói về một chỉ số */
+.the-gio{position:absolute;right:12px;bottom:-11px;font:800 11px/1 var(--font-display);color:var(--paper);background:var(--ink);border-radius:999px;padding:5px 9px 3px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.the-gio:empty{display:none}
+
+/* Giấy nhớ: mục tiêu, ghim đỏ, góc gấp */
+.the-note{position:relative;margin:6px 6px 0 4px;display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;text-align:left;cursor:pointer;color:var(--ink);
+  background:#fde58a;border:2px solid var(--ink);border-radius:3px 3px 3px 3px;box-shadow:0 3px 0 var(--ink);padding:10px 14px 10px 10px;transform:rotate(-1.2deg);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.the-note::after{content:"";position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;background:#e9c95a;border-top:2px solid var(--ink);border-left:2px solid var(--ink);border-radius:0 0 3px 0}
+.the-note > .ico{width:22px;height:22px;margin-top:1px}
+.the-note span{display:grid;gap:2px;min-width:0}
+.the-note small{font:800 11px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase}
+.the-note b{font:600 var(--fs-13)/1.35 var(--font-body);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.the-note em{font:600 11px/1 var(--font-body);font-style:normal;color:var(--muted);margin-top:3px}
+.the-note.coach-ring,.the-st.coach-ring{clip-path:none}
+
+/* ---------- Dock đồ nghề ---------- */
+.hud.dock{left:50%;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);gap:8px;align-items:stretch;padding:8px 10px;z-index:5;
+  background:repeating-linear-gradient(90deg,#d9a066 0 22px,#d29a5f 22px 26px,#dda774 26px 44px,#cf955a 44px 47px);border:2px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.35)}
+.dock-o{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;width:74px;min-height:68px;padding:8px 4px 6px;cursor:pointer;
+  font:800 11px/1 var(--font-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+.dock-o .ico{width:36px;height:36px}
+.dock-o span{white-space:nowrap}
+.dock-o:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.dock-o:disabled{opacity:.5;cursor:default}
+.dock-o.go{margin-left:8px;background:var(--accent);color:#fff;width:84px}
+.dock-o i{position:absolute;top:-9px;right:-8px;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;border-radius:999px;border:2px solid var(--ink);
+  background:var(--yellow);color:var(--ink);font:800 12px/18px var(--font-display);font-style:normal;text-align:center;letter-spacing:0;text-transform:none}
+.dock-o i.moi{animation:flash 1s steps(2) infinite}
+.dock-o i.tien{font-size:10px;right:-10px}
+.dock-o i.tien:not(.moi){background:var(--paper)}
+
+/* hộp thoại, hướng dẫn chơi, gợi ý: đứng trên dock (body … thắng các luật cũ của từng trang) */
+body .sheet,body .coach{bottom:calc(var(--dock-h,0px) + 10px + env(safe-area-inset-bottom,0px))}
+body .hint{bottom:calc(var(--dock-h,0px) + 10px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px)}
+body.da-di .hint{display:none}                                   /* gợi ý điều khiển chỉ lúc mới vào: đã đi rồi thì thôi */
+@media (prefers-reduced-motion:reduce){.the-s.warn,.dock-o i.moi{animation:none}.the-s{transition:none}}
+
+/* ---------- Điện thoại dọc: thẻ một hàng, giấy nhớ một dòng, dock 5 ô ở đáy ---------- */
+@media (max-width:640px){
+  .hud.the{top:calc(6px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));width:auto;gap:4px}
+  .the-day,.the-card::before,.the-ten{display:none}
+  .the-card{margin-top:0;grid-template-columns:44px auto minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px 8px;border-radius:12px}
+  .the-anh{border-radius:8px}
+  .the-ben{display:contents}
+  .the-tem{position:absolute;left:4px;top:42px;font-size:8px;padding:2px 3px 1px;letter-spacing:.04em;background:var(--paper);box-shadow:none;transform:rotate(-6deg)}
+  .the-lich{width:42px;border-radius:7px}
+  .the-lich i{font-size:9px;padding:3px 0 2px}.the-lich b{font-size:18px;padding-top:3px}.the-lich small{display:none}
+  .the-st{grid-column:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .the-s{grid-template-columns:1fr;justify-items:center;gap:1px;padding:4px 2px 3px;border-radius:9px;background:linear-gradient(0deg,color-mix(in srgb,var(--c) 30%,#fffdf8) var(--p),#f6eedf var(--p))}
+  .the-s small{display:none}
+  .the-s .ico{width:18px;height:18px}.the-s b{font-size:13px}
+  .the-gio{right:10px;bottom:-9px;font-size:10px;padding:4px 8px 2px}
+  .the-ev{top:-6px;left:-4px;font-size:8px;padding:3px 5px 1px;max-width:110px}
+  .the-note{margin:8px 0 0 2px;justify-self:start;max-width:100%;grid-template-columns:16px minmax(0,1fr);gap:6px;padding:5px 16px 5px 7px;transform:rotate(-.8deg)}
+  .the-note > .ico{width:16px;height:16px;margin:0}
+  .the-note small{display:none}
+  .the-note span{display:flex;gap:6px;align-items:baseline}
+  .the-note b{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+  .the-note em{flex:none;margin:0;font-size:10px}
+  body.the-mo .the-note{display:none}
+  .hud.dock{bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 16px);box-sizing:border-box;gap:5px;padding:6px;border-radius:14px}
+  .dock-o{flex:0 1 66px;width:66px;min-width:0;min-height:56px;padding:6px 2px 5px;gap:3px;font-size:9.5px;letter-spacing:0}
+  .dock-o .ico{width:28px;height:28px}
+  .dock-o span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .dock-o.go{margin-left:2px;flex-basis:70px;width:70px}
+  .dock-o i{top:-8px;right:-5px;min-width:19px;height:19px;font-size:11px;line-height:15px}
+  .toast{top:calc(var(--the-b,96px) + 8px)}
+}
+@media (max-width:350px){.the-card{gap:5px;padding-left:6px;padding-right:6px}.the-st{gap:3px}.dock-o span{font-size:8.5px}}
+
+/* ---------- Điện thoại ngang: màn thấp, thẻ nhỏ góc trái, dock thành cột bên phải ---------- */
+@media (max-height:500px) and (orientation:landscape){
+  .hud.the{top:calc(6px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));right:auto;width:min(400px,calc(100% - 120px));gap:4px}
+  .the-day,.the-card::before,.the-ten{display:none}
+  .the-card{margin-top:0;grid-template-columns:40px auto minmax(0,1fr);gap:8px;align-items:center;padding:5px 8px 7px;border-radius:12px}
+  .the-ben{display:contents}
+  .the-tem{position:absolute;left:4px;top:38px;font-size:8px;padding:2px 3px 1px;background:var(--paper);box-shadow:none}
+  .the-lich{width:40px}.the-lich i{font-size:9px;padding:3px 0 2px}.the-lich b{font-size:17px;padding-top:2px}.the-lich small{display:none}
+  .the-st{grid-column:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .the-s{grid-template-columns:16px auto;justify-content:center;gap:4px;padding:3px 6px}
+  .the-s small{display:none}.the-s .ico{width:16px;height:16px}.the-s b{font-size:12px}
+  .the-gio{bottom:-9px;font-size:10px;padding:4px 8px 2px}
+  .the-note{margin:6px 0 0 2px;justify-self:start;max-width:100%;grid-template-columns:16px minmax(0,1fr);gap:6px;padding:4px 16px 4px 7px}
+  .the-note > .ico{width:16px;height:16px;margin:0}.the-note small{display:none}
+  .the-note span{display:flex;gap:6px;align-items:baseline}
+  .the-note b{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+  .the-note em{flex:none;margin:0;font-size:10px}
+  body.the-mo .the-note{display:none}
+  .hud.dock{left:auto;right:max(8px,env(safe-area-inset-right,0px));top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:5px;padding:5px;border-radius:14px;
+    background:repeating-linear-gradient(0deg,#d9a066 0 22px,#d29a5f 22px 26px,#dda774 26px 44px,#cf955a 44px 47px)}
+  .dock-o{width:50px;min-height:44px;padding:5px 2px}
+  .dock-o span{display:none}
+  .dock-o .ico{width:28px;height:28px}
+  .dock-o.go{margin:3px 0 0;width:50px}
+  .dock-o i{top:-7px;right:-7px;min-width:18px;height:18px;font-size:10px;line-height:14px}
+  .hud.zoom{right:calc(var(--dock-w,0px) + 8px)}
+  body .sheet{right:calc(var(--dock-w,0px) + 8px)}
+}
