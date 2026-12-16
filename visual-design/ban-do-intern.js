@@ -448,6 +448,7 @@ export const SPOTS = {
   elevator:        {name:'Trước thang máy', player:{x:10.7, z:1.8, rot:Math.PI/2}, people:[{x:11.8, z:1.8, rot:-Math.PI/2}], focus:[11.3, 2.4], half:[6.4, 5]},
   copier:          {name:'Máy photo, phòng Intern', player:{x:1.4, z:11.2, rot:Math.PI}, people:[{x:2.5, z:11.4, rot:-Math.PI*.7}], focus:[2.4, 11], half:[6.4, 5]},
   lobby_crowd:     {name:'Sảnh', player:{x:13.2, z:3.6, rot:0}, crowd:true, focus:[13.4, 3.6], half:[7, 5.4]},
+  sanh_noel:       {name:'Sảnh', player:{x:12.2, z:4.9, rot:Math.PI}, crowd:true, focus:[13.1, 4.6], half:[5.2, 4.2], guest:[12.2, 3.0]},   // ông già Noel (Lily 16/12): guest = where a stage.visitor stops, in the open between the elevator and the sofa
   canteen_tables:  {name:'Căng tin', player:{seat:4, y:.45}, seats:[6, 7, 8, 3].map(k => ({seat:k, y:.45})), focus:[21, 12.6], half:[8.2, 6.4], phoneShift:1.2},
   boss_room:       {name:'Phòng sếp', player:{x:4.9, z:4.3, rot:-Math.PI/2}, people:[{x:3.7, z:4.3, rot:Math.PI/2}], focus:[3.8, 3.4], half:[6.4, 5]},
   canteen_counter: {name:'Quầy cơm cô Ba', player:{x:20, z:10.5, rot:Math.PI}, people:[{keep:true}], focus:[20, 10], half:[6.4, 5]},

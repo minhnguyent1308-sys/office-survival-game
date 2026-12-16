@@ -134,7 +134,7 @@ export function makeKit(scene){
   const shade = (hex, k) => '#' + new T.Color(hex).multiplyScalar(k).getHexString();
   function makeChar({hair=P.hair, shirt=P.shirt, pants=P.pants, tie=null, lanyard=false, style='short', bag=false, chefHat=false, helmet=null,
                      glasses=null, sunglasses=false, mustache=false, headphones=null, scarf=null, apron=false, clip=null, blush=false, scale=[1,1,1],
-                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null,
+                     bow=null, sparkle=false, collar=null, skirt=null, starClip=null, beard=null, santaHat=false, belt=null,
                      eyeColor='#5a3a24', mood='thuong'}={}){
     const g = new T.Group(), parts = {}, buckets = new Map(), lines = new Map();
     // b(x, y, z, w, h, d): a box centred on x/z, sitting on y, inside `parent`; drawn when that parent is flushed.
@@ -168,6 +168,7 @@ export function makeKit(scene){
     if (tie) { b(0, .5, .185, .1, .34, .02, tie); b(0, .78, .185, .14, .07, .025, tie); }
     if (apron) { b(0, .3, .19, .5, .52, .02, '#f2efe6'); b(0, .52, .2, .22, .1, .02, P.red); }
     if (scarf) { b(0, .8, 0, .66, .1, .42, scarf); b(.14, .58, .2, .1, .24, .04, scarf); }
+    if (belt) { b(0, HIP + .02, 0, .64, .1, .4, belt); b(0, HIP + .01, .19, .14, .12, .03, P.yellow); b(0, HIP + .04, .205, .07, .06, .01, belt); }   // ông già Noel: wide belt, gold buckle
 
     // head: one big cube; face on +z
     const H = new T.Group(); H.position.y = SHOULDER; g.add(H); parts.head = H;
@@ -195,6 +196,13 @@ export function makeKit(scene){
     // chef hat: the band is a little wider and taller than the hair's top slab (hw + .06, .18 tall) so it wraps it whole;
     // a band that ends at the same height leaves two top faces in one plane and they flicker grey/white as the camera moves (Lily 13/12)
     if (chefHat) { b(0, hh, 0, hw + .1, .2, hd + .1, '#ffffff', H); b(0, hh + .2, 0, .7, .16, .62, '#f4f4f0', H); b(0, hh + .36, 0, 1.0, .24, .9, '#ffffff', H); b(0, hh + .6, 0, .7, .1, .6, '#ffffff', H); }
+    // ông già Noel (Lily 16/12): a beard over the lower face, then a red hat with a white fur band, bent to one side, a white bobble
+    if (beard) { b(0, -.12, fz + .03, hw - .06, .42, .1, beard, H); b(0, -.2, fz + .05, hw - .28, .14, .08, beard, H);
+      [-1, 1].forEach(s => b(s*(hw/2 - .02), .02, fz - .14, .1, .32, .34, beard, H)); }
+    if (santaHat) { const red = '#d8323c', fur = '#f6f3ec';
+      b(0, hh - .04, 0, hw + .12, .2, hd + .12, fur, H); b(0, hh + .16, -.02, hw - .1, .2, hd - .12, red, H);
+      b(.08, hh + .36, -.06, .56, .18, .5, red, H); b(.2, hh + .5, -.1, .34, .14, .3, red, H); b(.34, hh + .54, -.12, .2, .2, .2, fur, H);
+      b(0, .12, -fz - .03, hw + .06, hh - .16, .08, hair, H); [-1, 1].forEach(s => b(s*(hw/2 + .03), .3, -.12, .06, hh - .34, .5, hair, H)); }   // white hair under the hat: back and sides
     if (helmet) { b(0, hh - .12, -.02, hw + .1, .32, hd + .1, helmet, H); b(0, hh + .2, -.02, hw - .1, .08, hd - .1, helmet, H); b(0, hh - .12, fz + .03, hw + .1, .06, .14, shade(helmet, .8), H); }
     flush(H);
 
@@ -222,7 +230,7 @@ export function makeKit(scene){
         if (st === 'ponytail') { sides(.36, .7); b(0, .1, -fz - .14, .2, .5, .2, hair, Hg); b(0, .56, -fz - .1, .14, .1, .14, P.yellow, Hg); fringe(); }
       }
       flush(Hg); };
-    parts.setHair(helmet ? 'none' : style);                                              // hair stays under the helmet
+    parts.setHair(helmet || santaHat ? 'none' : style);                                              // hair stays under the helmet
     /* face (Lily 14/12, expressions): pixel-art eyes (white, iris, pupil, shine, upper lid), brows, mouth, blush, in their own group
        so a mood can swap them: parts.setFace('thuong' | 'vui' | 'ngac' | 'met' | 'lo' | 'gian'). Glasses and sunglasses stay on the head. */
     const faceG = new T.Group(); H.add(faceG);
@@ -455,6 +463,8 @@ export const NPC_LOOKS = {
   chu_tro:  {shirt:'#e9a6a6', pants:'#6b4a3a', hair:'#6b6b6b', style:'bun', blush:true, scale:[1.05,.95,1.05]},
   shipper:  {shirt:'#2fb36b', pants:'#2b2f3a', hair:'#2b1d16', style:'short', bag:true},
   hang_xom: {shirt:'#f2c14e', pants:'#3a4660', hair:'#1f1a17', style:'spiky', headphones:'#3c83ec'},
+  // Lily 16/12: the real one, out of the elevator with his sack (su-kien-la.json NOEL_PHAT_QUA stage.visitor). White hair makes the mustache white too
+  ong_gia_noel: {shirt:'#d8323c', pants:'#d8323c', hair:'#f6f3ec', style:'short', mustache:true, beard:'#f6f3ec', santaHat:true, belt:'#2b2230', blush:true, scale:[1.12,1.02,1.12]},
 };
 
 /* ---------- Scene change office → room: one quote per day, every trip a different line ---------- */

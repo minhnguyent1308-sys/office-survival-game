@@ -18,7 +18,7 @@ export const NPC_NAME = {tuan: 'Anh Tuấn', hang: 'Chị Hằng', linh: 'Chị 
   sep_tong: 'Sếp tổng', chu_tro: 'Chủ trọ', shipper: 'Anh shipper', hang_xom: 'Hàng xóm',
   vy: 'Chị Vy', na: 'Na', khoa: 'Khoa', thao: 'Chị Thảo', hien: 'Chị Hiền'};   // tầng Junior (nhip-choi-junior.json npcs)
 // people who only appear in staged events (no closeness, no card of their own); their looks live in world.js NPC_LOOKS
-export const EXTRA_PEOPLE = ['sep_tong', 'chu_tro', 'shipper', 'hang_xom'];
+export const EXTRA_PEOPLE = ['sep_tong', 'chu_tro', 'shipper', 'hang_xom', 'ong_gia_noel'];
 export const SENIORS = ['hang', 'linh', 'minh', 'tung'];
 export const VISITORS = [...SENIORS, 'mai', 'tuan'];   // who can come to the rented room (type 'visit' cards)
 export const ROOM_IDS = ['lobby', 'intern', 'boss', 'canteen', 'meeting'];
@@ -249,6 +249,8 @@ export function validateSharedCards(data) {
     if (c.room) problems.push(`${c.id}: lá chung không ghi room (mỗi tầng có phòng riêng)`);
     for (const n of [c.npc, ...(c.stage?.people || [])].filter(Boolean)) if (!SHARED_PEOPLE.includes(n)) problems.push(`${c.id}: "${n}" không có ở cả hai tầng (chỉ ${SHARED_PEOPLE.join(', ')})`);
     for (const ch of c.choices || []) for (const n of [ch.qhTarget, ...Object.keys(ch.close || {})].filter(Boolean)) if (!SHARED_PEOPLE.includes(n)) problems.push(`${c.id}: "${n}" không có ở cả hai tầng`);
+    for (const [f, o] of Object.entries(c.stage?.floors || {})) if (!FLOOR_FILES[f] || !o.spot) problems.push(`${c.id}: stage.floors.${f} cần tầng có thật (${Object.keys(FLOOR_FILES).join(', ')}) và spot`);   // that floor's own spot and people
+    if (c.stage?.visitor && !EXTRA_PEOPLE.includes(c.stage.visitor.who)) problems.push(`${c.id}: stage.visitor.who "${c.stage.visitor.who}" phải là người trong EXTRA_PEOPLE`);
   }
   return problems;
 }
@@ -578,10 +580,12 @@ function startWeek(s, cards, rng) {
 }
 // A draft run that starts on the morning of one special day (?thu=<event id>, Lily 19/11: to see an event at once). Never saved by the page.
 // day 11 = Thursday of week 2: not a room opening, not a mini-game day. The week's KPI counts as already read so the day opens on the special day.
-export function tryDay(cards, specialId, {name = '', look = null, day = 11, rng = Math.random} = {}) {
-  const s = newGame({name, look, rng}); s.day = day; addFlag(s, 'co_so_tay');
+// a midday event card (?la=, Lily 16/12): the morning is over, the event starts at once; floor/rooms: the page's own run, every room open
+export function tryDay(cards, specialId, {name = '', look = null, day = 11, rng = Math.random, floor = null, rooms = null} = {}) {
+  const s = newGame({name, look, rng, floor, ...(rooms && {startRooms: rooms})}); s.day = day; addFlag(s, 'co_so_tay');
   startWeek(s, cards, rng); s.week.kpiSeen = true; startMorning(s, cards, rng);
   const c = cardById(cards, specialId); if (isSpecialDay(c || {}) && c.event) startExtraDay(s, cards, c, rng);
+  else if (c && isMidday(c)) { Object.assign(s.today, {cardDone: true, eventId: c.id, eventDone: false, action: null}); s.part = 'afternoon'; }
   else Object.assign(s.today, {specialId, specialRules: c?.rules?.actions || {}});
   return s;
 }
@@ -795,7 +799,7 @@ export function chooseOption(s, c, index, rng = Math.random) {
   else { s.today.cardDone = true; if (c.type !== 'weekend') toAfternoon(s); }
   if (comment) s.today.notes.push(comment);
   if (gift) s.today.notes.push(gift.line);
-  return {got, comment, label, after: c.afterLine || null, gift: gift?.line || null};
+  return {got, comment, label, after: c.afterLine || null, gift: gift?.line || null, giftItem: gift?.item || null};   // giftItem: a noi-that.json id the scene puts in your hands
 }
 
 // result: a grade id. extras: side effects the game itself earned, e.g. [{effects: {qh: 2}, npc: 'linh'}] for a favour done.

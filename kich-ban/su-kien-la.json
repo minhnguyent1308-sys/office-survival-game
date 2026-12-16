@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Lá event dùng chung cho cả hai tầng (Lily 14/12, Mùa lễ cuối năm). Mọi trang tải file này cùng cards.json hoặc cards-junior.json (engine.js withSharedCards). Chỉ nhắc người có ở cả hai tầng (anh Tùng, chị Linh, chị Mai, cô Ba), không ghi room; engine.js validateSharedCards kiểm. stage dùng chỗ của bản đồ tầng 1; ở tầng Junior lá hiện trong khung giữa màn hình. Lựa chọn có gift: bốc thêm một món từ giftTables của event trong su-kien.json. Tiệc tất niên (Lily 15/12): SD_TAT_NIEN là ngày ngoài lịch (firstOpen của mua_le, từ 20/12), bốn lá deck tat_nien là tiết mục buổi sáng (rút ngẫu nhiên một lá). Lá buổi sáng không ghi room mà có stage thì chạy như cảnh giữa buổi (tầng Intern: căng tin; tầng Junior: khung giữa màn hình).",
+  "note": "Lá event dùng chung cho cả hai tầng (Lily 14/12, Mùa lễ cuối năm). Mọi trang tải file này cùng cards.json hoặc cards-junior.json (engine.js withSharedCards). Chỉ nhắc người có ở cả hai tầng (anh Tùng, chị Linh, chị Mai, cô Ba), không ghi room; engine.js validateSharedCards kiểm. stage dùng chỗ của bản đồ tầng 1; ở tầng Junior lá hiện trong khung giữa màn hình. Lựa chọn có gift: bốc thêm một món từ giftTables của event trong su-kien.json. Tiệc tất niên (Lily 15/12): SD_TAT_NIEN là ngày ngoài lịch (firstOpen của mua_le, từ 20/12), bốn lá deck tat_nien là tiết mục buổi sáng (rút ngẫu nhiên một lá). Lá buổi sáng không ghi room mà có stage thì chạy như cảnh giữa buổi (tầng Intern: căng tin; tầng Junior: khung giữa màn hình). Ông già Noel thật (Lily 16/12): stage.visitor = {who, gift}: who là người trong EXTRA_PEOPLE bước ra từ thang máy, đi tới chỗ `guest` của spot (ban-do-*.js SPOTS), rồi người trong people mới rời chỗ đi tới vây quanh; chọn xong, ông trao đạo cụ `gift` (canh-ket-cuc.js) cho từng người; lựa chọn có quà là đồ nội thất thì hộp mở ra thành chính món đó trên tay bạn; bấm tiếp, ông quay về thang máy. stage.floors = {tầng: {spot, people}}: chỗ và người riêng của tầng đó (tầng Junior: trước thang máy tầng 2), không ghi thì tầng đó hiện lá trong khung giữa màn hình như cũ.",
   "cards": [
     {
       "id": "NOEL_PHAT_QUA",
@@ -21,15 +21,30 @@
       "room": null,
       "stage": {
         "map": "office",
-        "spot": "lobby_crowd",
+        "spot": "sanh_noel",
         "time": "10:30",
         "people": [
           "tung",
           "linh",
           "mai"
-        ]
+        ],
+        "floors": {
+          "junior": {
+            "spot": "thang_may_noel",
+            "people": [
+              "tung",
+              "linh",
+              "khoa",
+              "thao"
+            ]
+          }
+        },
+        "visitor": {
+          "who": "ong_gia_noel",
+          "gift": "hop_qua"
+        }
       },
-      "intro": "10:30, cả tầng bị gọi ra sảnh. Một ông già Noel râu bông dán lệch, bụng độn gối, vác bao tải đỏ đi vào: \"Ho ho ho! Bé nào ngoan cả năm?\" Giọng ông giống anh Tùng đến lạ.",
+      "intro": "10:30, thang máy kêu \"ting\". Cửa mở, một ông già Noel bước ra: râu trắng thật, bụng tròn thật, vác bao tải đỏ căng phồng. Ông đứng lại giữa lối đi, cười vang: \"Ho ho ho! Bé nào ngoan cả năm?\" Cả tầng bỏ dở việc, kéo nhau ra vây quanh ông.",
       "choices": [
         {
           "label": "Giơ tay thật cao: \"Em ngoan cả năm ạ!\"",
@@ -39,8 +54,8 @@
             "ut": 0,
             "qh": 1
           },
-          "gift": "qua_noel",
-          "comment": "Ông già Noel nheo mắt nhìn bạn rất lâu, như đang đọc lại bảng chấm công, rồi rút cho bạn một gói quà."
+          "gift": "ong_gia_noel",
+          "comment": "Ông già Noel nheo mắt nhìn bạn rất lâu, như đang đọc lại bảng chấm công, rồi lục bao tải, đặt vào tay bạn một hộp quà buộc nơ vàng."
         },
         {
           "label": "Chỉ về phía phòng sếp: \"Người ngoan nhất ở trong kia\"",
@@ -50,7 +65,7 @@
             "ut": 0,
             "qh": 3
           },
-          "comment": "Cả sảnh cười ồ. Ông già Noel gõ cửa phòng sếp, đưa một gói quà và một tờ giấy ghi \"Xin bớt họp\". Sếp cười, giữ cả hai."
+          "comment": "Cả tầng cười ồ. Ông già Noel phát quà cho mọi người, rồi gõ cửa phòng sếp, đưa một hộp quà và một tờ giấy ghi \"Xin bớt họp\". Sếp cười, giữ cả hai."
         }
       ]
     },

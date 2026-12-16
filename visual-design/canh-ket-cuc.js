@@ -63,6 +63,11 @@ const BUILD = {
   dien_thoai: (g, mat) => { cube(g, mat, 0, .12, .02, .2, .34, .04, P.dark); cube(g, mat, 0, .15, .045, .16, .28, .005, P.screen); },
   the_cu:     (g, mat) => { cube(g, mat, -.1, .02, .02, .16, .22, .02, '#fbd242'); cube(g, mat, -.1, .12, .035, .1, .05, .005, P.paper); cube(g, mat, -.1, .24, .02, .03, .2, .02, P.blue); },   // the old intern card, still in the drawer
   coc:        (g, mat) => { cube(g, mat, .12, 0, .02, .16, .2, .16, '#ff8fb1'); cube(g, mat, .12, .06, .105, .1, .06, .005, P.paper); },   // the cup with words on it
+  // ông già Noel (Lily 16/12): a gift box tied with a gold ribbon and a bow; the sack he carries on his back
+  hop_qua:    (g, mat) => { cube(g, mat, 0, -.06, 0, .36, .28, .3, P.red); cube(g, mat, 0, -.06, 0, .07, .29, .31, P.yellow); cube(g, mat, 0, -.06, 0, .37, .29, .07, P.yellow);
+    cube(g, mat, -.06, .22, 0, .1, .07, .06, P.yellow); cube(g, mat, .06, .22, 0, .1, .07, .06, P.yellow); },
+  bao_tai:    (g, mat) => { cube(g, mat, 0, 0, 0, .62, .6, .44, '#b3242d'); cube(g, mat, 0, .6, 0, .3, .1, .24, '#8f1c24'); cube(g, mat, 0, .7, 0, .2, .12, .16, '#b3242d');
+    cube(g, mat, -.12, .5, .23, .2, .16, .02, P.green); cube(g, mat, .14, .44, .23, .16, .2, .02, P.yellow); },   // gifts peeking out
   hop_com:    (g, mat) => { cube(g, mat, 0, -.04, 0, .4, .16, .28, P.paper); cube(g, mat, 0, .12, 0, .42, .04, .3, P.green); },
   // on a spot: a standee poster in the lobby (Gương mặt tuyển dụng): your smile, the slogan, chị Thảo's signature in the corner
   poster:     (g, mat) => { cube(g, mat, 0, 0, 0, .9, .06, .5, P.dark); cube(g, mat, 0, .06, -.1, .08, 1.0, .08, P.dark);
@@ -76,10 +81,20 @@ export const PROPS = Object.keys(BUILD);
 
 // one prop, built once per page; hand it to a character (attach) or stand it on a spot's anchor ([x, y, z], rot)
 export function makeProp(id, mat){ const g = new T.Group(); BUILD[id](g, mat); g.userData.prop = id; return g; }
+// a furniture item (noi-that.json) shrunk to fit in two hands: the gift opened in the scene is the very thing sent home
+// measured, not read from item.size: a wall item (đèn dây, vòng nguyệt quế) is built at its height on the wall
+export function miniItem(item, mat, size = .8){
+  const inner = new T.Group(); NT.MODELS[item.model](inner, mat, {item});
+  const box = new T.Box3().setFromObject(inner), c = box.getCenter(new T.Vector3()), dim = box.getSize(new T.Vector3());
+  inner.position.set(-c.x, -box.min.y, -c.z); const g = new T.Group(); g.add(inner); g.scale.setScalar(size / Math.max(dim.x, dim.y, dim.z, .01)); g.userData.prop = item.id; return g;
+}
 export function holdIn(prop, c){ c.g.add(prop); prop.position.set(...HAND); prop.rotation.set(0, 0, 0); }
 export function standAt(prop, scene, [x, y, z], rot = 0){ scene.add(prop); prop.position.set(x, y, z); prop.rotation.set(0, rot, 0); }
-// arms forward around what is held (after the walk swing has moved them)
-export function holdPose(c){ c.parts.armL.rotation.x = c.parts.armR.rotation.x = -1.15; }
+export function carryOnBack(prop, c){ c.g.add(prop); prop.position.set(0, .4, -.44); prop.rotation.set(0, 0, 0); }   // ông già Noel's sack
+// held up over the head to show it off (ông già Noel's gift, opened): holdPose then lifts both arms
+export function holdUp(prop, c){ c.g.add(prop); prop.position.set(0, 2.0, .05); prop.rotation.set(0, 0, 0); prop.userData.up = true; }
+// arms forward around what is held (after the walk swing has moved them), or straight up under something held up
+export function holdPose(c){ c.parts.armL.rotation.x = c.parts.armR.rotation.x = c.g.children.some(p => p.userData.up) ? -2.9 : -1.15; }
 
 // the data check (a console warning when the floor's page opens): every scene's spot, people, props and text
 export function checkEndScenes(endings, spots, people){
