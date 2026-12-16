@@ -29,7 +29,7 @@
 .modal{max-height:calc(100dvh - 32px)}
 .book{height:min(680px,calc(100dvh - 32px))}
 /* Hộp thoại (.sheet) dài hơn màn thì cuộn bên trong, hàng nút (Đóng, nút chính) luôn dính đáy hộp, không bao giờ bị cuộn mất (Lily 16/12: Lịch Advent) */
-.sheet{max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+.sheet{max-height:calc(100dvh - 32px - var(--dock-h,0px));overflow:auto;overscroll-behavior:contain;box-sizing:border-box}   /* --dock-h: chiều cao dock đồ nghề, khi trang có dock */
 .sheet > .row{position:sticky;bottom:-14px;margin:4px -18px -14px;padding:8px 18px 14px;background:var(--paper);border-radius:0 0 10px 10px}
 
 /* Nút phóng to / thu nhỏ bản đồ (phong-to.js, Lily 13/12): một thẻ hai nút + −, mép phải giữa màn, nơi không HUD nào chiếm
@@ -73,7 +73,7 @@
 }
 /* Điện thoại xoay ngang: màn thấp, hộp thoại đứng bên phải để không đè cột HUD bên trái */
 @media (max-height:500px) and (orientation:landscape){
-  .sheet{left:auto;right:max(12px,env(safe-area-inset-right,0px));transform:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 250px));max-height:calc(100dvh - 64px)}
+  .sheet{left:auto;right:calc(50px + env(safe-area-inset-right,0px));transform:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 300px));max-height:calc(100dvh - 64px)}   /* right 50px: chừa cột nút phóng to / thu nhỏ */
   .book{height:calc(100dvh - 20px);width:min(640px,100%)}
   .book .tabs{padding-top:40px}
   .book .tab{padding:10px 6px}
