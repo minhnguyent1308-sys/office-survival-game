@@ -45,14 +45,19 @@ export function theNhanVien({renderer, makeChar} = {}){
     $('.the-ten').textContent = name; const tem = $('.the-tem'); tem.textContent = rank; tem.dataset.rank = rank.toLowerCase();
     // 4 chỉ số: mỗi chỉ số trong #stats là 3 ô liền nhau (tên, thanh, số); viên chỉ số tô màu theo phần trăm của thanh
     const statsEl = document.getElementById('stats'), cells = [...statsEl.querySelectorAll(':scope > span')], st = $('.the-st'), focus = statsEl.dataset.focus;
-    st.replaceChildren();
-    for (let i = 0; i + 2 < cells.length; i += 3){
-      const [nm, bar, val] = cells.slice(i, i + 3), s = document.createElement('span'), mark = bar.querySelector('s');
+    // ô chỉ số giữ nguyên giữa các lần vẽ, chỉ đổi --p, để màu dâng dần tới mức mới (the-nhan-vien.css: transition của --p)
+    for (let i = 0, n = 0; i + 2 < cells.length; i += 3, n++){
+      const [nm, bar, val] = cells.slice(i, i + 3), name = nm.textContent.trim();
+      let s = st.children[n];
+      if (!s || s.dataset.stat !== name){
+        s = document.createElement('span'); s.dataset.stat = name; s.style.setProperty('--p', '0%');
+        s.innerHTML = iconSvg(STAT_ICON[name] || 'hud_xp') + '<small></small><b></b>'; s.querySelector('small').textContent = name;
+        st.children[n] ? st.children[n].replaceWith(s) : st.appendChild(s);
+      }
       s.className = 'the-s' + (val.classList.contains('warn') ? ' warn' : '') + (focus && !nm.classList.contains('on') ? ' dim' : '');
-      s.style.setProperty('--c', bar.style.getPropertyValue('--c')); s.style.setProperty('--p', bar.querySelector('i')?.style.width || '0%');
-      if (mark) s.style.setProperty('--m', mark.style.left);
-      s.innerHTML = iconSvg(STAT_ICON[nm.textContent.trim()] || 'hud_xp') + '<small></small><b></b>' + (mark ? '<s></s>' : '');
-      s.querySelector('small').textContent = nm.textContent; s.querySelector('b').textContent = val.textContent; st.appendChild(s);
+      s.style.setProperty('--c', bar.style.getPropertyValue('--c'));
+      const p = bar.querySelector('i')?.style.width || '0%'; requestAnimationFrame(() => s.style.setProperty('--p', p));   // a new tile starts empty and fills up
+      s.querySelector('b').textContent = val.textContent;
     }
     st.classList.toggle('coach-ring', statsEl.classList.contains('coach-ring'));
     const ev = txt('event-line').split(' · ')[0], evEl = $('.the-ev'); evEl.hidden = !ev; evEl.textContent = ev;

@@ -10,6 +10,8 @@ body.the-mo .where > *{max-width:none}
 body.the-mo .where::after{content:"▴ Thu gọn";text-align:center;color:var(--muted);font-size:11px;padding-top:4px;margin-top:4px;border-top:1px solid var(--rule)}
 
 /* ---------- Thẻ nhân viên ---------- */
+/* --p: phần trăm của chỉ số; khai báo kiểu để màu trong ô dâng dần lên khi điểm đổi (Lily 16/12: không vạch mốc, chỉ màu đầy dần) */
+@property --p{syntax:'<percentage>';inherits:true;initial-value:0%}
 .hud.the{top:env(safe-area-inset-top,0px);left:max(16px,env(safe-area-inset-left,0px));width:252px;flex-direction:column;align-items:stretch;gap:10px;z-index:5}
 .the-day{position:absolute;top:-2px;left:50%;width:28px;height:40px;margin-left:-14px;z-index:2;pointer-events:none}
 .the-day svg{display:block;width:100%;height:100%}
@@ -36,10 +38,9 @@ body.the-mo .where::after{content:"▴ Thu gọn";text-align:center;color:var(--
 .the-lich small:empty{padding-bottom:4px}
 .the-st{grid-column:1/-1;display:grid;gap:5px}
 .the-s{position:relative;display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:7px;padding:3px 10px 3px 6px;border:1.5px solid var(--rule);border-radius:999px;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,#fffdf8) var(--p),#f6eedf var(--p));font:600 12px/1.2 var(--font-body)}
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,#fffdf8) var(--p),#f6eedf var(--p));font:600 12px/1.2 var(--font-body);transition:--p .8s ease-out}
 .the-s .ico{width:20px;height:20px}
 .the-s b{font:800 14px/1 var(--font-display);font-variant-numeric:tabular-nums}
-.the-s s{position:absolute;top:2px;bottom:2px;left:var(--m);width:2px;background:var(--ink);opacity:.45}   /* XP: mốc lên Junior */
 .the-s.warn{border-color:var(--accent);animation:flash 1s steps(2) infinite}
 .the-s.dim{opacity:.35}                                          /* hướng dẫn chơi đang nói về một chỉ số */
 .the-gio{position:absolute;right:12px;bottom:-11px;font:800 11px/1 var(--font-display);color:var(--paper);background:var(--ink);border-radius:999px;padding:5px 9px 3px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
@@ -77,7 +78,7 @@ body.the-mo .where::after{content:"▴ Thu gọn";text-align:center;color:var(--
 body .sheet,body .coach{bottom:calc(var(--dock-h,0px) + 10px + env(safe-area-inset-bottom,0px))}
 body .hint{bottom:calc(var(--dock-h,0px) + 10px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px)}
 body.da-di .hint{display:none}                                   /* gợi ý điều khiển chỉ lúc mới vào: đã đi rồi thì thôi */
-@media (prefers-reduced-motion:reduce){.the-s.warn,.dock-o i.moi{animation:none}}
+@media (prefers-reduced-motion:reduce){.the-s.warn,.dock-o i.moi{animation:none}.the-s{transition:none}}
 
 /* ---------- Điện thoại dọc: thẻ một hàng, giấy nhớ một dòng, dock 5 ô ở đáy ---------- */
 @media (max-width:640px){
@@ -93,7 +94,6 @@ body.da-di .hint{display:none}                                   /* gợi ý đi
   .the-s{grid-template-columns:1fr;justify-items:center;gap:1px;padding:4px 2px 3px;border-radius:9px;background:linear-gradient(0deg,color-mix(in srgb,var(--c) 30%,#fffdf8) var(--p),#f6eedf var(--p))}
   .the-s small{display:none}
   .the-s .ico{width:18px;height:18px}.the-s b{font-size:13px}
-  .the-s s{top:auto;left:0;right:0;bottom:var(--m);width:auto;height:2px;background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px calc(100% - 6px),var(--ink) calc(100% - 6px));opacity:.6}   /* điện thoại: mốc XP là hai vạch nhỏ ở hai mép, không cắt qua ngôi sao (Lily 16/12) */
   .the-gio{right:10px;bottom:-9px;font-size:10px;padding:4px 8px 2px}
   .the-ev{top:-6px;left:-4px;font-size:8px;padding:3px 5px 1px;max-width:110px}
   .the-note{margin:8px 0 0 2px;justify-self:start;max-width:100%;grid-template-columns:16px minmax(0,1fr);gap:6px;padding:5px 16px 5px 7px;transform:rotate(-.8deg)}
@@ -123,7 +123,7 @@ body.da-di .hint{display:none}                                   /* gợi ý đi
   .the-lich{width:40px}.the-lich i{font-size:9px;padding:3px 0 2px}.the-lich b{font-size:17px;padding-top:2px}.the-lich small{display:none}
   .the-st{grid-column:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
   .the-s{grid-template-columns:16px auto;justify-content:center;gap:4px;padding:3px 6px}
-  .the-s small,.the-s s{display:none}.the-s .ico{width:16px;height:16px}.the-s b{font-size:12px}
+  .the-s small{display:none}.the-s .ico{width:16px;height:16px}.the-s b{font-size:12px}
   .the-gio{bottom:-9px;font-size:10px;padding:4px 8px 2px}
   .the-note{margin:6px 0 0 2px;justify-self:start;max-width:100%;grid-template-columns:16px minmax(0,1fr);gap:6px;padding:4px 16px 4px 7px}
   .the-note > .ico{width:16px;height:16px;margin:0}.the-note small{display:none}
