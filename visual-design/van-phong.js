@@ -308,7 +308,7 @@ function updateClient(dt){
   if (client.g.visible && engaged('client')) faceP(client);
   else if (s.phase === 'questTo') { moving = stepChar(client, dt, 2.2); if (doorOpen > .9 && client.g.position.z > 1.8) doorTarget = 0; if (!moving) s.phase = 'questWait'; }
   else if (s.phase === 'questWait') faceP(client);
-  else if (s.phase === 'away') { if (cutscene || !F.CLIENT) return; s.timer -= dt; if (s.timer <= 0) { s.phase = 'arrive'; s.timer = .7; doorTarget = 1; } }
+  else if (s.phase === 'away') { if (!cutscene && F.CLIENT) { s.timer -= dt; if (s.timer <= 0) { s.phase = 'arrive'; s.timer = .7; doorTarget = 1; } } }   // the doors below still move: a stage.visitor uses them in a scene
   else if (s.phase === 'arrive') { s.timer -= dt; if (s.timer <= 0) {
       client.g.position.set(ELEV[0], 0, ELEV[1]); client.g.rotation.y = 0; client.g.visible = true;
       planPath(client, ...F.CLIENT.desk); s.phase = 'toDesk'; toast('Có khách hàng vừa tới sảnh'); } }
@@ -902,19 +902,23 @@ function extraChar(id){ if (!EXTRA[id]) { EXTRA[id] = makeChar(Wd.NPC_LOOKS[id] 
 let meBubble = 0; const meBubbleEl = document.createElement('div'); meBubbleEl.className = 'chip quest'; meBubbleEl.innerHTML = ICON.alert; meBubbleEl.hidden = true; meBubbleEl.setAttribute('aria-hidden', 'true');
 document.getElementById('tags').appendChild(meBubbleEl);
 async function runStage(c){
-  const st = c.stage, sp = SPOTS[st?.spot]; if (staging) return;
+  const st = {...c.stage, ...c.stage?.floors?.[F.id]}, sp = SPOTS[st.spot]; if (staging) return;   // floors: this floor's own spot and people (a shared card, su-kien-la.json)
   if (!sp) return showCardModal(c, `${G.dayName(S)} · ${c.id === S.today.afternoonCardId ? 'Buổi chiều' : c.id === S.today.cardId ? 'Buổi sáng' : 'Giữa buổi'}${ROOM_NAME[c.room] ? ' · ' + ROOM_NAME[c.room] : ''}`);   // tầng Junior: midday events and afternoon cards have no staged spot
   staging = true; closeSheet(); questId = null; cutscene = true; player.path = []; pendingHot = null;
   meBubble = 99; await wait(reduce ? 600 : 1300); meBubble = 0;                // 1. "!" over your head
-  const {assign, shown} = await enterStage(sp, st.people || [], {eyebrow:`${G.weekdayName(S.day)} · ${st.time}`, title:c.title, sub:sp.name}, st.time);   // 2-3. scene change, everyone in place
+  const v = sp.guest && st.visitor;                                               // stage.visitor: someone comes out of the elevator first, then the people walk over
+  const card = {eyebrow:`${G.weekdayName(S.day)} · ${st.time}`, title:c.title, sub:sp.name};
+  const {assign, shown} = v ? await visitorArrives(v, sp, st.people || [], card, st.time) : await enterStage(sp, st.people || [], card, st.time);   // 2-3. scene change, everyone in place
   const close = document.getElementById('sheet-close'), body = document.getElementById('sheet-body');   // 4. the story
   document.getElementById('sheet-eyebrow').textContent = `${G.dayName(S)} · ${st.time} · ${sp.name}`; document.getElementById('sheet-title').textContent = G.fillName(c.title, S);
   for (const k of ['sheet-eyebrow', 'sheet-title']) document.getElementById(k).hidden = false;
-  body.replaceChildren(el('p', null, G.cardIntro(S, c)), choiceList(c, i => {
+  body.replaceChildren(el('p', null, G.cardIntro(S, c)), choiceList(c, async i => {
     const res = G.chooseOption(S, c, i); afterChange();
+    if (v) { sheet.hidden = true; await visitorGives(v, sp, assign, shown, res.giftItem); sheet.hidden = false; }   // the gifts change hands before the result
     body.replaceChildren(...resultNodes(res), el('p', 'note', afternoonPlaces() + '.'));
     sheetAction(st.button || 'Tiếp tục', () => {                                   // everyone back to their own place
       close.hidden = false; closeSheet(); cutscene = false; camFocus = null; sceneSit = null; staging = false; stageTime = null;
+      if (v) visitorLeaves(v);
       if (sp.player.seat != null) { const t = SEATS[sp.player.seat]; player.g.position.set(t[3], 0, t[4]); }   // off the stool, beside it
       for (const [id] of assign) release(id);
       for (const [story, ch] of shown) { if (story === 'client') release('client'); else ch.g.visible = false; }
@@ -922,6 +926,49 @@ async function runStage(c){
     });
   }));
   close.hidden = true; sheet.hidden = false; document.getElementById('hint').hidden = true;
+}
+/* -- stage.visitor (Lily 16/12, ông già Noel thật): out of the elevator to the spot's guest place, the people walk over and stand around,
+   after the choice a gift prop for each of them, and for you the gift itself when the choice gave a furniture item (the box opens into it) -- */
+async function visitorArrives(v, sp, people, card, time){
+  const {ps} = await enterStage(sp, [], card, time), ch = extraChar(v.who), [gx, gz] = sp.guest;
+  if (v.carry !== false) KC.carryOnBack(prop(`bao_tai#${v.who}`), ch);
+  ch.path = []; ch.g.position.set(ELEV[0], 0, ELEV[1]); ch.g.rotation.y = 0; doorTarget = 1;
+  await wait(500); speaker = ch; await walkExtra(ch, gx, gz); doorTarget = 0;   // "Ho ho ho" over his head on the way
+  const P = player.g.position; ch.g.rotation.y = Math.atan2(P.x - gx, P.z - gz); player.g.rotation.y = Math.atan2(gx - P.x, gz - P.z);
+  await wait(700); speaker = null;
+  const ring = ringAround({x:gx, z:gz}, people.length + 3).filter(q => Math.hypot(q.x - P.x, q.z - P.z) > 1.05).slice(0, people.length);   // around him, not on you
+  const assign = [], shown = [];
+  people.forEach((story, k) => { const q = ring[k], id = id3d(story); if (!q) return;
+    if (NPCS[id]) assign.push([id, q]); else { const e = extraChar(story); e.path = []; e.g.position.set(q.x, 0, q.z); e.g.rotation.y = q.rot; shown.push([story, e]); } });
+  await sceneGroup(assign, {...ps, x:P.x, z:P.z, rot:player.g.rotation.y, teleport:true}, false);   // they come over on foot
+  return {assign, shown};
+}
+async function visitorGives(v, sp, assign, shown, item){
+  const ch = EXTRA[v.who], turn = c => { const a = c.g.position, b = ch.g.position; ch.g.rotation.y = Math.atan2(a.x - b.x, a.z - b.z); };
+  for (const c of [...assign.map(([id]) => NPCS[id].c), ...shown.map(([, e]) => e)]) { turn(c); handTo(`${v.gift}#${c.g.id}`, c); await wait(450); }
+  const it = item && FURNITURE.items.find(x => x.id === item); if (!it) return;
+  const P = player.g.position, B = ch.g.position; focusHalf = [3.2, 2.6]; camFocus = new T.Vector3((P.x + B.x)/2, 0, (P.z + B.z)/2);   // closer, on the two of you
+  turn(player); await wait(600); give(`${v.gift}#player`, 'player'); await wait(1100);
+  prop(`${v.gift}#player`).removeFromParent(); held.get(player)?.delete(`${v.gift}#player`);
+  propObj[`item#${it.id}`] ||= KC.miniItem(it, mat); give(`item#${it.id}`, 'player');   // the box opens: the very thing that goes home
+  await wait(500); player.g.rotation.y = Math.PI/4; KC.holdUp(prop(`item#${it.id}`), player); await wait(2200);   // you turn round and hold it up for everyone
+  focusOn(sp);
+}
+function visitorLeaves(v){
+  const ch = EXTRA[v.who]; dropProps(); if (!ch) return; if (v.carry !== false) KC.carryOnBack(prop(`bao_tai#${v.who}`), ch);   // the gifts are given, the sack goes back with him
+  walkExtra(ch, ELEV[0], ELEV[1] + .3, () => { doorTarget = 1; }).then(async () => { await wait(400); ch.g.visible = false; for (const p of [...ch.g.children]) if (p.userData.prop) p.removeFromParent(); doorTarget = 0; });
+}
+// someone who is not a colleague (EXTRA) walking somewhere in a scene; near: called once when close (the elevator doors open); nobody walks more than 10 s
+const walkers = new Map();
+function walkExtra(c, x, z, near = null){
+  return new Promise(res => { const end = () => { walkers.delete(c); c.path = []; c.g.position.set(x, 0, z); animateWalk(c, false, 0); res(); };
+    if (!planPath(c, x, z)) return end();
+    walkers.set(c, {end, near, x, z}); setTimeout(() => walkers.get(c)?.end === end && end(), 10000); });
+}
+function updateWalkers(dt){
+  for (const [c, w] of walkers) { const moving = stepChar(c, dt, 2.2); animateWalk(c, moving, dt);
+    if (w.near && Math.hypot(c.g.position.x - w.x, c.g.position.z - w.z) < 1.6) { w.near(); w.near = null; }
+    if (!moving) w.end(); }
 }
 // the scene change shared by staged events and ending scenes: the fade card, everyone placed on the spot, the camera on it.
 // from: [x, z] where you appear instead, then walk to your place with the camera on you (ending scenes). Returns who was moved.
@@ -1045,11 +1092,13 @@ const sayEl = document.createElement('div'); sayEl.className = 'chip gossip'; sa
 document.getElementById('tags').appendChild(sayEl);
 const flashEl = document.createElement('div'); flashEl.className = 'cam-flash'; document.body.appendChild(flashEl);
 const charOf = who => who === 'player' ? player : NPCS[id3d(who)]?.c || EXTRA[who] || null;
-const prop = id => propObj[id] ||= KC.makeProp(id, mat);
-function give(id, who){ const c = charOf(who), p = prop(id); for (const [ch, set] of held) set.delete(id);
+const prop = id => propObj[id] ||= KC.makeProp(id.split('#')[0], mat);   // "hop_qua#tung": one more of the same prop
+const give = (id, who) => handTo(id, charOf(who));
+function handTo(id, c){ const p = prop(id); for (const [ch, set] of held) set.delete(id);
   if (!c) return; p.visible = true; KC.holdIn(p, c); if (!held.has(c)) held.set(c, new Set()); held.get(c).add(id); }
+function dropProps(){ for (const p of Object.values(propObj)) p.removeFromParent(); held.clear(); }
 let dressed = false;   // the player wears the scene's clothes (canh.wear): back to their own look when the scene clears
-function clearEndScene(){ if (dressed) { dressed = false; wearLook(G.lookOf(S)); } speaker = null; outsideAt = null; scene.background.copy((LOOKS3D[lookNow] || DEFAULT_LOOK).bg); for (const p of Object.values(propObj)) p.removeFromParent(); held.clear(); for (const c of Object.values(EXTRA)) c.g.visible = false; flashEl.classList.remove('on'); }
+function clearEndScene(){ if (dressed) { dressed = false; wearLook(G.lookOf(S)); } speaker = null; outsideAt = null; scene.background.copy((LOOKS3D[lookNow] || DEFAULT_LOOK).bg); dropProps(); for (const c of Object.values(EXTRA)) c.g.visible = false; flashEl.classList.remove('on'); }
 // one beat: the line in the sheet, a bubble over whoever says it, and what happens on it (a prop changes hands, a prop shows, the camera moves, a photo flash)
 function playBeat(b, eyebrow, title, button){
   return new Promise(res => {
@@ -1476,6 +1525,7 @@ function tick(now){
   updateClient(dt);
   updateSeniors(dt);
   updateQuests(dt);
+  updateWalkers(dt);
   for (const [id, n] of Object.entries(NPCS)) if (!n.wander && !n.quest) { if (engaged(id)) faceP(n.c); else n.c.g.rotation.y = n.rot; }
   const br = reduce ? 0 : Math.sin(now/600)*.015;
   Object.values(NPCS).forEach((n, i) => n.c.parts.head.position.y = n.c.headY + (i%2 ? br : -br));

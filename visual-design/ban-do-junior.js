@@ -246,6 +246,7 @@ export const afternoonPlaces = (S, G) => 'Buổi chiều: chọn một việc �
 export const SPOTS = {
   mot1:    {name:'Buồng 1:1', player:{x:24.2, z:4.6, rot:Math.PI/2}, people:[{x:26.2, z:4.6, rot:-Math.PI/2}, {x:26.6, z:1.6, rot:-Math.PI/2}], focus:[25.5, 3], half:[5.5, 4.4], phoneShift:1.2, exit:[25.5, 7]},
   cauthang:{name:'Cầu thang bộ', player:{x:23.2, z:13.5, rot:Math.PI/2}, people:[{x:23.2, z:15, rot:0}], focus:[24.5, 13], half:[6, 5]},
+  thang_may_noel:{name:'Trước thang máy', player:{x:11.3, z:4.5, rot:Math.PI}, crowd:true, focus:[12.2, 4.2], half:[5.2, 4.2], guest:[11.3, 2.7]},   // ông già Noel (Lily 16/12): the landing between chị Vy's room and the pantry
   junior:  {name:'Khu Junior', player:{x:4.2, z:12.5, rot:Math.PI}, crowd:true, focus:[6, 12.5], half:[8, 6]},
   // ending scenes (canh-ket-cuc.js)
   ket_cua_so: {name:'Góc cạnh cửa sổ', player:{x:1.0, z:13.4, rot:facing(1.0, 13.4, [4.2, 11.95])}, people:[{x:4.2, z:11.95, rot:Math.PI, sit:true, y:.53}], focus:[2.6, 13.2], half:[4.6, 3.8], phoneShift:1, anchor:[.06, .95, 15.5]},   // the window goes under the wall sign's end
