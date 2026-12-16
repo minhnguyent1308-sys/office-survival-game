@@ -166,6 +166,5 @@ button.floor.go:hover{background:#fff4d6}
 .advent-box.last{background:#1f9d5a}
 .advent-box.last.open{background:#fbf3e4}.advent-box.last.today,.advent-box.last.catch{background:var(--yellow)}
 button.advent-box:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-@media (max-width:640px){.advent{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px}.advent-box{aspect-ratio:5/3}}
-@media (max-height:500px){.advent-box{aspect-ratio:5/3}} /* phone on its side: a shorter board */
+@media (max-width:640px),(max-height:500px){.advent{gap:4px;padding:6px;margin:6px 0}.advent-box{aspect-ratio:auto;min-height:40px;border-radius:6px}.advent-box b{font-size:17px}.advent-box small{font-size:9px}} /* điện thoại: vẫn 6 cột, ô thấp, cả bảng chỉ cao chừng 190px (Lily 16/12) */
 @media (prefers-reduced-motion:reduce){.advent-box.today{animation:none}}
