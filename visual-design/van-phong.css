@@ -167,4 +167,6 @@ button.floor.go:hover{background:#fff4d6}
 .advent-box.last.open{background:#fbf3e4}.advent-box.last.today,.advent-box.last.catch{background:var(--yellow)}
 button.advent-box:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 @media (max-width:640px),(max-height:500px){.advent{gap:4px;padding:6px;margin:6px 0}.advent-box{aspect-ratio:auto;min-height:40px;border-radius:6px}.advent-box b{font-size:17px}.advent-box small{font-size:9px}} /* điện thoại: vẫn 6 cột, ô thấp, cả bảng chỉ cao chừng 190px (Lily 16/12) */
+/* máy tính màn rộng: hộp thoại Lịch Advent rộng hơn, bảng 8 cột x 3 hàng, nên thấp và gọn giữa màn, không lấn lên HUD (Lily 16/12) */
+@media (min-width:1100px) and (min-height:501px){.sheet:has(.advent){width:640px}.advent{grid-template-columns:repeat(8,minmax(0,1fr))}.advent-box{aspect-ratio:5/4}}
 @media (prefers-reduced-motion:reduce){.advent-box.today{animation:none}}
