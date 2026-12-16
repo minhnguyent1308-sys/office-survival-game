@@ -370,7 +370,8 @@ const realStore = new G.BrowserSaveStore(), saved = (await realStore.load()) || 
 // On an upper floor it asks first when another run is still going
 const FRESH = new URLSearchParams(location.search).has('van-moi');
 const PREVIEW_ID = new URLSearchParams(location.search).get('canh');   // ?canh=<ending id>: watch that ending's scene (see PREVIEW below); &van=junior: a Junior ending staged on this floor
-const RUN_FLOOR = saved && !FRESH && !PREVIEW_ID ? G.floorOf(saved) : PREVIEW_ID && F.runs.includes(new URLSearchParams(location.search).get('van')) ? new URLSearchParams(location.search).get('van') : F.id, FILES = G.FLOOR_FILES[RUN_FLOOR], UP = RUN_FLOOR !== 'intern';
+const LA_ID = new URLSearchParams(location.search).get('la');   // ?la=<event card id>: try that midday event on this page's floor (see DRAFT below)
+const RUN_FLOOR = saved && !FRESH && !PREVIEW_ID && !LA_ID ? G.floorOf(saved) : PREVIEW_ID && F.runs.includes(new URLSearchParams(location.search).get('van')) ? new URLSearchParams(location.search).get('van') : F.id, FILES = G.FLOOR_FILES[RUN_FLOOR], UP = RUN_FLOOR !== 'intern';
 if (!F.runs.includes(RUN_FLOOR)) { location.replace(FILES.page); await new Promise(() => {}); }   // a run that has no business on this map: back to its own floor
 const [FLOOR_CARDS, HANDBOOK, MINIGAMES, REVIEW, RHYTHM, PLACEMENTS, OPENING, PERKS, EVENTS, EVENT_CARDS, TALK, FURNITURE] = await Promise.all([FILES.cards, FILES.handbook, 'minigames.json', FILES.review, FILES.rhythm, 'placements.json', 'mo-dau.json', 'than-thiet.json', 'su-kien.json', 'su-kien-la.json', FILES.talk, 'noi-that.json'].map(u => u ? fetch(u).then(r => r.json()) : null));
 const CARD_DATA = G.withSharedCards(FLOOR_CARDS, EVENT_CARDS), CARDS = CARD_DATA.cards;   // + the event cards both floors share (su-kien-la.json, Lily 14/12)
@@ -393,7 +394,9 @@ const HOT_PLACE = F.HOT_PLACE;
 const TASK_TAG = F.TASK_TAG;
 const TIME = {morning:'08:29', afternoon:'13:30', evening:'17:55', weekend:'Cuối tuần', over:'17:55'};
 // ?thu=gieng_than (an event id): a draft run on the morning of that event's special day. Nothing is saved, nothing goes to the collection (Lily 19/11)
-const DRAFT = (() => { const id = new URLSearchParams(location.search).get('thu'); return id && G.eventById(id) ? CARDS.find(c => G.isSpecialDay(c) && c.event === id) || null : null; })();
+// ?la=NOEL_PHAT_QUA (an event's midday card, Lily 16/12, for the test link): the same draft, this page's floor, the card at 10:30
+const DRAFT = (() => { const id = new URLSearchParams(location.search).get('thu'); return id && G.eventById(id) ? CARDS.find(c => G.isSpecialDay(c) && c.event === id) || null : null; })()
+  || CARDS.find(c => c.id === LA_ID && c.event && G.isMidday(c)) || null;
 // ?canh=<ending id> (Lily 13/12, for the test link and for checking a scene without playing 40 days): this floor's ending, on a copy run.
 // Nothing is saved and nothing reaches the collection: after the scene a small box replaces the end card
 const PREVIEW = PREVIEW_ID ? (UP ? [...REVIEW.endings, ...REVIEW.forced] : [...REVIEW.endings, ...Object.entries(REVIEW.early).map(([id, e]) => ({id, ...e}))]).find(e => e.id === PREVIEW_ID && e.canh) || null : null;
@@ -402,7 +405,7 @@ const PROFILE = await Ho.open({badges: CARD_DATA.flagsBadges});   // survives "C
 let S = FRESH ? null : saved;
 const fromHome = location.hash.includes('from=home'), fromShop = location.hash.includes('from=trasua'), fromLift = location.hash.includes('from=thangmay');
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-if (DRAFT) S = G.tryDay(CARDS, DRAFT.id, {name: S?.name || '', look: S?.look || null});   // the real save's name and look, on a copy of nothing else
+if (DRAFT) S = G.tryDay(CARDS, DRAFT.id, {name: S?.name || '', look: S?.look || null, floor: UP ? RUN_FLOOR : null, rooms: CARD_DATA.rooms?.ids});   // the real save's name and look, on a copy of nothing else
 if (PREVIEW) { S = G.newGame({name: S?.name || '', look: S?.look || null, gender: S?.gender, floor: UP ? RUN_FLOOR : null, startRooms: CARD_DATA.rooms?.ids || ['lobby', 'intern', 'boss', 'canteen', 'meeting']});
   Object.assign(S, UP ? {ending: REVIEW.forced.includes(PREVIEW) ? PREVIEW.id : 'offer', endingId: PREVIEW.id} : {ending: REVIEW.early[PREVIEW.id] ? PREVIEW.id : 'review'}, {part: 'over', day: UP ? 60 : G.TOTAL_DAYS}); }
 const hadSave = !!S;

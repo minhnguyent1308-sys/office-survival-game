@@ -580,10 +580,12 @@ function startWeek(s, cards, rng) {
 }
 // A draft run that starts on the morning of one special day (?thu=<event id>, Lily 19/11: to see an event at once). Never saved by the page.
 // day 11 = Thursday of week 2: not a room opening, not a mini-game day. The week's KPI counts as already read so the day opens on the special day.
-export function tryDay(cards, specialId, {name = '', look = null, day = 11, rng = Math.random} = {}) {
-  const s = newGame({name, look, rng}); s.day = day; addFlag(s, 'co_so_tay');
+// a midday event card (?la=, Lily 16/12): the morning is over, the event starts at once; floor/rooms: the page's own run, every room open
+export function tryDay(cards, specialId, {name = '', look = null, day = 11, rng = Math.random, floor = null, rooms = null} = {}) {
+  const s = newGame({name, look, rng, floor, ...(rooms && {startRooms: rooms})}); s.day = day; addFlag(s, 'co_so_tay');
   startWeek(s, cards, rng); s.week.kpiSeen = true; startMorning(s, cards, rng);
   const c = cardById(cards, specialId); if (isSpecialDay(c || {}) && c.event) startExtraDay(s, cards, c, rng);
+  else if (c && isMidday(c)) { Object.assign(s.today, {cardDone: true, eventId: c.id, eventDone: false, action: null}); s.part = 'afternoon'; }
   else Object.assign(s.today, {specialId, specialRules: c?.rules?.actions || {}});
   return s;
 }
