@@ -67,12 +67,14 @@ body.the-mo .where::after{content:"▴ Thu gọn";text-align:center;color:var(--
   border-image:url(hud/dai-muc-tieu.png) 0 140 0 130 fill / 0 calc(140px * .3) 0 calc(130px * .3)}
 .the-note::before,.the-note::after{content:"";position:absolute;pointer-events:none;background:0 0/contain no-repeat}
 .the-note::before{left:calc(-130px * .3 - 30px);bottom:-10px;width:46px;height:46px;background-image:url(hud/sao-lon.png);transform:rotate(-14deg)}
-.the-note::after{right:calc(-140px * .3 - 24px);top:-16px;width:40px;height:40px;background-image:url(hud/sao-lon.png);transform:rotate(12deg)}
+.the-note::after{right:calc(-140px * .3 - 30px);bottom:-12px;width:40px;height:40px;background-image:url(hud/sao-lon.png);transform:rotate(12deg)}
 .the-note span{display:flex;align-items:baseline;gap:8px;min-width:0;padding:2px 4px 0 6px}
 .the-note b{font:700 17px/1.2 "Nunito Sans",var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .the-note em{flex:none;font:700 12px/1 "Nunito Sans",var(--font-body);font-style:normal;color:#8a6a3e}
 .the-note.coach-ring,.the-st.coach-ring{clip-path:none}
 body.the-mo .hud.tl{width:min(var(--the-w),340px)}
+#tags .duoi-hud{opacity:0!important;pointer-events:none!important}   /* nhãn trong cảnh nằm dưới thanh HUD: ẩn (the-nhan-vien.js) */
+#tags > *{translate:0 var(--day,0px)}                                  /* nhãn đang mời bấm: dời xuống dưới thanh */
 
 /* ---------- Dock đồ nghề ---------- */
 .hud.dock{left:50%;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);gap:8px;align-items:stretch;padding:8px 10px;z-index:5;
@@ -123,22 +125,23 @@ body.da-di .hint{display:none}                                   /* gợi ý đi
 
 /* ---------- Thanh HUD trên điện thoại (dọc và ngang): một hàng ảnh thẻ, lịch, 4 ô; hộp giờ treo ở góc phải dưới, dải mục tiêu bên trái nó ---------- */
 @media (max-width:640px), (max-height:500px) and (orientation:landscape){
-  .hud.the{--k:.25;--h:80px;--anh:56px;--lich-w:46px;--lich-h:56px;--o-h:60px;--gio-w:122px;--gio-h:52px;
+  .hud.the{--k:.25;--h:80px;--anh:66px;--lich-w:46px;--lich-h:56px;--o-h:60px;--gio-w:118px;--gio-h:46px;
     top:calc(20px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px))}
-  .the-card{width:100%;gap:6px;padding:0 4px 2px calc(var(--anh) + 4px)}
+  .the-card{width:100%;gap:7px;padding:0 4px 2px calc(var(--anh) + 4px)}
+  .the-lich{margin-right:3px}
   .the-vach{display:none}
   .the-st{flex:1;gap:5px;min-width:0}
   .the-s{flex:1;width:auto;min-width:0;max-width:64px}
   .the-s .ico{top:-12px;height:21px}
   .the-s b{margin-top:6px;font-size:19px}
   .the-lich i{top:-15px;font-size:11px}.the-lich b{top:-1px;font-size:21px}
-  .the-gio{position:absolute;right:2px;top:calc(100% + 4px)}
-  .the-gio b{font-size:19px}.the-gio span{font-size:10.5px}
+  .the-gio{position:absolute;right:0;top:calc(100% + 12.5px + 9px)}
+  .the-gio b{font-size:17px}.the-gio span{font-size:10px}
   .the-tia{right:-8px;top:-22px;width:26px;height:28px}
   .the-bang{font-size:7.5px;letter-spacing:0}.the-tem{font-size:8.5px}
-  .the-note{margin:-2px 0 0 4px;width:calc(100% - var(--gio-w) - 10px);height:40px;border-width:0 calc(140px * .25) 0 calc(130px * .25);border-image-width:0 calc(140px * .25) 0 calc(130px * .25)}
+  .the-note{z-index:auto;margin:9px 0 0 2px;width:calc(100% - var(--gio-w) - 10px);height:var(--gio-h);border-width:0 calc(140px * .25) 0 calc(130px * .25);border-image-width:0 calc(140px * .25) 0 calc(130px * .25)}
   .the-note b{font-size:12.5px}.the-note em{font-size:10px}
-  .the-note::before{left:-30px;bottom:-8px;width:28px;height:28px}
+  .the-note::before{left:-28px;bottom:-9px;width:24px;height:24px}
   .the-note::after{display:none}
   body.the-mo .the-note{display:none}
   .toast{top:calc(var(--the-b,140px) + 8px)}

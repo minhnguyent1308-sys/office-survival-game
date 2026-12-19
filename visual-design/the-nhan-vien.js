@@ -115,6 +115,22 @@ export function theNhanVien({renderer, makeChar} = {}){
   }
   new ResizeObserver(measure).observe(the); new ResizeObserver(measure).observe(dock); addEventListener('resize', measure);
 
+  // nhãn trong cảnh (#tags) chạy xuống dưới thanh HUD (Lily 19/12): nhãn thường ẩn đi; nhãn đang mời bấm (.near) dời xuống ngay dưới thanh
+  const tagsLayer = document.getElementById('tags');
+  if (tagsLayer) setInterval(() => {
+    if (the.hidden || !the.getClientRects().length) return;
+    const boxes = [card, note, $('.the-gio')].filter(e => e && !e.hidden && e.getClientRects().length).map(e => e.getBoundingClientRect());
+    const bottom = Math.max(...boxes.map(r => r.bottom));
+    for (const t of tagsLayer.children){
+      const r = t.getBoundingClientRect(), under = r.width > 0 && boxes.some(b => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+      t.classList.toggle('duoi-hud', under && !t.classList.contains('near'));
+      if (t.classList.contains('near') && (under || t.style.getPropertyValue('--day'))){
+        const d = parseFloat(t.style.getPropertyValue('--day')) || 0, need = bottom + 10 - (r.top - d);
+        t.style.setProperty('--day', Math.max(0, need) + 'px');
+      } else if (t.style.getPropertyValue('--day')) t.style.removeProperty('--day');
+    }
+  }, 120);
+
   let queued = false;
   const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
   const opts = {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'disabled', 'data-focus', 'aria-label']};
