@@ -1,4 +1,4 @@
-// Thẻ nhân viên + dock đồ nghề (Lily 15/12, thay HUD gọn 12/12): một HUD cho mọi trang chơi (tầng Intern, tầng Junior, phòng trọ, quán trà sữa),
+// Thẻ nhân viên + dock đồ nghề (Lily 15/12, thay HUD gọn 12/12; 19/12: thẻ thành thanh ngang lắp từ asset hud/*.png): một HUD cho mọi trang chơi (tầng Intern, tầng Junior, phòng trọ, quán trà sữa),
 // máy tính và điện thoại cùng một kiểu, khác bố cục (the-nhan-vien.css).
 // - Thẻ nhân viên: ảnh thẻ chụp từ nhân vật Voxel (world.js snapPortrait), tên, tem Intern/Junior, tờ lịch, 4 chỉ số có hình. Giấy nhớ: mục tiêu.
 //   Chạm thẻ hoặc giấy nhớ: mở thẻ đầy đủ (chính .hud.tl cũ) ngay bên dưới, có dòng sự kiện, ghi chú trong ngày, KPI, ví.
@@ -9,7 +9,7 @@ import {iconSvg} from './bieu-tuong.js';
 import {snapPortrait} from './world.js';
 
 const SHORT_DAY = {'Thứ Hai':'T2', 'Thứ Ba':'T3', 'Thứ Tư':'T4', 'Thứ Năm':'T5', 'Thứ Sáu':'T6', 'Thứ Bảy':'T7', 'Chủ nhật':'CN'};
-const STAT_ICON = {'XP':'hud_xp', 'Pin':'hud_pin', 'Uy tín':'hud_ut', 'Quan hệ':'hud_qh'};
+const STAT_ICON = {'XP':'xp', 'Pin':'pin', 'Uy tín':'uy-tin', 'Quan hệ':'quan-he'};   // ô và hình: hud/o-<tên>.png, hud/icon-<tên>.png
 // nút cũ → [hình, nhãn trên dock]; nút lạ: hình chung + chữ của nút
 const TOOLS = {'open-handbook':['hud_so_tay', 'Sổ tay'], 'open-kpi':['hud_kpi', 'KPI'], 'open-friends':['hud_than_thiet', 'Thân thiết'],
   'open-collection':['hud_suu_tap', 'Sưu tập'], 'open-minigames':['hud_mini_game', 'Mini-game'], 'arrange':['hud_sap_xep', 'Sắp xếp'],
@@ -20,13 +20,14 @@ export function theNhanVien({renderer, makeChar} = {}){
   const tl = document.querySelector('.hud.tl'), tr = document.querySelector('.hud.tr'), br = document.querySelector('.hud.br'), body = document.body;
   if (!tl) return {photo(){}};
   const the = document.createElement('div'); the.className = 'hud the';
-  the.innerHTML = `<span class="the-day" aria-hidden="true"><svg viewBox="0 0 28 40"><path d="M7 0h14v22H7z" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/><path d="M10 0v22M18 0v22" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><rect x="3" y="20" width="22" height="9" rx="3" fill="#d8d0c4" stroke="var(--ink)" stroke-width="2"/><path d="M9 29v6a5 5 0 0 0 10 0v-6" fill="none" stroke="var(--ink)" stroke-width="2.5"/></svg></span>`
-    + `<button class="the-card" type="button" aria-expanded="false" aria-label="Thẻ nhân viên: xem đủ thông tin ngày">`
-    + `<span class="the-ev" hidden></span>`
-    + `<span class="the-anh"><img alt=""><b class="the-ten"></b></span>`
-    + `<span class="the-ben"><i class="the-tem"></i><span class="the-lich"><i></i><b></b><small></small></span></span>`
-    + `<span class="the-st"></span><span class="the-gio"></span></button>`
-    + `<button class="the-note" type="button" aria-expanded="false" hidden>${iconSvg('hud_ghim')}<span><small>Mục tiêu</small><b></b><em hidden></em></span></button>`;
+  // Lily 19/12: thanh ngang lắp từ bộ asset của Lily (hud/*.png, cắt từ một tấm): khung kem, ảnh thẻ + ruy băng + tem, tờ lịch, 4 ô chỉ số, hộp giờ, dải mục tiêu.
+  // Chữ và số vẽ bằng font trên các mảnh trống (Baloo 2 ExtraBold cho số và tiêu đề, Nunito Sans Bold cho nhãn).
+  the.innerHTML = `<button class="the-card" type="button" aria-expanded="false" aria-label="Thẻ nhân viên: xem đủ thông tin ngày">`
+    + `<span class="the-anh"><img alt=""><i class="the-khung"></i><i class="the-tem-nen"></i><i class="the-tem"></i><b class="the-bang"></b><b class="the-ten" hidden></b></span>`
+    + `<span class="the-lich"><i></i><b></b><small></small></span><i class="the-vach"></i>`
+    + `<span class="the-st"></span><i class="the-vach"></i>`
+    + `<span class="the-gio"><b></b><span></span></span><i class="the-tia"></i></button>`
+    + `<button class="the-note" type="button" aria-expanded="false" hidden><span><b></b><em hidden></em></span></button>`;
   tl.before(the);
   const dock = document.createElement('nav'); dock.className = 'hud dock'; dock.setAttribute('aria-label', 'Menu'); document.body.appendChild(dock);
   const $ = s => the.querySelector(s), card = $('.the-card'), note = $('.the-note'), img = $('.the-anh img');
@@ -40,9 +41,9 @@ export function theNhanVien({renderer, makeChar} = {}){
     $('.the-lich b').textContent = weekend ? weekend[1] : day;
     $('.the-lich small').textContent = !weekend && of ? '/ ' + of : '';
     const place = txt('room-name').split(' · ').pop();
-    $('.the-gio').textContent = [weekend ? '' : time, place].filter(Boolean).join(' · ');
+    $('.the-gio b').textContent = weekend ? 'Nghỉ' : time; $('.the-gio span').textContent = place;
     const [rank = '', name = ''] = txt('who-line').split(' · ');
-    $('.the-ten').textContent = name; const tem = $('.the-tem'); tem.textContent = rank; tem.dataset.rank = rank.toLowerCase();
+    $('.the-ten').textContent = name; const tem = $('.the-tem'); tem.textContent = rank; tem.dataset.rank = rank.toLowerCase(); card.dataset.rank = rank.toLowerCase();
     // 4 chỉ số: mỗi chỉ số trong #stats là 3 ô liền nhau (tên, thanh, số); viên chỉ số tô màu theo phần trăm của thanh
     const statsEl = document.getElementById('stats'), cells = [...statsEl.querySelectorAll(':scope > span')], st = $('.the-st'), focus = statsEl.dataset.focus;
     // ô chỉ số giữ nguyên giữa các lần vẽ, chỉ đổi --p, để màu dâng dần tới mức mới (the-nhan-vien.css: transition của --p)
@@ -51,7 +52,8 @@ export function theNhanVien({renderer, makeChar} = {}){
       let s = st.children[n];
       if (!s || s.dataset.stat !== name){
         s = document.createElement('span'); s.dataset.stat = name; s.style.setProperty('--p', '0%');
-        s.innerHTML = iconSvg(STAT_ICON[name] || 'hud_xp') + '<small></small><b></b>'; s.querySelector('small').textContent = name;
+        const k = STAT_ICON[name] || 'xp'; s.dataset.o = k; s.title = name;
+        s.innerHTML = `<img class="ico" src="hud/icon-${k}.png" alt=""><b></b><small></small>`; s.querySelector('small').textContent = name;
         st.children[n] ? st.children[n].replaceWith(s) : st.appendChild(s);
       }
       s.className = 'the-s' + (val.classList.contains('warn') ? ' warn' : '') + (focus && !nm.classList.contains('on') ? ' dim' : '');
@@ -60,7 +62,8 @@ export function theNhanVien({renderer, makeChar} = {}){
       s.querySelector('b').textContent = val.textContent;
     }
     st.classList.toggle('coach-ring', statsEl.classList.contains('coach-ring'));
-    const ev = txt('event-line').split(' · ')[0], evEl = $('.the-ev'); evEl.hidden = !ev; evEl.textContent = ev;
+    // ruy băng: sự kiện đang diễn ra (Mùa lễ cuối năm…); ngày thường: tên của bạn
+    $('.the-bang').textContent = txt('event-line').split(' · ')[0] || name;
     // giấy nhớ: mục tiêu, hoặc chỗ đọc KPI tuần; các dòng khác chỉ đếm, đọc ở thẻ đầy đủ
     const kpi = document.getElementById('kpi-line'), goal = txt('goal') || (kpi && !kpi.hidden ? kpi.dataset.short || kpi.textContent.trim() : '');
     note.hidden = !goal; note.querySelector('b').textContent = goal;
