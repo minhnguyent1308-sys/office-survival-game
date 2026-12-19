@@ -123,27 +123,37 @@ body.da-di .hint{display:none}                                   /* gợi ý đi
   body .sheet{right:calc(var(--dock-w,0px) + 8px)}
 }
 
-/* ---------- Thanh HUD trên điện thoại (dọc và ngang): một hàng ảnh thẻ, lịch, 4 ô; hộp giờ treo ở góc phải dưới, dải mục tiêu bên trái nó ---------- */
+/* ---------- Thanh HUD trên điện thoại (dọc và ngang), theo hình mẫu của Lily 19/12:
+   hàng trên ảnh thẻ, lịch, vạch, 4 ô có hình + số + nhãn màu; hàng dưới dải mục tiêu và hộp giờ tách riêng ---------- */
 @media (max-width:640px), (max-height:500px) and (orientation:landscape){
-  .hud.the{--k:.25;--h:80px;--anh:66px;--lich-w:46px;--lich-h:56px;--o-h:60px;--gio-w:118px;--gio-h:46px;
-    top:calc(20px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px))}
-  .the-card{width:100%;gap:7px;padding:0 4px 2px calc(var(--anh) + 4px)}
-  .the-lich{margin-right:3px}
-  .the-vach{display:none}
-  .the-st{flex:1;gap:5px;min-width:0}
-  .the-s{flex:1;width:auto;min-width:0;max-width:64px}
-  .the-s .ico{top:-12px;height:21px}
-  .the-s b{margin-top:6px;font-size:19px}
-  .the-lich i{top:-15px;font-size:11px}.the-lich b{top:-1px;font-size:21px}
-  .the-gio{position:absolute;right:0;top:calc(100% + 12.5px + 9px)}
-  .the-gio b{font-size:17px}.the-gio span{font-size:10px}
-  .the-tia{right:-8px;top:-22px;width:26px;height:28px}
-  .the-bang{font-size:7.5px;letter-spacing:0}.the-tem{font-size:8.5px}
-  .the-note{z-index:auto;margin:9px 0 0 2px;width:calc(100% - var(--gio-w) - 10px);height:var(--gio-h);border-width:0 calc(140px * .25) 0 calc(130px * .25);border-image-width:0 calc(140px * .25) 0 calc(130px * .25)}
+  .hud.the{--k:.25;--h:100px;--anh:76px;--lich-w:50px;--lich-h:72px;--o-h:76px;--gio-w:122px;--gio-h:50px;
+    top:calc(24px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px))}
+  .the-card{width:100%;gap:5px;padding:0 2px 2px calc(var(--anh) + 4px)}
+  .the-anh{--k:.31}
+  .the-bang{font-size:8.5px}.the-tem{font-size:10px}
+  .the-card::after{content:"";position:absolute;left:calc(var(--anh) + var(--lich-w) + 4px);top:-34px;width:26px;height:28px;background:url(hud/tia.png) 0 0/contain no-repeat;transform:scaleX(-1) rotate(-6deg);pointer-events:none}
+  .the-lich{margin-right:2px}
+  .the-vach{height:58%;margin:0 1px}
+  .the-st + .the-vach{display:none}
+  .the-st{flex:1;gap:4px;min-width:0}
+  .the-s{flex:1;width:auto;min-width:0;max-width:72px;align-content:end;gap:3px;padding-bottom:1px}
+  .the-s[data-o="xp"]{--img:url(hud/o-xp-xanh.png)}
+  .the-s .ico{top:-13px;height:22px}
+  .the-s b{margin-top:0;font-size:20px}
+  .the-s small{display:block;width:calc(100% + 14px);margin:0 -7px;box-sizing:border-box;text-align:center;font:800 8.5px/1 "Nunito Sans",var(--font-body);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:clip;
+    padding:3px 0 2px;border-radius:6px;background:var(--nhan-nen);color:var(--nhan-chu)}
+  .the-s[data-o="xp"]{--nhan-nen:#a9d3f4;--nhan-chu:#24569c} .the-s[data-o="pin"]{--nhan-nen:#9fe3a6;--nhan-chu:#22652e}
+  .the-s[data-o="uy-tin"]{--nhan-nen:#f9d97f;--nhan-chu:#76540c} .the-s[data-o="quan-he"]{--nhan-nen:#f8bccb;--nhan-chu:#8c2340}
+  .the-lich i{top:-15px;font-size:12px}.the-lich b{top:4px;font-size:26px}
+  .the-gio{position:absolute;right:0;top:calc(100% + 12.5px + 12px)}
+  .the-gio::after{content:"";position:absolute;right:-10px;top:-14px;width:20px;height:20px;background:url(hud/sao-nho.png) 0 0/contain no-repeat;pointer-events:none}
+  .the-gio b{font-size:18px}.the-gio span{font-size:10.5px}
+  .the-tia{right:-10px;top:-26px;width:28px;height:30px}
+  .the-note{z-index:auto;margin:12px 0 0 2px;width:calc(100% - var(--gio-w) - 12px);height:var(--gio-h);border-width:0 calc(140px * .25) 0 calc(130px * .25);border-image-width:0 calc(140px * .25) 0 calc(130px * .25)}
   .the-note b{font-size:12.5px}.the-note em{font-size:10px}
-  .the-note::before{left:-28px;bottom:-9px;width:24px;height:24px}
+  .the-note::before{left:-12px;top:-14px;bottom:auto;width:24px;height:24px;transform:rotate(-12deg)}
   .the-note::after{display:none}
   body.the-mo .the-note{display:none}
-  .toast{top:calc(var(--the-b,140px) + 8px)}
+  .toast{top:calc(var(--the-b,150px) + 8px)}
 }
 @media (max-height:500px) and (orientation:landscape){.hud.the{right:auto;width:min(420px,calc(100% - 120px))}}
