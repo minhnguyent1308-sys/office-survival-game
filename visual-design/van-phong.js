@@ -405,7 +405,7 @@ const PROFILE = await Ho.open({badges: CARD_DATA.flagsBadges});   // survives "C
 let S = FRESH ? null : saved;
 const fromHome = location.hash.includes('from=home'), fromShop = location.hash.includes('from=trasua'), fromLift = location.hash.includes('from=thangmay');
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-if (DRAFT) S = G.tryDay(CARDS, DRAFT.id, {name: S?.name || '', look: S?.look || null, floor: UP ? RUN_FLOOR : null, rooms: CARD_DATA.rooms?.ids});   // the real save's name and look, on a copy of nothing else
+if (DRAFT) S = G.tryDay(CARDS, DRAFT.id, {name: S?.name || '', look: S?.look || null, floor: UP ? RUN_FLOOR : null, rooms: new URLSearchParams(location.search).get('phong') === 'dau' ? CARD_DATA.rooms?.start : CARD_DATA.rooms?.ids});   // &phong=dau: only the rooms a new run starts with (the canteen still closed)   // the real save's name and look, on a copy of nothing else
 if (PREVIEW) { S = G.newGame({name: S?.name || '', look: S?.look || null, gender: S?.gender, floor: UP ? RUN_FLOOR : null, startRooms: CARD_DATA.rooms?.ids || ['lobby', 'intern', 'boss', 'canteen', 'meeting']});
   Object.assign(S, UP ? {ending: REVIEW.forced.includes(PREVIEW) ? PREVIEW.id : 'offer', endingId: PREVIEW.id} : {ending: REVIEW.early[PREVIEW.id] ? PREVIEW.id : 'review'}, {part: 'over', day: UP ? 60 : G.TOTAL_DAYS}); }
 const hadSave = !!S;
@@ -604,6 +604,7 @@ function showKpi(k){
 // "Thứ Sáu áo cam": colleagues (and you, if you said yes) wear the day's shirt colour; any other day, back to their own.
 // rules.look dresses the whole floor for the day (dayLook below)
 function dressForToday(){
+  G.openTodaysRooms(S, CARDS); applyRooms();   // rules.openRooms: the party's room is open today only (Tiệc tất niên in the canteen before day 5)
   dayLook(G.rulesToday(S, CARDS).look);
   const color = G.rulesToday(S, CARDS).shirt || null, who = [...F.PEOPLE.filter(id => NPCS[id]).map(id => [id, NPCS[id].c]), ['player', player]];   // colleagues dress for the day, the cook keeps her apron
   for (const [id, c] of who) {
@@ -923,6 +924,7 @@ async function runStage(c){
       close.hidden = false; closeSheet(); cutscene = false; camFocus = null; sceneSit = null; staging = false; stageTime = null;
       if (v) visitorLeaves(v);
       if (sp.player.seat != null) { const t = SEATS[sp.player.seat]; player.g.position.set(t[3], 0, t[4]); }   // off the stool, beside it
+      if (!G.roomOpen(S, roomAt(player.g.position.x, player.g.position.z)?.id)) arriveByElevator();   // never left inside a room whose doors are still barred (Lily 28/12)
       for (const [id] of assign) release(id);
       for (const [story, ch] of shown) { if (story === 'client') release('client'); else ch.g.visible = false; }
       renderHUD();
@@ -1452,7 +1454,7 @@ if (F.EXTRAS?.runs.includes(RUN_FLOOR)) { for (const e of F.EXTRAS.people) {
   buildGrid(); }
 wearLook(G.lookOf(S));
 for (const id of Object.keys(HOT).filter(k => HOT[k].lock)) HOT[id].text = CARD_DATA.rooms?.lockedSigns?.[HOT[id].lock] || 'Phòng này chưa mở.';
-applyRooms(); dressForToday();
+dressForToday();
 paintAdvent();   // Lịch Advent (Mùa lễ cuối năm): on the wall while the event runs
 // resume exactly where the save left off
 // live event with firstOpen (su-kien.json, Lily 19/11): each player meets its special day once, on this morning if the story has not

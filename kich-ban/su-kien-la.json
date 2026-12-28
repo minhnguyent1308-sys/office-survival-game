@@ -290,6 +290,10 @@
       "rules": {
         "deck": "tat_nien",
         "look": "tat_nien",
+        "openRooms": [
+          "canteen",
+          "pantry"
+        ],
         "shirt": "#c8303b",
         "star": true,
         "actions": {

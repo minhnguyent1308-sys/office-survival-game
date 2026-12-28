@@ -404,7 +404,8 @@ function freshToday() { return {cardId: null, cardDone: false, action: null, min
 
 export const hasFlag = (s, f) => s.flags.includes(f);
 // A room with no 'rooms' list (saves from before the map opened gradually) counts as open; room null = anywhere.
-export const roomOpen = (s, room) => !room || !s.rooms || s.rooms.includes(room);
+// s.today.openRooms: rooms a special day opens for that day only (rules.openRooms, Tiệc tất niên in the canteen before day 5).
+export const roomOpen = (s, room) => !room || !s.rooms || s.rooms.includes(room) || !!s.today?.openRooms?.includes(room);
 const addFlag = (s, f) => { if (!hasFlag(s, f)) s.flags.push(f); };
 const addUnique = (arr, v) => { if (!arr.includes(v)) arr.push(v); };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -596,6 +597,7 @@ function startExtraDay(s, cards, c, rng, again = 0) {
   s.heldDay = s.today; s.today = freshToday(); s.part = 'morning';
   Object.assign(s.today, {extra: true, canteen: rollCanteen(rng), specialId: c.id, specialRules: c.rules?.actions || {}}); addUnique(s.used, c.id);
   if (again) s.today.again = again;                                   // the 2nd, 3rd... well day in a row (the page tells it differently)
+  openTodaysRooms(s, cards);
   rollShards(s, cards, rng);
   if (!c.rules?.skipMorningCard) { const d = drawCard(s, cards, rng); if (d) { s.today.cardId = d.id; addUnique(s.used, d.id); s.history.push({day: s.day, card: d.id, npc: d.npc, heavy: !!d.heavy}); } }
 }
@@ -628,6 +630,9 @@ export function queueEventDay(s, cards, id, rng = Math.random) {
 export const todaysSpecial = (s, cards) => (s.today.specialId && !s.today.specialDone ? cardById(cards, s.today.specialId) : null);
 // the special day's rules apply all day once it is announced (and also before, so a reload cannot dodge them)
 export const rulesToday = (s, cards) => (s.today.specialId ? cardById(cards, s.today.specialId)?.rules || {} : {});
+// rules.openRooms (Lily 28/12: players were stuck in the closed canteen after a party act): the rooms open today only, the real list stays.
+// Called when the day starts and when the page loads, so a save from the middle of the party day gets them too.
+export function openTodaysRooms(s, cards) { const r = rulesToday(s, cards).openRooms; if (r) s.today.openRooms = r; else delete s.today.openRooms; }
 /* ---------- Weekly KPI as a list of tasks (Lily 13/12: "mỗi KPI từ 2 tới 5 nhiệm vụ, random, khuyến khích đi tương tác") ----------
    nhip-choi*.json kpi: count [min, max] tasks a week, budget = afternoons the tasks may need together (one afternoon action a day),
    pool = the tasks. A task without "side" can lead (the boss's usual KPI: its reward and lines are the week's); a "side" task only joins.
