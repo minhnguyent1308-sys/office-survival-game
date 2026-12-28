@@ -4,7 +4,10 @@ import * as G from '../../visual-design/engine.js';
 import fs from 'fs';
 const rd = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url)));
 const CD = rd('cards.json'), CARDS = CD.cards, MG = rd('minigames.json'), EV = rd('su-kien.json');
-G.useMinigames(MG); G.useRhythm(rd('nhip-choi.json')); G.usePerks(rd('than-thiet.json')); G.useEvents(EV, '2026-11-20');
+G.useMinigames(MG); G.useRhythm(rd('nhip-choi.json')); G.usePerks(rd('than-thiet.json')); // rooms: [] = the event waits for no room: this file checks the event day's own rules from day 1 on. That events wait until every room
+// of the floor is open (Lily 28/12, engine floorAllOpen) is checked in kiem-tra-mo-het-phong.mjs.
+const at = day => G.useEvents(EV, day, {rooms: []});
+at('2026-11-20');
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } else console.log('ok  ', m); };
 const WELL = EV.events[0].firstOpen, UNLOCKS = CARDS.filter(c => c.type === 'unlock');
 function rngOf(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; }; }
@@ -99,8 +102,8 @@ for (const [name, pred, want] of cases) {
   for (let g = 0; g < 10 && s.day < 2; g++) step(s, rng);
   ok(s.day === 2 && !G.isExtraDay(s) && G.queueEventDay(s, CARDS, WELL, rng) === 'later' && !G.isExtraDay(s), 'ván mới: sáng ngày 2 mở lại trang vẫn là ngày 2 thường, giếng chờ đến trước ngày 3'); }
 { const s = G.tryDay(CARDS, WELL); ok(s.today.extra && G.todaysSpecial(s, CARDS)?.id === WELL && s.day === 11, 'ván nháp ?thu=gieng_than mở đúng ngày Giếng thần'); }
-{ G.useEvents(EV, '2026-12-02'); const f = find(s => fresh(s) && s.day === 9);
-  ok(G.queueEventDay(f.s, CARDS, WELL, f.rng) === null && !f.s.today.extra, 'hết event (2/12): không có Giếng thần'); G.useEvents(EV, '2026-11-20'); }
+{ at('2026-12-02'); const f = find(s => fresh(s) && s.day === 9);
+  ok(G.queueEventDay(f.s, CARDS, WELL, f.rng) === null && !f.s.today.extra, 'hết event (2/12): không có Giếng thần'); at('2026-11-20'); }
 
 // brute force: enter at every step of many runs; nothing may be lost or moved
 let entries = 0, met = 0; const bad = {};
@@ -142,7 +145,7 @@ ok(!Object.keys(bad).length, `vào game ở ${entries} thời điểm: gặp Gi�
   ok(game === heldDay, `sáng ngày ${heldDay} chơi ghép báo cáo ngay`);
   // the event ends while shards are missing: the well stops pulling
   const r2 = rngOf(9), b = G.tryDay(CARDS, WELL, {rng: r2}); b.events[E.id].shards = 1;
-  G.useEvents(EV, '2026-12-02'); ok(!G.wellReturns(b, CARDS), 'hết event (2/12) thì giếng thôi kéo về, dù còn thiếu mảnh'); G.useEvents(EV, '2026-11-20');
+  at('2026-12-02'); ok(!G.wellReturns(b, CARDS), 'hết event (2/12) thì giếng thôi kéo về, dù còn thiếu mảnh'); at('2026-11-20');
   // many runs: how many 2005 days until every shard is found, the real day after
   const count = {}; let gameNext = 0, N = 300;
   for (let i = 1; i <= N; i++) { const r = rngOf(i * 2654435761), x = G.tryDay(CARDS, WELL, {rng: r}), d0 = x.day; let n = 1, k = 0;

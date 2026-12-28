@@ -190,7 +190,7 @@ function wellGuide(body){
 // Lịch Advent (Mùa lễ cuối năm, Lily 14/12): the board of su-kien.json advent, on the wall where the map hangs it (F.ADVENT).
 // Opened boxes live in the profile (Ho: by year; catch-ups by real date), the gift goes to the run in hand. engine.js adventBoard/openAdvent.
 const adventKey = () => { const d = G.adventToday(); return {year: d.slice(0, 4), date: d}; };
-const adventNow = () => { const k = adventKey(); return G.adventBoard(PROFILE.adventOpened(k.year), PROFILE.adventCaught(k.date)); };
+const adventNow = () => { const k = adventKey(); return G.adventBoard(S, PROFILE.adventOpened(k.year), PROFILE.adventCaught(k.date)); };
 const adventCan = () => !standIn && !DRAFT && S.part !== 'over';    // a box needs a run to give its gift to
 const ADVENT_TEXT = {open: 'Đã bóc', today: 'Hôm nay', catch: 'Bóc bù', wait: 'Mai bóc bù', missed: 'Đã qua', locked: ''};
 function adventSheet(body){
@@ -377,7 +377,7 @@ const [FLOOR_CARDS, HANDBOOK, MINIGAMES, REVIEW, RHYTHM, PLACEMENTS, OPENING, PE
 const CARD_DATA = G.withSharedCards(FLOOR_CARDS, EVENT_CARDS), CARDS = CARD_DATA.cards;   // + the event cards both floors share (su-kien-la.json, Lily 14/12)
 G.useMinigames(MINIGAMES); G.useRhythm(RHYTHM); G.usePerks(PERKS); Pl.usePlacements(PLACEMENTS);
 if (UP) { G.useReview(REVIEW, HANDBOOK); G.useFurniture(FURNITURE); }   // tầng Junior: invitations, bé Na, dismissal (floor 1 has its own day-40 review)
-G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'), {floor: RUN_FLOOR, items: FURNITURE.items});   // live events on real dates (su-kien.json) of this run's floor; ?ngay=2026-12-02 tries another date. items: to name a gift (the room's money stays in phong-tro)
+G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'), {floor: RUN_FLOOR, items: FURNITURE.items, rooms: CARD_DATA.rooms?.ids});   // live events on real dates (su-kien.json) of this run's floor, once all its rooms are open (rooms.ids; tầng Intern: engine ROOM_IDS); ?ngay=2026-12-02 tries another date. items: to name a gift (the room's money stays in phong-tro)
 { const floor = UP ? {rooms: CARD_DATA.rooms.ids, npcs: [...RHYTHM.npcs, ...Object.keys(TALK?.tang1 || {})], actions: RHYTHM.actions} : {};
   const bad = [...G.validateCards(CARD_DATA, floor), ...validateMinigames(MINIGAMES), ...G.validateRhythm(RHYTHM, CARD_DATA), ...G.validateEvents(EVENTS, CARD_DATA, MINIGAMES), ...G.validateSharedCards(EVENT_CARDS)]; if (bad.length) console.warn(`${FILES.cards} / minigames.json / ${FILES.rhythm} / su-kien.json / su-kien-la.json:`, bad); }
 // cards.json names people by their story id; the 3D scene uses its own ids for three of them
@@ -604,7 +604,7 @@ function showKpi(k){
 // "Thứ Sáu áo cam": colleagues (and you, if you said yes) wear the day's shirt colour; any other day, back to their own.
 // rules.look dresses the whole floor for the day (dayLook below)
 function dressForToday(){
-  G.openTodaysRooms(S, CARDS); applyRooms();   // rules.openRooms: the party's room is open today only (Tiệc tất niên in the canteen before day 5)
+  G.openTodaysRooms(S, CARDS); applyRooms();   // rules.openRooms: the party's room is open today only (a save from before 28/12 may be on Tiệc tất niên with the canteen closed)
   dayLook(G.rulesToday(S, CARDS).look);
   const color = G.rulesToday(S, CARDS).shirt || null, who = [...F.PEOPLE.filter(id => NPCS[id]).map(id => [id, NPCS[id].c]), ['player', player]];   // colleagues dress for the day, the cook keeps her apron
   for (const [id, c] of who) {
@@ -662,6 +662,7 @@ function applyRooms(){
   }
   applyPeople();
   if (changed) buildGrid();
+  paintAdvent();   // Lịch Advent waits until every room of the floor is open (engine floorAllOpen): the last room opening hangs it
 }
 const afternoonPlaces = () => F.afternoonPlaces(S, G);
 function openCard(id){
@@ -1461,7 +1462,7 @@ paintAdvent();   // Lịch Advent (Mùa lễ cuối năm): on the wall while the
 // started yet, otherwise on the next ordinary working morning. The profile remembers it once played; a draft (?thu=) never counts.
 function eventDayCheck(){
   if (standIn || DRAFT) return;         // live events of this run's floor only (su-kien.json floors)
-  for (const e of G.liveEvents()) {
+  for (const e of G.liveEvents(S)) {
     if (!e.firstOpen || !G.firstOpenReady(e) || PROFILE.eventDone(G.eventKey(e.id))) continue;   // Tiệc tất niên: from 20/12, once a year
     const r = G.queueEventDay(S, CARDS, e.firstOpen);
     if (r === 'done') PROFILE.markEvent(G.eventKey(e.id), S.runId);
