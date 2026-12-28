@@ -149,7 +149,7 @@ function party(floor) {
   const cards = floor === 'intern' ? CD : CDJ; G.useRhythm(floor === 'intern' ? {...NC, actions: null} : NCJ);   // actions: null = tầng Intern's own (after a Junior run)
   if (floor === 'junior') G.useReview(J('danh-gia-junior.json'), J('handbook-junior.json')); else G.useReview(null);
   at('2026-12-20', floor);
-  const out = {once: 0, deck: 0, kept: 0, flag: 0, day: 0, money: [], star: {work: 0, people: 0, canteen: 0, tie: 0, pin: 0}};
+  const room = floor === 'intern' ? 'canteen' : 'pantry', out = {roomShut: 0, roomBack: 0, once: 0, deck: 0, kept: 0, flag: 0, day: 0, money: [], star: {work: 0, people: 0, canteen: 0, tie: 0, pin: 0}};
   const cash = s => (s.home?.early || 0) + (s.home?.wallet || 0);
   for (let i = 1; i <= N; i++) {
     const r = rngOf(i * 40503 + 7), s = G.newGame({rng: r, floor: floor === 'intern' ? null : floor, startRooms: cards.rooms?.start});
@@ -160,8 +160,10 @@ function party(floor) {
         before = cash(s); dayAt = s.day;
         if (G.queueEventDay(s, cards.cards, 'SD_TAT_NIEN', r) === 'now') held = Object.fromEntries(KEEP.map(k => [k, s.heldDay[k] ?? null]));
       }
+      if (held && s.today.extra && !G.roomOpen(s, room)) out.roomShut++;             // the party's room is open all party day, even before it opens for good
       step(s, r, cards.cards);
-      if (held && !s.today.extra) {                                                     // the party is over: the held day is back as it was
+      if (held && !s.today.extra) {
+        if (G.roomOpen(s, room) === s.rooms.includes(room)) out.roomBack++;             // and the next morning it is as the run left it                                                     // the party is over: the held day is back as it was
         if (KEEP.every(k => (s.today[k] ?? null) === held[k]) && s.day === dayAt) out.kept++;
         out.money.push(cash(s) - before); held = null; done = true;
       }
@@ -179,6 +181,7 @@ let lastStar = null; MIXED = true;
 for (const floor of ['intern', 'junior']) {
   const p = party(floor), pct = x => f(x / N * 100) + '%', avg = a => a.reduce((x, y) => x + y, 0) / a.length;
   console.log(`\n${floor}: tiệc tất niên dự ${pct(p.once)} ván, ngày giữ lại nguyên ${pct(p.kept)}, tiền thêm trong ngày tiệc ${f(avg(p.money))} nghìn, Ngôi sao: Chiến thần ${pct(p.star.work)}, Được yêu mến ${pct(p.star.people)}, Tín đồ căng tin ${pct(p.star.canteen)}, Bí ẩn ${pct(p.star.tie)}, Sống sót ${pct(p.star.pin)}`);
+  ok(p.roomShut === 0 && p.roomBack === N, `${floor}: phòng tiệc (${floor === 'intern' ? 'căng tin' : 'pantry'}) mở cả ngày tiệc, sáng hôm sau trở lại như trước tiệc`);
   ok(p.once === N && p.deck === N, `${floor}: mỗi ván dự tiệc đúng một lần và gặp đúng một tiết mục`);
   ok(p.kept === N, `${floor}: ngày thật bị giữ lại (lá sáng, mini-game, mở phòng, ngày đặc biệt, KPI ẩn…) quay lại nguyên vẹn, số ngày không đổi`);
   ok(p.flag === N, `${floor}: ai dự tiệc cũng nhận huy hiệu Ngôi sao tất niên`);
