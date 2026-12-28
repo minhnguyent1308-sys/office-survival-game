@@ -10,7 +10,7 @@ let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); }
 function rngOf(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; }; }
 const NOEL = new Set(SHARED.cards.map(c => c.id));
 G.useMinigames(MG); G.usePerks(J('than-thiet.json'));
-const at = (day, floor = 'intern') => G.useEvents(EV, day, {floor, items: NT.items});
+const at = (day, floor = 'intern') => G.useEvents(EV, day, {floor, items: NT.items, rooms: floor === 'intern' ? null : CDJ.rooms.ids});   // like the pages: the floor's rooms (events wait until all are open)
 
 // ---------- dữ liệu ----------
 at('2026-12-14');
@@ -55,23 +55,43 @@ let OPEN_WALLET = () => {};
   ok(res.gift?.startsWith('Trong gói quà: ') && s2.today.notes.includes(res.gift), 'lựa chọn có gift: trả câu quà cho trang và ghi vào nhật ký ngày'); }
 
 // ---------- Lịch Advent ----------
-{ at('2026-12-14'); const s = G.newGame({rng: rngOf(9)}), r = rngOf(11), b = G.adventBoard([], 0);
+{ at('2026-12-14'); const s = G.newGame({rng: rngOf(9)}), r = rngOf(11), b = G.adventBoard(s, [], 0);
   ok(b && b.today === 14 && b.boxes[13].state === 'today' && b.boxes[0].state === 'catch' && b.boxes[14].state === 'locked' && b.boxes[23].last, '14/12: ô 14 là hôm nay, ô 1 đến 13 bóc bù được, ô 15 trở đi khoá, ô 24 là ô cuối');
   ok(G.openAdvent(s, 15, [], 0, r) === null, 'không bóc trước ô của ngày mai');
   const o14 = G.openAdvent(s, 14, [], 0, r), opened = [14];
   ok(o14 && !o14.catchUp && o14.line.startsWith('Trong gói quà: '), 'bóc ô hôm nay: có quà, không tính là bóc bù');
   ok(G.openAdvent(s, 14, opened, 0, r) === null, 'ô đã bóc không bóc lại');
   let caught = 0; for (const n of [1, 2, 3]) { const x = G.openAdvent(s, n, opened, caught, r); if (x?.catchUp) { opened.push(n); caught++; } }
-  ok(caught === 3 && G.openAdvent(s, 4, opened, caught, r) === null && G.adventBoard(opened, caught).boxes[3].state === 'wait', 'bóc bù tối đa 3 ô mỗi ngày thật, ô bù thứ 4 chờ hôm sau');
-  ok(G.adventBoard(opened, 0).boxes[3].state === 'catch', 'sang ngày thật khác: lại bóc bù được');
+  ok(caught === 3 && G.openAdvent(s, 4, opened, caught, r) === null && G.adventBoard(s, opened, caught).boxes[3].state === 'wait', 'bóc bù tối đa 3 ô mỗi ngày thật, ô bù thứ 4 chờ hôm sau');
+  ok(G.adventBoard(s, opened, 0).boxes[3].state === 'catch', 'sang ngày thật khác: lại bóc bù được');
   at('2026-12-24'); const s2 = G.newGame({rng: rngOf(4)}), o24 = G.openAdvent(s2, 24, [], 0, r);
   ok(o24 && s2.home.owned.cay_thong === 1 && o24.line.startsWith('Ô 24, ô to nhất: Cây thông'), 'ô 24: cây thông Noel về phòng trọ');
   const s3 = G.newGame({rng: rngOf(5)}); s3.home.owned = {cay_thong: 1}; const o24b = G.openAdvent(s3, 24, [], 0, r);
   ok(o24b && /150 nghìn/.test(o24b.line) && s3.home.early === 150, 'ô 24 khi đã có cây thông: 150 nghìn');
-  at('2026-12-25'); const late = G.adventBoard([1, 2], 0);
+  at('2026-12-25'); const late = G.adventBoard(s3, [1, 2], 0);
   ok(late.over && late.boxes[5].state === 'missed' && late.boxes[0].state === 'open' && late.ready === 0 && G.openAdvent(s3, 6, [1, 2], 0, r) === null, '25/12: lịch vẫn treo để xem, không bóc thêm ô nào');
-  at('2026-11-30'); ok(G.adventBoard() === null, '30/11: chưa có lịch');
-  at('2027-12-03', 'junior'); ok(G.adventBoard([], 0)?.today === 3, 'tầng Junior và năm sau: có lịch, hôm nay là ô 3'); }
+  at('2026-11-30'); ok(G.adventBoard(s) === null, '30/11: chưa có lịch');
+  at('2027-12-03', 'junior'); ok(G.adventBoard(G.newGame({floor: 'junior', startRooms: CDJ.rooms.ids}), [], 0)?.today === 3, 'tầng Junior và năm sau: có lịch, hôm nay là ô 3'); }
+
+// ---------- điều kiện mở hết phòng (Lily 28/12) ----------
+{ const sp = 'SD_TAT_NIEN', W = 'SD_GIENG_THAN', CDI = J('cards.json');
+  const run = (floor, rooms) => { const s = G.newGame({rng: rngOf(21), floor: floor === 'intern' ? null : floor, startRooms: rooms}); s.day = 9; return s; };
+  for (const [floor, cards, ids] of [['intern', CD, G.ROOM_IDS], ['junior', CDJ, CDJ.rooms.ids]]) {
+    at('2026-12-21', floor); const last = cards.cards.filter(c => c.type === 'unlock').at(-1);
+    const shut = run(floor, ids.filter(r => ![last.unlocks].flat().includes(r))), full = run(floor, ids);
+    ok(!G.floorAllOpen(shut) && !G.liveEvents(shut).length && !G.eventLines(shut).length && !G.adventBoard(shut, [], 0) && G.queueEventDay(shut, cards.cards, sp) === null,
+      `${floor}: còn ${[last.unlocks].flat().join(', ')} chưa mở (${last.id} ngày ${last.day}): không HUD, không Lịch Advent, không mời tiệc`);
+    shut.today.openRooms = [last.unlocks].flat();
+    ok(!G.floorAllOpen(shut), `${floor}: phòng chỉ mở trong ngày (rules.openRooms) không tính là đã mở`);
+    ok(G.floorAllOpen(full) && G.eventLines(full).length && G.adventBoard(full, [], 0) && G.queueEventDay(full, cards.cards, sp) === 'now', `${floor}: mở hết phòng: có HUD, Lịch Advent, tiệc đến ngay`);
+    const trasua = run(floor, [...ids.filter(r => r !== ids[0])]); trasua.rooms.push('trasua');
+    ok(!G.floorAllOpen(trasua), `${floor}: quán trà sữa không thay được phòng nào của tầng`);
+  }
+  at('2026-12-21'); const old = run('intern', G.ROOM_IDS); delete old.rooms;
+  ok(G.floorAllOpen(old) && G.eventLines(old).length, 'save cũ không có danh sách phòng (mọi phòng đã mở): thấy event');
+  ok(G.tryDay(CD.cards, sp, {rooms: CDI.rooms.start}).today.specialId === sp, 'bản nháp ?thu=mua_le&phong=dau vẫn xem được tiệc khi căng tin đóng');
+  at('2026-11-20'); const g9 = run('intern', CDI.rooms.start), g11 = run('intern', G.ROOM_IDS);
+  ok(G.queueEventDay(g9, CD.cards, W) === null && G.queueEventDay(g11, CD.cards, W) === 'now', 'Giếng thần (tháng 11, tầng Intern) cũng chờ mở hết phòng'); }
 
 // ---------- bot: mỗi tầng N ván 40 ngày trong tháng 12, so với tháng 11 (không có event) ----------
 // MIXED (the party check): any morning choice, and each run plays the afternoons its own way (s.style: one of the star's groups, or none =
@@ -111,21 +131,31 @@ function step(s, r, cards) {
   }
   if (s.part === 'weekend') { const c = G.todaysCard(s, cards); if (c) G.chooseOption(s, c, 0, r); G.endWeekend(s, cards, r); }
 }
+// Lily 28/12: a run sees no event until every room of its floor is open (engine floorAllOpen). early = steps where something of an event
+// showed (HUD line, Lịch Advent, a day outside the calendar, a shard, an event card played) while a room was still closed; openDay = the day the last one opened
+const EVENT_IDS = cards => new Set(cards.filter(c => c.event).map(c => c.id));
+function watchGate(s, ev, out) {
+  const open = G.floorAllOpen(s); if (open && out.openDay == null) out.openDay = s.day;
+  const played = (s.played || []).filter(id => ev.has(id)).length;
+  if (!open && (G.eventLines(s).length || G.adventBoard(s, [], 0) || s.today.extra || s.today.shard || played > (out.playedBefore || 0))) out.early++;
+  out.playedBefore = played;
+}
 function runs(floor, day) {
   const cards = floor === 'intern' ? CD : CDJ; G.useRhythm(floor === 'intern' ? {...NC, actions: null} : NCJ);   // actions: null = tầng Intern's own (after a Junior run)
   if (floor === 'junior') G.useReview(J('danh-gia-junior.json'), J('handbook-junior.json')); else G.useReview(null);
   at(day, floor);
-  const out = {noel: [], midday: [], money: [], items: 0, dup: 0};
+  const out = {noel: [], midday: [], money: [], items: 0, dup: 0, early: 0, openDays: new Set()}, ev = EVENT_IDS(cards.cards);
   for (let i = 1; i <= N; i++) {
-    const r = rngOf(i * 2654435761), s = G.newGame({rng: r, floor: floor === 'intern' ? null : floor, startRooms: cards.rooms?.start});
+    const r = rngOf(i * 2654435761), s = G.newGame({rng: r, floor: floor === 'intern' ? null : floor, startRooms: cards.rooms?.start}), gate = {early: 0};
     G.startMorning(s, cards.cards, r);
-    for (let g = 0; g < 3000 && s.part !== 'over' && s.day <= 40; g++) step(s, r, cards.cards);
+    for (let g = 0; g < 3000 && s.part !== 'over' && s.day <= 40; g++) { step(s, r, cards.cards); watchGate(s, ev, gate); }
+    out.early += gate.early; out.openDays.add(gate.openDay);
     const seen = (s.played || []).filter(id => NOEL.has(id)), mid = (s.played || []).filter(id => cards.cards.find(c => c.id === id)?.when === 'midday');
     out.noel.push(seen.length); out.midday.push(mid.length); if (new Set(seen).size !== seen.length) out.dup++;
     out.money.push((s.home?.early || 0) + (s.home?.wallet || 0)); out.items += Object.keys(s.home?.owned || {}).length;
   }
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  return {noel: avg(out.noel), none: out.noel.filter(n => !n).length / N, midday: avg(out.midday), money: avg(out.money), items: out.items / N, dup: out.dup};
+  return {noel: avg(out.noel), none: out.noel.filter(n => !n).length / N, midday: avg(out.midday), money: avg(out.money), items: out.items / N, dup: out.dup, early: out.early, openDays: [...out.openDays]};
 }
 const f = x => x.toFixed(2).replace('.', ',');
 for (const floor of ['intern', 'junior']) {
@@ -134,6 +164,7 @@ for (const floor of ['intern', 'junior']) {
   ok(dec.noel >= 2 && dec.noel <= 4, `${floor}: trung bình 2 đến 4 lần gặp Ông già Noel mỗi ván 40 ngày`);
   ok(dec.dup === 0, `${floor}: không lá Ông già Noel nào lặp trong một ván`);
   ok(nov.noel === 0 && nov.money === 0, `${floor}: ngoài tháng 12 không có lá Noel, không có quà`);
+  ok(dec.early === 0 && dec.openDays.length === 1 && dec.openDays[0] === 10, `${floor}: ${N} ván tháng 12: không thấy gì của event trước khi mở hết phòng (mở hết ở ngày ${dec.openDays.join(', ')})`);
 }
 
 // ---------- Tiệc tất niên (đợt 2): ngày ngoài lịch từ 20/12, mỗi người một lần mỗi năm ----------
@@ -160,7 +191,7 @@ function party(floor) {
         before = cash(s); dayAt = s.day;
         if (G.queueEventDay(s, cards.cards, 'SD_TAT_NIEN', r) === 'now') held = Object.fromEntries(KEEP.map(k => [k, s.heldDay[k] ?? null]));
       }
-      if (held && s.today.extra && !G.roomOpen(s, room)) out.roomShut++;             // the party's room is open all party day, even before it opens for good
+      if (held && s.today.extra && !(G.roomOpen(s, room) && s.rooms.includes(room) && G.floorAllOpen(s))) out.roomShut++;   // the party comes once every room is open: its room is open for good, no day-only opening needed
       step(s, r, cards.cards);
       if (held && !s.today.extra) {
         if (G.roomOpen(s, room) === s.rooms.includes(room)) out.roomBack++;             // and the next morning it is as the run left it                                                     // the party is over: the held day is back as it was
@@ -181,7 +212,7 @@ let lastStar = null; MIXED = true;
 for (const floor of ['intern', 'junior']) {
   const p = party(floor), pct = x => f(x / N * 100) + '%', avg = a => a.reduce((x, y) => x + y, 0) / a.length;
   console.log(`\n${floor}: tiệc tất niên dự ${pct(p.once)} ván, ngày giữ lại nguyên ${pct(p.kept)}, tiền thêm trong ngày tiệc ${f(avg(p.money))} nghìn, Ngôi sao: Chiến thần ${pct(p.star.work)}, Được yêu mến ${pct(p.star.people)}, Tín đồ căng tin ${pct(p.star.canteen)}, Bí ẩn ${pct(p.star.tie)}, Sống sót ${pct(p.star.pin)}`);
-  ok(p.roomShut === 0 && p.roomBack === N, `${floor}: phòng tiệc (${floor === 'intern' ? 'căng tin' : 'pantry'}) mở cả ngày tiệc, sáng hôm sau trở lại như trước tiệc`);
+  ok(p.roomShut === 0 && p.roomBack === N, `${floor}: tiệc chỉ đến khi đã mở hết phòng, phòng tiệc (${floor === 'intern' ? 'căng tin' : 'pantry'}) đã mở hẳn, sáng hôm sau như trước tiệc`);
   ok(p.once === N && p.deck === N, `${floor}: mỗi ván dự tiệc đúng một lần và gặp đúng một tiết mục`);
   ok(p.kept === N, `${floor}: ngày thật bị giữ lại (lá sáng, mini-game, mở phòng, ngày đặc biệt, KPI ẩn…) quay lại nguyên vẹn, số ngày không đổi`);
   ok(p.flag === N, `${floor}: ai dự tiệc cũng nhận huy hiệu Ngôi sao tất niên`);

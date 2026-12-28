@@ -648,7 +648,7 @@ const [FLOOR_CARDS, HANDBOOK, MINIGAMES, RHYTHM, PLACEMENTS, OPENING, REVIEW, PE
 const CARD_DATA = G.withSharedCards(FLOOR_CARDS, EVENT_CARDS), CARDS = CARD_DATA.cards;   // + the event cards both floors share (su-kien-la.json): the next morning may draw one
 G.useMinigames(MINIGAMES); // the next morning may be a mini-game day (nextDay/endWeekend draw it)
 G.usePerks(PERKS);        // closeness perks (than-thiet.json): the evening cards and the next wake-up use them too
-G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'), {floor: G.floorOf(S)});   // live events of this run's floor (su-kien.json): the next morning may bring a shard
+G.useEvents(EVENTS, new URLSearchParams(location.search).get('ngay'), {floor: G.floorOf(S), rooms: CARD_DATA.rooms?.ids});   // live events of this run's floor (su-kien.json), once all its rooms are open: the next morning may bring a shard
 G.useRhythm(RHYTHM);       // tonight's odds, and the next morning's special day / KPI / midday event (nhip-choi.json)
 Pl.usePlacements(PLACEMENTS);
 if (UP) G.useReview(REVIEW, HANDBOOK);   // tầng Junior: the next morning's invitations, bé Na's trial, the dismissal chain

@@ -85,20 +85,25 @@ export const reviewData = () => RV;
 // today: 'YYYY-MM-DD' to try another date (the page passes ?ngay=...); left out = the device's date when asked.
 // floor: the run's floor ('intern' | 'junior'); an event runs on the floors in its `floors` (left out = tầng Intern only, like Giếng thần).
 // items: noi-that.json's items, only to name a furniture gift (giftTables) on a page that does not run the room (the office).
+// rooms: every room of the floor (cards*.json rooms.ids; left out = ROOM_IDS, tầng Intern). Lily 28/12: a run sees no event until all of
+// them are open (tầng Intern from MO_MEETING day 10, tầng Junior from MO_1V1 day 10), so the map is learnt first; see floorAllOpen.
 // `yearly` (Lily 14/12, Mùa lễ cuối năm): from/to are 'MM-DD' and the event comes back every year ("12-20" to "01-05" spans the new year).
 // A card or mini-game with `event` only shows while that event is on; a card with `deck` only on a special day whose rules.deck names it.
-let EV = {events: []}, TODAY = null, EV_FLOOR = 'intern', EV_ITEMS = [];
-export function useEvents(data, today = null, {floor = null, items = null} = {}) {
+let EV = {events: []}, TODAY = null, EV_FLOOR = 'intern', EV_ITEMS = [], EV_ROOMS = ROOM_IDS;
+export function useEvents(data, today = null, {floor = null, items = null, rooms = null} = {}) {
   if (data) EV = {...EV, ...data}; TODAY = /^\d{4}-\d{2}-\d{2}$/.test(today || '') ? today : null;
-  EV_FLOOR = floor || 'intern'; if (items) EV_ITEMS = items;
+  EV_FLOOR = floor || 'intern'; if (items) EV_ITEMS = items; EV_ROOMS = rooms || ROOM_IDS;
 }
 const isoToday = () => { if (TODAY) return TODAY; const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 export const eventById = id => EV.events.find(e => e.id === id) || null;
 const onFloor = e => (e.floors || ['intern']).includes(EV_FLOOR);
 const inDates = (e, t) => { if (!e.yearly) return t >= e.from && t <= e.to;
   const md = t.slice(5); return e.from <= e.to ? md >= e.from && md <= e.to : md >= e.from || md <= e.to; };
+// eventOn: the event's dates and floors only (the calendar). What a run sees also needs floorAllOpen: use liveEvents(s) / eventOk.
 export const eventOn = id => { const e = eventById(id); return !!e && onFloor(e) && inDates(e, isoToday()); };
-export const liveEvents = () => EV.events.filter(e => eventOn(e.id));
+// every room of the floor is open for good (s.rooms; a day's rules.openRooms does not count). A save with no rooms list had every room open.
+export const floorAllOpen = s => !s.rooms || EV_ROOMS.every(r => s.rooms.includes(r));
+export const liveEvents = s => (floorAllOpen(s) ? EV.events.filter(e => eventOn(e.id)) : []);
 // Tiệc tất niên (Lily 15/12): firstOpenFrom ('MM-DD' for a yearly event, else 'YYYY-MM-DD') is the first day its firstOpen day is offered
 export const firstOpenReady = e => !e.firstOpenFrom || inDates({...e, from: e.firstOpenFrom}, isoToday());
 // what the profile remembers as "met" (ho-so.js events): a yearly event once a year (mua_le:2026, its season's first year), any other once ever
@@ -106,14 +111,14 @@ export function eventKey(id) {
   const e = eventById(id), t = isoToday(); if (!e?.yearly) return id;
   const y = +t.slice(0, 4); return `${id}:${e.from > e.to && t.slice(5) <= e.to ? y - 1 : y}`;
 }
-const eventOk = c => !c.event || eventOn(c.event);
+const eventOk = (s, c) => !c.event || (eventOn(c.event) && floorAllOpen(s));
 // shards (event.shards): one may turn up each ordinary working morning; enough of them = the event's mini-game, once per run.
 // The well day (rules.shard) gives wellDay [min, max] of them, and comes back the next morning until all are found (wellReturns, Lily 19/11).
 const eventState = (s, id) => ((s.events ||= {})[id] ||= {shards: 0});
 function rollShards(s, cards, rng) {
   const well = rulesToday(s, cards).shard;                          // the well day: it sits outside the calendar, any morning
   if (!well && !ordinaryDay(s, cards, s.day)) return;
-  for (const e of liveEvents()) {
+  for (const e of liveEvents(s)) {
     const sh = e.shards, st = eventState(s, e.id); if (!sh || st.shards >= sh.count) continue;
     if (!well && rng() >= sh.chance) continue;
     const [lo, hi] = sh.wellDay || [1, 1], n = well ? lo + Math.floor(rng() * (hi - lo + 1)) : 1;
@@ -132,7 +137,7 @@ export function wellReturns(s, cards) {
 }
 // HUD line, same on every map: "Event Giếng thần · đến hết 1/12 · Mảnh báo cáo 2/5"
 export function eventLines(s) {
-  return liveEvents().map(e => { const sh = e.shards, st = s.events?.[e.id];
+  return liveEvents(s).map(e => { const sh = e.shards, st = s.events?.[e.id];
     const tail = !sh ? '' : st?.game ? ` · ${sh.name}: đã ghép` : ` · ${sh.name} ${Math.min(st?.shards || 0, sh.count)}/${sh.count}`;
     return e.hud + tail; });
 }
@@ -178,13 +183,13 @@ export function rollGift(s, eventId, tableId, rng = Math.random) {
    Kept in the player's profile (ho-so.js advent), not in the run: a new run never opens a box again. The page passes what the profile has:
    opened = box numbers opened this year, caught = catch-up boxes opened today (real date). A past box not opened yet can still be opened,
    at most catchUp a real day (today's box does not count); after the last box's day nothing more opens. The gift goes to the run in hand. */
-export const adventEvent = () => liveEvents().find(e => e.advent) || null;
+export const adventEvent = s => liveEvents(s).find(e => e.advent) || null;
 const dayIndex = e => { const t = isoToday(), from = e.yearly ? `${t.slice(0, 4)}-${e.from}` : e.from;
   return Math.round((Date.parse(t) - Date.parse(from)) / 864e5) + 1; };       // both dates are UTC midnights: whole days
 export const adventToday = isoToday;
 // every box: open | today | catch (a past one, openable now) | wait (a past one, the day's catch-ups are used) | missed (the board is over) | locked (to come)
-export function adventBoard(opened = [], caught = 0) {
-  const e = adventEvent(); if (!e) return null;
+export function adventBoard(s, opened = [], caught = 0) {
+  const e = adventEvent(s); if (!e) return null;
   const a = e.advent, today = dayIndex(e), over = today > a.days, left = Math.max(0, a.catchUp - caught);
   const boxes = Array.from({length: a.days}, (_, i) => { const n = i + 1;
     const state = opened.includes(n) ? 'open' : n === today ? 'today' : n > today ? 'locked' : over ? 'missed' : left > 0 ? 'catch' : 'wait';
@@ -193,7 +198,7 @@ export function adventBoard(opened = [], caught = 0) {
 }
 // open box n: {n, catchUp, line, got} or null when it cannot be opened now
 export function openAdvent(s, n, opened = [], caught = 0, rng = Math.random) {
-  const b = adventBoard(opened, caught), box = b?.boxes[n - 1];
+  const b = adventBoard(s, opened, caught), box = b?.boxes[n - 1];
   if (!box || !['today', 'catch'].includes(box.state)) return null;
   const a = b.event.advent, g = box.last ? giveGift(s, a.last, rng) : null;
   const r = g ? {...g, line: `${a.lastIntro}: ${g.line}`} : rollGift(s, b.event.id, a.gifts, rng);
@@ -404,7 +409,7 @@ function freshToday() { return {cardId: null, cardDone: false, action: null, min
 
 export const hasFlag = (s, f) => s.flags.includes(f);
 // A room with no 'rooms' list (saves from before the map opened gradually) counts as open; room null = anywhere.
-// s.today.openRooms: rooms a special day opens for that day only (rules.openRooms, Tiệc tất niên in the canteen before day 5).
+// s.today.openRooms: rooms a special day opens for that day only (rules.openRooms: Tiệc tất niên's canteen, for a save from before 28/12 caught on the party before day 5).
 export const roomOpen = (s, room) => !room || !s.rooms || s.rooms.includes(room) || !!s.today?.openRooms?.includes(room);
 const addFlag = (s, f) => { if (!hasFlag(s, f)) s.flags.push(f); };
 const addUnique = (arr, v) => { if (!arr.includes(v)) arr.push(v); };
@@ -479,7 +484,7 @@ export function drawCard(s, cards, rng = Math.random) {
   }
   const phase = phaseOf(s.day);
   const deck = rulesToday(s, cards).deck;                    // special day with its own deck (Giếng thần): only those cards; deck cards never come otherwise
-  let pool = cards.filter(c => DRAWABLE.has(c.type) && !c.when && c.day == null && !c.trigger && (c.weekday == null || c.weekday === weekday(s.day)) && (c.phases || []).includes(phase) && requiresOk(s, c.requires) && eventOk(c)
+  let pool = cards.filter(c => DRAWABLE.has(c.type) && !c.when && c.day == null && !c.trigger && (c.weekday == null || c.weekday === weekday(s.day)) && (c.phases || []).includes(phase) && requiresOk(s, c.requires) && eventOk(s, c)
     && roomOpen(s, c.room) && (!s.used.includes(c.id) || c.repeatable) && (c.weight ?? 0) > 0 && (!c.deck || c.deck === deck));
   if (deck && pool.some(c => c.deck === deck)) return weighted(pool.filter(c => c.deck === deck), rng);
   const only = rulesToday(s, cards).npc;                     // special day (e.g. sếp tổng ghé): the morning belongs to this person
@@ -510,7 +515,7 @@ export function rollCanteen(rng = Math.random) {
 export function startMorning(s, cards, rng = Math.random) {
   drawDay(s, cards, rng);
   const c = s.pendingSpecial && s.day > 2 && cardById(cards, s.pendingSpecial);   // an event's day waiting for the next morning (queueEventDay); never before day 3 (Lily 19/11: a new player first plays day 1 and day 2)
-  if (c) { s.pendingSpecial = null; if (eventOk(c) && !(s.played || []).includes(c.id)) startExtraDay(s, cards, c, rng); }
+  if (c) { s.pendingSpecial = null; if (eventOk(s, c) && !(s.played || []).includes(c.id)) startExtraDay(s, cards, c, rng); }
 }
 function drawDay(s, cards, rng) {
   s.today = freshToday(); s.part = 'morning'; s.today.canteen = rollCanteen(rng);
@@ -518,7 +523,7 @@ function drawDay(s, cards, rng) {
   const unlock = cards.find(c => c.type === 'unlock' && c.day === s.day && (Array.isArray(c.unlocks) ? !(s.played || []).includes(c.id) : !roomOpen(s, c.unlocks)));
   if (unlock) s.today.unlockId = unlock.id;
   if (s.week?.n !== weekOf(s.day)) startWeek(s, cards, rng);
-  if (s.week.specialDay === s.day && !eventOk(cardById(cards, s.week.specialId) || {})) s.week.specialDay = null;   // its event ended before the day came
+  if (s.week.specialDay === s.day && !eventOk(s, cardById(cards, s.week.specialId) || {})) s.week.specialDay = null;   // its event ended before the day came
   if (s.week.specialDay === s.day) { s.today.specialId = s.week.specialId; s.today.specialRules = cardById(cards, s.week.specialId)?.rules?.actions || {}; } // 08:29, after a room opening, before the card
   if (s.day === 1 && floorOf(s) === 'intern') { s.today.cardId = DAY_ONE.id; return; }
   rollShards(s, cards, rng);                                 // live event (su-kien.json): maybe a shard this morning
@@ -540,10 +545,10 @@ function drawDay(s, cards, rng) {
 const ordinaryDay = (s, cards, day) => day > 1 && day < lastDayOf(s) && !isWeekend(day) && !isMinigameDay(day) && !cards.some(c => c.type === 'unlock' && c.day === day);
 // Office event between the morning card and the afternoon (when "midday"): rolled at 08:29, played once the morning is done.
 function drawMidday(s, cards, rng) {
-  const chance = Math.max(RH.events.midday || 0, ...liveEvents().map(e => e.midday?.chance || 0));   // a live event may bring more of them (Mùa lễ: 35%)
+  const chance = Math.max(RH.events.midday || 0, ...liveEvents(s).map(e => e.midday?.chance || 0));   // a live event may bring more of them (Mùa lễ: 35%)
   if (!ordinaryDay(s, cards, s.day) || rng() >= chance) return;
   const phase = phaseOf(s.day);
-  const pool = cards.filter(c => isMidday(c) && (c.phases || []).includes(phase) && !s.used.includes(c.id) && roomOpen(s, c.room) && requiresOk(s, c.requires) && eventOk(c));
+  const pool = cards.filter(c => isMidday(c) && (c.phases || []).includes(phase) && !s.used.includes(c.id) && roomOpen(s, c.room) && requiresOk(s, c.requires) && eventOk(s, c));
   const c = weighted(pool, rng);
   if (c) { s.today.eventId = c.id; addUnique(s.used, c.id); }
 }
@@ -620,7 +625,7 @@ export const dayLine = s => (s.today?.extra ? `Ngày ngoài lịch (trước ng�
 // now: any morning in the office from day 2 on, whatever it holds; later: afternoon, evening, weekend, day 1, a run that ended.
 // Waiting since day 1 (a new run), it lets day 2 pass first: a new player plays day 1 and day 2 as usual, the well comes before day 3 (Lily 19/11).
 export function queueEventDay(s, cards, id, rng = Math.random) {
-  const c = cardById(cards, id); if (!c || !eventOk(c)) return null;
+  const c = cardById(cards, id); if (!c || !eventOk(s, c)) return null;
   if ((s.played || []).includes(id)) return 'done';
   if (s.today.specialId === id || s.pendingSpecial === id) return s.today.specialId === id ? 'now' : 'later';
   if (s.part !== 'morning' || s.ending || s.day <= 1) { s.pendingSpecial = id; return 'later'; }
@@ -632,6 +637,7 @@ export const todaysSpecial = (s, cards) => (s.today.specialId && !s.today.specia
 export const rulesToday = (s, cards) => (s.today.specialId ? cardById(cards, s.today.specialId)?.rules || {} : {});
 // rules.openRooms (Lily 28/12: players were stuck in the closed canteen after a party act): the rooms open today only, the real list stays.
 // Called when the day starts and when the page loads, so a save from the middle of the party day gets them too.
+// Since events wait for every room of the floor (floorAllOpen, Lily 28/12), a new party always finds its room open; the rule stays for those saves.
 export function openTodaysRooms(s, cards) { const r = rulesToday(s, cards).openRooms; if (r) s.today.openRooms = r; else delete s.today.openRooms; }
 /* ---------- Weekly KPI as a list of tasks (Lily 13/12: "mỗi KPI từ 2 tới 5 nhiệm vụ, random, khuyến khích đi tương tác") ----------
    nhip-choi*.json kpi: count [min, max] tasks a week, budget = afternoons the tasks may need together (one afternoon action a day),
@@ -1062,7 +1068,7 @@ export function drawNight(s, cards, rng = Math.random) {
   if (own) { s.today.nightCardId = own.id; addUnique(s.used, own.id); return own; }
   if (weekday(s.day) === 4) return null;
   const phase = phaseOf(s.day);
-  const pool = cards.filter(c => isNightCard(c) && (c.phases || []).includes(phase) && !s.used.includes(c.id) && requiresOk(s, c.requires) && eventOk(c));
+  const pool = cards.filter(c => isNightCard(c) && (c.phases || []).includes(phase) && !s.used.includes(c.id) && requiresOk(s, c.requires) && eventOk(s, c));
   // type 'visit': a colleague comes over to work. The first one arrives the first evening it is unlocked (Quan hệ >= 70),
   // and it is the colleague you are closest to; later visits wait in the normal pool.
   const visits = pool.filter(isVisit), firstVisit = !cards.some(c => isVisit(c) && s.used.includes(c.id));
@@ -1084,7 +1090,7 @@ export function nextDay(s, cards, rng = Math.random) {
     s.part = 'weekend'; s.today = freshToday(); s.today.kpiResult = kpi;
     const got = applyEffects(s, {pin: 20});
     const phase = phaseOf(s.day + 3);
-    const pool = cards.filter(c => c.type === 'weekend' && (c.phases || []).includes(phase) && !s.used.includes(c.id) && requiresOk(s, c.requires) && eventOk(c));
+    const pool = cards.filter(c => c.type === 'weekend' && (c.phases || []).includes(phase) && !s.used.includes(c.id) && requiresOk(s, c.requires) && eventOk(s, c));
     const c = pool.length && rng() < WEEKEND_CARD_CHANCE ? weighted(pool, rng) : null;
     if (c) { s.today.cardId = c.id; addUnique(s.used, c.id); }
     return {weekend: true, got, card: c, kpi, pay};
